@@ -28,6 +28,20 @@ import { formatManilaDate, formatPhp } from '@/utils/format'
 const siteStore = useSiteStore()
 const pageRef = ref<HTMLElement | null>(null)
 const capIllustrationUrl = '/email/hero-graduation-cap.jpg'
+const isPortraitPhoto = ref(false)
+
+function handlePortraitLoad(event: Event): void {
+  const img = event.target as HTMLImageElement | null
+  if (!img || !img.naturalWidth || !img.naturalHeight) return
+  isPortraitPhoto.value = img.naturalHeight > img.naturalWidth
+}
+
+watch(
+  () => siteStore.settings?.portrait_url,
+  () => {
+    isPortraitPhoto.value = false
+  },
+)
 
 // Live animated progress percentage for the Hero dark dot-matrix card
 const displayPercent = ref(0)
@@ -252,122 +266,138 @@ onUnmounted(() => {
       aria-label="Graduation fundraiser overview"
       class="px-3 pt-2 pb-5 sm:px-5 sm:pt-3 sm:pb-7 lg:px-6"
     >
-      <div class="overtake-shell-light mx-auto max-w-[1840px] rounded-[24px] px-4 pt-9 pb-8 sm:rounded-[30px] sm:px-8 sm:pt-16 sm:pb-10 lg:px-10 lg:pt-20 xl:px-12">
+      <div class="overtake-shell-light mx-auto max-w-[1840px] rounded-[24px] px-2.5 pt-9 pb-5 sm:rounded-[30px] sm:px-3.5 sm:pt-16 sm:pb-6 lg:px-4 lg:pt-20 lg:pb-7">
         <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div class="relative z-10">
-          <!-- Load Error Banner -->
-          <div
-            v-if="siteStore.error"
-            role="alert"
-            class="mx-auto mb-7 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-status-rejected-fg/35 bg-status-rejected-bg px-4 py-3 text-sm text-status-rejected-fg"
-          >
-            <span>{{ siteStore.error }}</span>
-            <button
-              type="button"
-              class="inline-flex min-h-10 items-center rounded-full bg-ink-dark px-4 text-xs font-bold text-on-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              @click="siteStore.loadPublicOverview()"
+          <!-- Upper Centered Hero Copy & CTAs -->
+          <div class="px-2 sm:px-6">
+            <!-- Load Error Banner -->
+            <div
+              v-if="siteStore.error"
+              role="alert"
+              class="mx-auto mb-7 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-status-rejected-fg/35 bg-status-rejected-bg px-4 py-3 text-sm text-status-rejected-fg"
             >
-              Retry
-            </button>
-          </div>
+              <span>{{ siteStore.error }}</span>
+              <button
+                type="button"
+                class="inline-flex min-h-10 items-center rounded-full bg-ink-dark px-4 text-xs font-bold text-on-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                @click="siteStore.loadPublicOverview()"
+              >
+                Retry
+              </button>
+            </div>
 
-          <!-- Centered Eyebrow Pill -->
-          <div data-gsap="hero-item" class="flex justify-center">
-            <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs sm:px-4 sm:text-sm">
-              <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
-              <span>Personal graduation fund</span>
-              <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
-            </span>
-          </div>
-
-          <!-- Centered Giant 2-Line Neo-Grotesque Display Headline with Inline Lime Capsule -->
-          <h1
-            data-gsap="hero-item"
-            class="mx-auto mt-6 max-w-5xl text-center text-[2rem] leading-[1.12] font-semibold tracking-[-0.035em] text-foreground sm:mt-7 sm:text-6xl sm:leading-[1.08] lg:text-[4.85rem]"
-          >
-            <span>What if every </span>
-            <span
-              class="mx-0.5 inline-flex items-center gap-1 rounded-full bg-overtake-teal px-1.5 py-0.5 align-middle shadow-sm sm:mx-2 sm:gap-2 sm:px-2.5 sm:py-1.5"
-              aria-hidden="true"
-            >
-              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-overtake-lime font-mono text-xs font-bold text-ink-dark sm:h-10 sm:w-10 sm:text-xl">
-                ₱
+            <!-- Centered Eyebrow Pill -->
+            <div data-gsap="hero-item" class="flex justify-center">
+              <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs sm:px-4 sm:text-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+                <span>Personal graduation fund</span>
+                <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
               </span>
-              <span class="pr-1.5 font-mono text-xs font-bold tracking-[-0.16em] text-on-primary sm:pr-2.5 sm:text-xl">
-                &gt;&gt;&gt;
-              </span>
-            </span>
-            <span> peso</span>
-            <span class="block">brought graduation closer?</span>
-          </h1>
+            </div>
 
-          <!-- Centered Subtitle with Overtake Inline Colored Word Pills -->
-          <p
-            data-gsap="hero-item"
-            class="mx-auto mt-5 max-w-2xl text-center text-sm leading-7 text-muted-foreground sm:mt-6 sm:text-lg sm:leading-relaxed"
-          >
-            <span class="mx-0.5 inline-block rounded-lg bg-overtake-lavender px-2 py-0.5 font-medium text-ink-dark sm:px-2.5">
-              GCash &amp; Maya,
-            </span>
-            <span class="mx-0.5 inline-block rounded-lg bg-card px-2 py-0.5 font-medium text-foreground sm:px-2.5">
-              bank transfers,
-            </span>
-            <span> and </span>
-            <span class="mx-0.5 inline-block rounded-lg bg-ink-dark px-2 py-0.5 font-medium text-on-primary sm:px-2.5">
-              manual verification
-            </span>
-            <span>
-              {{ siteStore.settings?.tagline ? `— ${siteStore.settings.tagline}` : 'under one personal fund built for honest giving, not hidden fees.' }}
-            </span>
-          </p>
-
-          <!-- Centered Dual Pill CTAs (Clean stacked full-width on mobile, inline on sm+) -->
-          <div data-gsap="hero-item" class="mx-auto mt-7 flex max-w-sm flex-col items-stretch gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:items-center sm:justify-center sm:gap-3.5">
-            <RouterLink
-              to="/donate"
-              class="btn-overtake-dark group inline-flex min-h-13 items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:min-h-14 sm:justify-center sm:pl-7 sm:text-base"
+            <!-- Centered Giant 2-Line Neo-Grotesque Display Headline with Inline Lime Capsule -->
+            <h1
+              data-gsap="hero-item"
+              class="mx-auto mt-6 max-w-5xl text-center text-[2rem] leading-[1.12] font-semibold tracking-[-0.035em] text-foreground sm:mt-7 sm:text-6xl sm:leading-[1.08] lg:text-[4.85rem]"
             >
-              <span>Support my graduation</span>
+              <span>What if every </span>
               <span
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-ink-dark transition-transform duration-200 group-hover:scale-105 group-hover:bg-overtake-lime sm:h-10 sm:w-10"
+                class="mx-0.5 inline-flex items-center gap-1 rounded-full bg-overtake-teal px-1.5 py-0.5 align-middle shadow-sm sm:mx-2 sm:gap-2 sm:px-2.5 sm:py-1.5"
                 aria-hidden="true"
               >
-                <ArrowUpRightIcon class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-overtake-lime font-mono text-xs font-bold text-ink-dark sm:h-10 sm:w-10 sm:text-xl">
+                  ₱
+                </span>
+                <span class="pr-1.5 font-mono text-xs font-bold tracking-[-0.16em] text-on-primary sm:pr-2.5 sm:text-xl">
+                  &gt;&gt;&gt;
+                </span>
               </span>
-            </RouterLink>
+              <span> peso</span>
+              <span class="block">brought graduation closer?</span>
+            </h1>
 
-            <a
-              href="#expenses"
-              class="btn-overtake-outline inline-flex min-h-13 items-center justify-center rounded-full px-6 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:min-h-14 sm:px-7 sm:text-base"
+            <!-- Centered Subtitle with Overtake Inline Colored Word Pills -->
+            <p
+              data-gsap="hero-item"
+              class="mx-auto mt-5 max-w-2xl text-center text-sm leading-7 text-muted-foreground sm:mt-6 sm:text-lg sm:leading-relaxed"
             >
-              See expense breakdown
-            </a>
+              <span class="mx-0.5 inline-block rounded-lg bg-overtake-lavender px-2 py-0.5 font-medium text-ink-dark sm:px-2.5">
+                GCash &amp; Maya,
+              </span>
+              <span class="mx-0.5 inline-block rounded-lg bg-card px-2 py-0.5 font-medium text-foreground sm:px-2.5">
+                bank transfers,
+              </span>
+              <span> and </span>
+              <span class="mx-0.5 inline-block rounded-lg bg-ink-dark px-2 py-0.5 font-medium text-on-primary sm:px-2.5">
+                manual verification
+              </span>
+              <span>
+                {{ siteStore.settings?.tagline ? `— ${siteStore.settings.tagline}` : 'under one personal fund built for honest giving, not hidden fees.' }}
+              </span>
+            </p>
+
+            <!-- Centered Dual Pill CTAs (Clean stacked full-width on mobile, inline on sm+) -->
+            <div data-gsap="hero-item" class="mx-auto mt-7 flex max-w-sm flex-col items-stretch gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:items-center sm:justify-center sm:gap-3.5">
+              <RouterLink
+                to="/donate"
+                class="btn-overtake-dark group inline-flex min-h-13 items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:min-h-14 sm:justify-center sm:pl-7 sm:text-base"
+              >
+                <span>Support my graduation</span>
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-ink-dark transition-transform duration-200 group-hover:scale-105 group-hover:bg-overtake-lime sm:h-10 sm:w-10"
+                  aria-hidden="true"
+                >
+                  <ArrowUpRightIcon class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </RouterLink>
+
+              <a
+                href="#expenses"
+                class="btn-overtake-outline inline-flex min-h-13 items-center justify-center rounded-full px-6 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:min-h-14 sm:px-7 sm:text-base"
+              >
+                See expense breakdown
+              </a>
+            </div>
           </div>
 
-          <!-- Overtake 2-Column Split Media + Dark Teal Dot-Matrix Metric Card -->
-          <div data-gsap="hero-card" class="mt-9 grid grid-cols-1 items-stretch gap-4 sm:mt-12 sm:gap-5 lg:mt-14 lg:grid-cols-12">
-            <!-- Left ~58%: Framed Personal Toga Portrait (or Studio Graduation Cap Visual) -->
-            <div class="relative overflow-hidden rounded-[22px] bg-overtake-teal sm:rounded-[26px] lg:col-span-7">
-              <img
-                v-if="siteStore.settings?.portrait_url"
-                :src="siteStore.settings.portrait_url"
-                :alt="siteStore.settings.owner_display_name || 'Graduation fundraiser owner portrait'"
-                class="aspect-4/5 max-h-[380px] w-full object-cover object-top sm:aspect-auto sm:h-full sm:max-h-none sm:min-h-[440px] xl:min-h-[500px]"
-              />
+          <!-- Overtake 2-Column Split Media (~72.2%) + Dark Teal Dot-Matrix Metric Card (~27.8%) -->
+          <div
+            data-gsap="hero-card"
+            class="mt-12 grid grid-cols-1 items-stretch gap-4 sm:mt-16 sm:gap-5 lg:mt-20 lg:grid-cols-[minmax(0,2.58fr)_minmax(310px,1fr)] xl:mt-[84px] xl:gap-6"
+          >
+            <!-- Left (~72.2%): Designated Portrait Showcase (Overtake 1.88:1 wide proportion, portrait-safe framing) -->
+            <div class="relative h-[320px] overflow-hidden rounded-[22px] bg-ink-dark sm:h-[400px] sm:rounded-[26px] lg:h-[460px] xl:h-[505px] 2xl:h-[560px]">
+              <template v-if="siteStore.settings?.portrait_url">
+                <img
+                  v-if="isPortraitPhoto"
+                  :src="siteStore.settings.portrait_url"
+                  alt=""
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-2xl"
+                />
+                <img
+                  :src="siteStore.settings.portrait_url"
+                  :alt="siteStore.settings.owner_display_name || 'Graduation fundraiser owner portrait'"
+                  class="relative z-10 h-full w-full"
+                  :class="isPortraitPhoto ? 'object-contain object-top' : 'object-cover object-center'"
+                  @load="handlePortraitLoad"
+                />
+              </template>
               <div
                 v-else
-                class="h-[260px] w-full overflow-hidden bg-luminous-gold-soft sm:h-full sm:min-h-[440px] xl:min-h-[500px]"
+                class="h-full w-full overflow-hidden bg-luminous-gold-soft"
               >
                 <img
                   :src="capIllustrationUrl"
                   alt="Graduation cap and rolled diploma"
-                  class="h-full w-full object-cover"
+                  class="h-full w-full scale-105 object-cover"
                 />
               </div>
 
               <!-- Subtle Clean Floating Owner Tag -->
-              <div class="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-ink-dark/82 px-3.5 py-2.5 text-on-primary backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:px-4 sm:py-3">
+              <div class="absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-ink-dark/82 px-3.5 py-2.5 text-on-primary backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:px-4 sm:py-3">
                 <div class="min-w-0">
                   <p class="truncate text-sm font-bold text-on-primary">
                     {{ siteStore.settings?.owner_display_name || siteStore.settings?.site_title || 'My Graduation Journey' }}
@@ -382,12 +412,12 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <!-- Right ~42%: Overtake Signature Dark Teal-Black Metric Card with 7x3 Dot Matrix & Mini Histogram -->
-            <div class="flex flex-col justify-between rounded-[22px] bg-overtake-teal p-5 text-on-primary sm:rounded-[26px] sm:p-8 lg:col-span-5">
+            <!-- Right (~27.8%): Overtake Compact Dark Teal Metric Card (0.725:1 vertical ratio) -->
+            <div class="flex flex-col justify-between rounded-[22px] bg-overtake-teal p-5 text-on-primary sm:rounded-[26px] sm:p-7 lg:h-[460px] xl:h-[505px] xl:p-8 2xl:h-[560px]">
               <!-- 7x3 Live Completion Dot Matrix -->
               <div>
                 <div
-                  class="grid grid-cols-7 gap-2 sm:gap-3"
+                  class="grid grid-cols-7 gap-2 xl:gap-2.5"
                   role="img"
                   :aria-label="`Fundraising progress matrix: ${clampedProgressPercent.toFixed(1)} percent of goal reached`"
                 >
@@ -400,11 +430,11 @@ onUnmounted(() => {
                 </div>
 
                 <!-- Primary Metric Row -->
-                <div class="mt-6 flex flex-wrap items-end justify-between gap-3 sm:mt-8">
-                  <p class="font-mono text-4xl leading-none font-bold tracking-[-0.04em] text-on-primary tabular-nums sm:text-6xl">
+                <div class="mt-6 flex items-end justify-between gap-3 xl:mt-7">
+                  <p class="font-mono text-4xl leading-none font-bold tracking-[-0.04em] text-on-primary tabular-nums sm:text-5xl xl:text-[3.35rem]">
                     {{ displayPercent.toFixed(displayPercent % 1 === 0 ? 0 : 1) }}%
                   </p>
-                  <div class="text-left sm:text-right">
+                  <div class="text-right">
                     <p class="text-xs font-medium text-dark-muted">Verified Progress</p>
                     <p class="mt-0.5 font-mono text-xs font-semibold text-overtake-lime tabular-nums">
                       {{ formatPhp(siteStore.progress?.total_raised ?? '0.00') }} / {{ formatPhp(siteStore.progress?.goal_amount ?? '30000.00') }}
@@ -414,12 +444,12 @@ onUnmounted(() => {
               </div>
 
               <!-- Hairline Divider + Bottom Metric & 12-Bar Lavender Histogram -->
-              <div class="mt-6 border-t border-on-primary/12 pt-5 sm:mt-7 sm:pt-6">
-                <p class="max-w-[26ch] text-base leading-snug font-medium text-on-primary sm:text-xl">
+              <div class="mt-6 border-t border-on-primary/12 pt-5 xl:mt-7 xl:pt-6">
+                <p class="max-w-[26ch] text-base leading-snug font-medium text-on-primary sm:text-lg xl:text-[1.2rem]">
                   Built for clarity, privacy, and 100% owner verification
                 </p>
 
-                <div class="mt-4 flex items-baseline justify-between gap-3 sm:mt-5">
+                <div class="mt-4 flex items-baseline justify-between gap-3">
                   <span class="text-xs font-medium text-dark-muted">
                     Verified contributions
                   </span>
@@ -432,7 +462,7 @@ onUnmounted(() => {
                 </div>
 
                 <!-- 12-Bar Mini Visual Histogram -->
-                <div class="mt-4 flex h-11 items-end gap-1.5 sm:h-12" aria-hidden="true">
+                <div class="mt-4 flex h-11 items-end gap-1.5 xl:h-12" aria-hidden="true">
                   <span
                     v-for="(heightClass, idx) in heroHistogramHeights"
                     :key="idx"
@@ -513,16 +543,8 @@ onUnmounted(() => {
 
               <!-- Owner Attribution Row -->
               <div class="flex items-center gap-3.5 pt-2 sm:gap-4">
-                <div class="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-on-primary/15 bg-overtake-teal sm:h-14 sm:w-14">
-                  <img
-                    v-if="siteStore.settings?.portrait_url"
-                    :src="siteStore.settings.portrait_url"
-                    :alt="siteStore.settings.owner_display_name || 'Fund owner'"
-                    class="h-full w-full object-cover object-top"
-                  />
-                  <span v-else class="flex h-full w-full items-center justify-center text-overtake-lime">
-                    <AcademicCapIcon class="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
-                  </span>
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-on-primary/15 bg-overtake-teal text-overtake-lime sm:h-14 sm:w-14">
+                  <AcademicCapIcon class="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
                 </div>
                 <div class="min-w-0 max-w-md text-xs leading-relaxed text-dark-muted sm:text-sm">
                   <p class="truncate font-semibold text-on-primary">
@@ -714,13 +736,13 @@ onUnmounted(() => {
           class="grid grid-cols-1 items-center gap-6 rounded-[24px] bg-overtake-teal p-5 text-center text-on-primary sm:rounded-[26px] sm:p-8 md:col-span-2 md:grid-cols-12 md:gap-8 md:text-left lg:p-10"
         >
           <div class="md:col-span-5">
-            <div class="relative mx-auto aspect-16/10 max-w-[260px] overflow-hidden rounded-full bg-overtake-teal-soft sm:max-w-sm lg:max-w-[380px]">
+            <div class="relative mx-auto aspect-16/10 max-w-[260px] overflow-hidden rounded-full bg-luminous-gold-soft sm:max-w-sm lg:max-w-[380px]">
               <img
-                :src="siteStore.settings?.portrait_url || capIllustrationUrl"
-                :alt="siteStore.settings?.owner_display_name || 'Graduation cap and diploma'"
-                class="h-full w-full object-cover object-top"
+                :src="capIllustrationUrl"
+                alt="Graduation cap and rolled diploma"
+                class="h-full w-full scale-105 object-cover object-center"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-overtake-teal/75 via-transparent to-transparent" aria-hidden="true" />
+              <div class="absolute inset-0 bg-gradient-to-t from-overtake-teal/90 via-overtake-teal/20 to-transparent" aria-hidden="true" />
               <span class="absolute inset-x-0 bottom-2.5 text-center text-[11px] font-semibold tracking-wide text-on-primary sm:bottom-3 sm:text-xs">
                 Documented Budget
               </span>
@@ -1151,16 +1173,8 @@ onUnmounted(() => {
 
           <!-- Centered Owner Quote Card (Overtake Founder Quote Motif) -->
           <div class="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-5 rounded-[22px] border border-on-primary/10 bg-dark-surface p-5 sm:mt-14 sm:flex-row sm:gap-6 sm:rounded-[24px] sm:p-7">
-            <div class="h-20 w-20 shrink-0 overflow-hidden rounded-[16px] bg-overtake-teal sm:h-28 sm:w-28 sm:rounded-[18px]">
-              <img
-                v-if="siteStore.settings?.portrait_url"
-                :src="siteStore.settings.portrait_url"
-                :alt="siteStore.settings.owner_display_name || 'Fund owner'"
-                class="h-full w-full object-cover object-top"
-              />
-              <span v-else class="flex h-full w-full items-center justify-center text-overtake-lime">
-                <AcademicCapIcon class="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true" />
-              </span>
+            <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-[16px] bg-overtake-teal text-overtake-lime sm:h-24 sm:w-24 sm:rounded-[18px]">
+              <AcademicCapIcon class="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true" />
             </div>
             <div class="text-center sm:text-left">
               <blockquote class="text-sm leading-relaxed font-medium text-on-primary sm:text-lg">

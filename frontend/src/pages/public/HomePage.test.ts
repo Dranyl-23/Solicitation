@@ -132,4 +132,43 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
     expect(wrapper.text()).toContain('Graduation Toga & Hood')
     expect(wrapper.text()).not.toContain('Graduation Yearbook & Photos')
   })
+
+  it('renders owner portrait_url exclusively in the designated hero showcase and never in the Documented Budget card', async () => {
+    const portraitUrl = 'https://cdn.example.test/owner-toga.jpg'
+    vi.mocked(publicApi.getSettings).mockResolvedValueOnce({
+      site_title: 'My Graduation Journey',
+      tagline: 'Transparent graduation support',
+      owner_display_name: 'Alfie Lynard',
+      story_title: 'A Note on My Graduation',
+      story_body: 'Thank you for supporting this milestone.',
+      contact_email: 'owner@example.com',
+      contact_note: 'Reach out anytime.',
+      privacy_policy: null,
+      donation_policy: null,
+      portrait_url: portraitUrl,
+      goal_amount: '30000.00',
+      currency: 'PHP',
+    })
+
+    const router = makeRouter()
+    await router.push('/')
+    await router.isReady()
+
+    const wrapper = mount(HomePage, {
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+
+    const heroSection = wrapper.find('[aria-label="Graduation fundraiser overview"]')
+    const progressSection = wrapper.find('#progress')
+
+    // Portrait appears in the designated hero card
+    const heroPortraits = heroSection.findAll(`img[src="${portraitUrl}"]`)
+    expect(heroPortraits.length).toBeGreaterThanOrEqual(1)
+
+    // Portrait does NOT appear anywhere inside #progress (Documented Budget) or anywhere outside the hero
+    expect(progressSection.findAll(`img[src="${portraitUrl}"]`)).toHaveLength(0)
+    expect(progressSection.find('img[src="/email/hero-graduation-cap.jpg"]').exists()).toBe(true)
+    expect(wrapper.findAll(`img[src="${portraitUrl}"]`).length).toBe(heroPortraits.length)
+  })
 })
