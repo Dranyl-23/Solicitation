@@ -149,19 +149,28 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <header>
-      <h1 class="font-editorial text-3xl font-semibold text-foreground">
-        Payment Methods &amp; QR Assets
-      </h1>
-      <p class="mt-1 text-sm text-muted-foreground">
-        Configure your manual GCash, Maya, and bank transfer details. Only active channels appear on the public Donate page.
-      </p>
+    <!-- Overtake Header Strip -->
+    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+      <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div class="relative z-10 space-y-2">
+        <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
+          <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+          <span>Receiving channels</span>
+          <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+        </span>
+        <h1 class="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
+          Payment Methods &amp; QR Assets
+        </h1>
+        <p class="max-w-2xl text-sm text-muted-foreground">
+          Configure your manual GCash, Maya, and bank transfer details. Only active channels appear as fintech cards on the public Donate page.
+        </p>
+      </div>
     </header>
 
     <div
       v-if="successMessage"
       role="status"
-      class="rounded-md border border-status-verified-fg/30 bg-status-verified-bg p-3.5 text-sm font-medium text-status-verified-fg"
+      class="rounded-2xl border border-status-verified-fg/30 bg-status-verified-bg p-3.5 text-sm font-medium text-status-verified-fg"
     >
       {{ successMessage }}
     </div>
@@ -169,12 +178,12 @@ onMounted(() => {
     <FormErrorSummary :summary-message="error" :field-errors="fieldErrors" />
 
     <!-- Form Card -->
-    <section class="glass-surface rounded-2xl p-5">
-      <h2 class="font-editorial text-xl font-semibold text-foreground">
+    <section class="rounded-[26px] bg-surface-subtle p-5 sm:p-6">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
         {{ editingId ? 'Edit Payment Method' : 'Add Payment Method' }}
       </h2>
 
-      <form class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="saveMethod">
+      <form class="mt-4 grid grid-cols-1 gap-4 rounded-[20px] bg-card p-5 sm:grid-cols-2" @submit.prevent="saveMethod">
         <div>
           <label for="pm-name" class="block text-xs font-bold text-foreground">Display Label *</label>
           <input
@@ -182,8 +191,8 @@ onMounted(() => {
             v-model.trim="name"
             type="text"
             required
-            placeholder="e.g. GCash, Maya, BPI Savings"
-            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            placeholder="e.g. GCash, Maya, Landbank"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -207,7 +216,7 @@ onMounted(() => {
             v-model.trim="accountName"
             type="text"
             required
-            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -218,7 +227,7 @@ onMounted(() => {
             v-model.trim="accountNumber"
             type="text"
             required
-            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -228,8 +237,8 @@ onMounted(() => {
             id="pm-bank"
             v-model.trim="bankName"
             type="text"
-            placeholder="e.g. BPI, BDO, UnionBank"
-            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            placeholder="e.g. Landbank, BPI, BDO"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -260,11 +269,11 @@ onMounted(() => {
             v-model="instructions"
             rows="2"
             placeholder="Helpful guidance for supporters transferring through this channel"
-            class="glass-input mt-1 block w-full rounded-xl p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block w-full rounded-xl p-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 sm:col-span-2">
           <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
             <input v-model="isActive" type="checkbox" class="h-5 w-5 rounded border-border-strong accent-primary" />
             <span>Active (visible on public Donate page)</span>
@@ -274,7 +283,7 @@ onMounted(() => {
             <button
               v-if="editingId"
               type="button"
-              class="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              class="btn-overtake-outline inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               @click="resetForm"
             >
               Cancel
@@ -282,7 +291,7 @@ onMounted(() => {
             <button
               type="submit"
               :disabled="busy"
-              class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+              class="btn-overtake-dark inline-flex min-h-11 items-center rounded-full px-6 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
             >
               {{ editingId ? 'Save Changes' : 'Add Payment Method' }}
             </button>
@@ -302,38 +311,42 @@ onMounted(() => {
       <article
         v-for="item in methods"
         :key="item.id"
-        class="glass-surface flex flex-col justify-between gap-4 rounded-2xl p-5"
+        class="flex flex-col justify-between gap-4 rounded-[24px] border border-border bg-card p-5"
       >
         <div class="flex items-start justify-between gap-3">
-          <div class="space-y-1">
-            <span
-              class="inline-block rounded-full border px-2.5 py-0.5 text-xs font-bold"
-              :class="
-                item.is_active
-                  ? 'border-status-verified-fg/20 bg-status-verified-bg text-status-verified-fg'
-                  : 'border-border bg-muted text-muted-foreground'
-              "
-            >
-              {{ item.is_active ? 'Active' : 'Inactive' }}
-            </span>
-            <h3 class="font-editorial text-xl font-semibold text-foreground">{{ item.name }}</h3>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold"
+                :class="
+                  item.is_active
+                    ? 'bg-status-verified-bg text-status-verified-fg'
+                    : 'bg-surface-subtle text-muted-foreground'
+                "
+              >
+                {{ item.is_active ? 'Active' : 'Inactive' }}
+              </span>
+              <span class="rounded-full bg-surface-subtle px-2.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground uppercase">
+                {{ item.channel_type.replace('_', ' ') }}
+              </span>
+            </div>
+            <h3 class="text-xl font-semibold tracking-[-0.02em] text-foreground">{{ item.bank_name || item.name }}</h3>
             <p class="text-sm font-medium text-foreground">{{ item.account_name }}</p>
             <p class="font-mono text-sm text-muted-foreground">{{ item.account_number }}</p>
-            <p v-if="item.bank_name" class="text-xs text-muted-foreground">{{ item.bank_name }}</p>
           </div>
 
           <img
             v-if="item.qr_image_url"
             :src="item.qr_image_url"
             :alt="`${item.name} QR code`"
-            class="h-20 w-20 shrink-0 rounded-xl border border-border/80 bg-card object-contain p-1.5"
+            class="h-20 w-20 shrink-0 rounded-2xl border border-border bg-card object-contain p-1.5"
           />
         </div>
 
-        <div class="flex justify-end gap-2 border-t border-border/70 pt-3">
+        <div class="flex justify-end gap-2 border-t border-border pt-3.5">
           <button
             type="button"
-            class="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="btn-overtake-outline inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             @click="editMethod(item)"
           >
             <PencilSquareIcon class="h-4 w-4" aria-hidden="true" />
@@ -341,7 +354,7 @@ onMounted(() => {
           </button>
           <button
             type="button"
-            class="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-destructive transition-all hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-destructive/30 bg-card px-4 text-xs font-semibold text-destructive transition-all hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             @click="deleteTarget = item"
           >
             <TrashIcon class="h-4 w-4" aria-hidden="true" />

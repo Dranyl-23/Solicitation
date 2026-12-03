@@ -1,91 +1,65 @@
 /* ==========================================================================
- * Design Tokens — My Graduation Journey (v2.0 — Bobbin-Inspired Editorial + Refractive Glass)
- * Verified WCAG 2.1 AA/AAA via UI UX Pro Max + brand palette (#F7F4F0, #0C1524/#172B45, #F6E58D/#C6A76A, #FFFFFF).
- * Designed for direct sync into Tailwind CSS v4 (@theme) in frontend/src/styles/tokens.css.
+ * Design Tokens — My Graduation Journey (v3.0 — Overtake Neo-Swiss Architectural Bento)
+ * Verified WCAG 2.1 AA/AAA via UI UX Pro Max + Exact Overtake Palette.
+ * Single source of truth synced with frontend/src/styles/tokens.css.
  * ========================================================================== */
 
 :root {
-  /* Primitives */
-  --palette-ivory-50: #FFFFFF;
-  --palette-ivory-100: #F7F4F0;
-  --palette-ivory-150: #EFECE6;
-  --palette-ivory-200: #E8E4DE;
-  --palette-ivory-300: #D6CFC5;
-  --palette-ivory-500: #8C8577;
-  --palette-navy-950: #0C1524;
-  --palette-navy-925: #0F1B2D;
-  --palette-navy-900: #172B45;
-  --palette-navy-800: #1E3A5F;
-  --palette-navy-700: #2B3B52;
-  --palette-stone-700: #334155;
-  --palette-stone-600: #625B50;
-  --palette-slate-300: #CBD5E1;
-  --palette-slate-400: #A8B3C2;
-  --palette-slate-100: #F1F5F9;
-  --palette-gold-50: #FFF8D4;
-  --palette-gold-100: #FAF5EA;
-  --palette-gold-250: #F6E58D;
-  --palette-gold-300: #EBD56E;
-  --palette-gold-350: #DFC793;
-  --palette-gold-400: #C6A76A;
-  --palette-gold-700: #8A651F;
-  --palette-green-50: #ECFDF5;
-  --palette-green-800: #166534;
-  --palette-amber-100: #FEF3C7;
-  --palette-amber-800: #92400E;
-  --palette-red-50: #FEF2F2;
-  --palette-red-700: #B91C1C;
-  --palette-red-800: #991B1B;
-
   /* Core Brand & Surfaces */
-  --color-primary: var(--palette-navy-900);
-  --color-primary-hover: var(--palette-navy-800);
-  --color-on-primary: var(--palette-ivory-50);
-  --color-secondary: var(--palette-stone-700);
-  --color-on-secondary: var(--palette-ivory-50);
+  --color-primary: #0B0B0C;
+  --color-primary-hover: #1E2B2B;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #122020;
+  --color-on-secondary: #FFFFFF;
 
-  /* Editorial Dark Band Tokens (Hero, Trust Band, Curtain Footer) */
-  --color-ink-dark: var(--palette-navy-950);
-  --color-dark-surface: var(--palette-navy-925);
-  --color-dark-border: var(--palette-navy-700);
-  --color-dark-muted: var(--palette-slate-300);
-  --color-dark-subtle: var(--palette-slate-400);
+  /* Dark Architectural Containers */
+  --color-ink-dark: #0B0B0C;
+  --color-dark-surface: #171718;
+  --color-overtake-teal: #122020;
+  --color-overtake-teal-soft: #1E2B2B;
+  --color-dark-border: #262A2B;
+  --color-dark-muted: #B7BCBC;
+  --color-dark-subtle: #9AA3A3;
 
-  /* Gold Roles:
-   * - luminous-gold (#F6E58D) + ink-dark (#0C1524): 14.38:1 (AAA) for CTAs, badges, FAQ band, highlights
-   * - brand-gold (#C6A76A) & brand-gold-light (#DFC793): decorative hairlines & dark-glass accents
-   * - accent (#8A651F): 4.83:1+ (AA) antique gold text on light cream/white surfaces */
-  --color-luminous-gold: var(--palette-gold-250);
-  --color-luminous-gold-hover: var(--palette-gold-300);
-  --color-luminous-gold-soft: var(--palette-gold-50);
-  --color-brand-gold: var(--palette-gold-400);
-  --color-brand-gold-light: var(--palette-gold-350);
-  --color-brand-gold-soft: var(--palette-gold-100);
-  --color-accent: var(--palette-gold-700);
-  --color-on-accent: var(--palette-ivory-50);
+  /* Overtake Accents */
+  --color-overtake-lime: #9EFC65;
+  --color-overtake-lime-hover: #8CED51;
+  --color-overtake-lavender: #FFBCFC;
+  --color-overtake-butter: #FDE589;
 
-  --color-background: var(--palette-ivory-100);
-  --color-surface-subtle: var(--palette-ivory-150);
-  --color-foreground: var(--palette-navy-950);
-  --color-card: var(--palette-ivory-50);
-  --color-card-foreground: var(--palette-navy-950);
-  --color-muted: var(--palette-ivory-200);
-  --color-muted-foreground: var(--palette-stone-600);
-  --color-border: var(--palette-ivory-300);
-  --color-border-strong: var(--palette-ivory-500);
-  --color-destructive: var(--palette-red-700);
-  --color-on-destructive: var(--palette-ivory-50);
-  --color-ring: var(--palette-navy-900);
+  /* Shared Accent / Admin Compatibility Tokens */
+  --color-luminous-gold: #FDE589;
+  --color-luminous-gold-hover: #F5D76A;
+  --color-luminous-gold-soft: #FFFBEB;
+  --color-brand-gold: #C6A76A;
+  --color-brand-gold-light: #DFC793;
+  --color-brand-gold-soft: #F7F7F5;
+  --color-accent: #166534;
+  --color-on-accent: #FFFFFF;
+
+  /* Light Surfaces & Neutrals */
+  --color-background: #FFFFFF;
+  --color-surface-subtle: #F2F2F2;
+  --color-foreground: #0B0B0C;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0B0B0C;
+  --color-muted: #E8E8E8;
+  --color-muted-foreground: #55595A;
+  --color-border: #DFDFE0;
+  --color-border-strong: #8A8E8F;
+  --color-destructive: #B91C1C;
+  --color-on-destructive: #FFFFFF;
+  --color-ring: #0B0B0C;
 
   /* Financial / Workflow Status Colors (Always pair with text + SVG icon) */
-  --color-status-verified-bg: var(--palette-green-50);
-  --color-status-verified-fg: var(--palette-green-800);
-  --color-status-processing-bg: var(--palette-amber-100);
-  --color-status-processing-fg: var(--palette-amber-800);
-  --color-status-rejected-bg: var(--palette-red-50);
-  --color-status-rejected-fg: var(--palette-red-800);
-  --color-status-refunded-bg: var(--palette-slate-100);
-  --color-status-refunded-fg: var(--palette-stone-700);
+  --color-status-verified-bg: #ECFDF5;
+  --color-status-verified-fg: #166534;
+  --color-status-processing-bg: #FEF3C7;
+  --color-status-processing-fg: #92400E;
+  --color-status-rejected-bg: #FEF2F2;
+  --color-status-rejected-fg: #991B1B;
+  --color-status-refunded-bg: #F1F5F9;
+  --color-status-refunded-fg: #334155;
 
   /* Fintech Manual Channel Card Tokens (WCAG 2.1 AA/AAA Verified) */
   --color-channel-gcash: #0057D9;
@@ -96,28 +70,19 @@
   --color-channel-maya-soft: #CCFBF1;
 
   /* Typography */
-  --font-heading: "Crimson Pro", Georgia, serif;
-  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --font-heading: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-
-  /* Spacing Scale (Public Default — Density 4/10) */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-  --space-3xl: 64px;
 
   /* Radii & Shadows */
   --radius-sm: 12px;
   --radius-md: 20px;
-  --radius-lg: 24px;
-  --radius-xl: 36px;
+  --radius-lg: 26px;
+  --radius-xl: 30px;
   --radius-full: 9999px;
-  --shadow-card: 0 1px 2px rgba(12, 21, 36, 0.04), 0 8px 24px -8px rgba(12, 21, 36, 0.07);
-  --shadow-elevated: 0 4px 12px rgba(12, 21, 36, 0.06), 0 22px 48px -14px rgba(12, 21, 36, 0.14);
-  --shadow-modal: 0 24px 64px -12px rgba(12, 21, 36, 0.28);
+  --shadow-card: 0 1px 2px rgba(11, 11, 12, 0.04);
+  --shadow-elevated: 0 12px 32px -12px rgba(11, 11, 12, 0.14);
+  --shadow-modal: 0 24px 64px -12px rgba(11, 11, 12, 0.30);
 
   /* Z-Index Scale */
   --z-base: 0;

@@ -1,0 +1,135 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createRouter, createMemoryHistory } from 'vue-router'
+import HomePage from '@/pages/public/HomePage.vue'
+import { publicApi } from '@/api/publicApi'
+
+vi.mock('@/api/publicApi', () => ({
+  publicApi: {
+    getSettings: vi.fn(),
+    getProgress: vi.fn(),
+    getExpenses: vi.fn(),
+    getSupporters: vi.fn(),
+  },
+}))
+
+function makeRouter() {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', name: 'home', component: HomePage },
+      { path: '/donate', name: 'donate', component: { template: '<div />' } },
+      { path: '/privacy-policy', component: { template: '<div />' } },
+      { path: '/donation-policy', component: { template: '<div />' } },
+    ],
+  })
+}
+
+describe('HomePage Overtake layout and interactive verification sections', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setActivePinia(createPinia())
+
+    vi.mocked(publicApi.getSettings).mockResolvedValue({
+      site_title: 'My Graduation Journey',
+      tagline: 'Transparent graduation support',
+      owner_display_name: 'Alfie Lynard',
+      story_title: 'A Note on My Graduation',
+      story_body: 'Thank you for supporting this milestone.',
+      contact_email: 'owner@example.com',
+      contact_note: 'Reach out anytime.',
+      privacy_policy: null,
+      donation_policy: null,
+      portrait_url: null,
+      goal_amount: '30000.00',
+      currency: 'PHP',
+    })
+
+    vi.mocked(publicApi.getProgress).mockResolvedValue({
+      goal_amount: '30000.00',
+      total_raised: '15000.00',
+      remaining_goal: '15000.00',
+      progress_percent: 50,
+      verified_count: 6,
+      currency: 'PHP',
+    })
+
+    vi.mocked(publicApi.getExpenses).mockResolvedValue({
+      data: [
+        {
+          id: 1,
+          expense_category_id: 1,
+          category_name: 'Academic',
+          title: 'Graduation Toga & Hood',
+          description: 'Official university academic regalia',
+          planned_amount: '3500.00',
+          actual_amount: '3500.00',
+          currency: 'PHP',
+          status: 'paid',
+          incurred_at: '2026-11-20',
+        },
+        {
+          id: 2,
+          expense_category_id: 1,
+          category_name: 'Ceremony',
+          title: 'Graduation Yearbook & Photos',
+          description: 'Portrait package',
+          planned_amount: '4500.00',
+          actual_amount: null,
+          currency: 'PHP',
+          status: 'planned',
+          incurred_at: null,
+        },
+      ],
+      summary: {
+        planned_total: '8000.00',
+        actual_paid_total: '3500.00',
+        currency: 'PHP',
+      },
+    })
+
+    vi.mocked(publicApi.getSupporters).mockResolvedValue([])
+  })
+
+  it('renders live verified progress, dot-matrix card, and switches interactive 01-04 tabs and 3-step wheel', async () => {
+    const router = makeRouter()
+    await router.push('/')
+    await router.isReady()
+
+    const wrapper = mount(HomePage, {
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+
+    // Live verified progress figures and honest empty supporters state
+    expect(wrapper.text()).toContain('50%')
+    expect(wrapper.text()).toContain('15,000.00')
+    expect(wrapper.text()).toContain('30,000.00')
+    expect(wrapper.text()).toContain('No public supporter listings yet')
+
+    // Interactive 01-04 verification tabs
+    const verificationTabs = wrapper.findAll('[aria-label="Manual donation verification steps"] [role="tab"]')
+    expect(verificationTabs).toHaveLength(4)
+    expect(verificationTabs[0].attributes('aria-selected')).toBe('true')
+
+    await verificationTabs[2].trigger('click')
+    await flushPromises()
+    expect(verificationTabs[2].attributes('aria-selected')).toBe('true')
+    expect(wrapper.text()).toContain('Manual Owner Check')
+
+    // Interactive 3-step circular process wheel
+    const wheelTabs = wrapper.findAll('[aria-label="Three simple donation steps"] [role="tab"]')
+    expect(wheelTabs).toHaveLength(3)
+    await wheelTabs[1].trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Submit Proof')
+
+    // Expense filter toggles Planned vs Paid items
+    const paidButton = wrapper.findAll('[aria-label="Filter graduation expenses"] button')[2]
+    await paidButton.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Graduation Toga & Hood')
+    expect(wrapper.text()).not.toContain('Graduation Yearbook & Photos')
+  })
+})

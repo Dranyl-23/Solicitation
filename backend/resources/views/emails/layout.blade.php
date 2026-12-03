@@ -33,9 +33,11 @@
 </head>
 <body style="margin:0;padding:0;background-color:#f7f4f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0c1524;-webkit-font-smoothing:antialiased;">
 
-  <div style="display:none;font-size:1px;color:#f7f4f0;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-    {{ $previewText ?? '' }}
-  </div>
+  @if (! empty($previewText))
+    <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">
+      {{ $previewText }}
+    </div>
+  @endif
 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f7f4f0;padding:32px 12px;">
     <tr>
@@ -191,7 +193,7 @@
                           </table>
                         </td>
                         <td class="stack-col footer-divider" width="54%" valign="middle" style="border-left:1px solid #e2ddd3;padding-left:16px;font-size:11px;line-height:1.6;color:#625b50;">
-                          If you didn&rsquo;t request this email, you can safely ignore it.<br />
+                          Personal transactional update from My Graduation Journey.<br />
                           &copy; {{ now()->year }} My Graduation Journey. All rights reserved.
                         </td>
                       </tr>

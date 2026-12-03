@@ -220,19 +220,28 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <header>
-      <h1 class="font-editorial text-3xl font-semibold text-foreground">
-        Graduation Expenses &amp; Categories
-      </h1>
-      <p class="mt-1 text-sm text-muted-foreground">
-        Keep planned estimates distinct from actual paid costs. Only items marked Public appear on the landing page.
-      </p>
+    <!-- Overtake Header Strip -->
+    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+      <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div class="relative z-10 space-y-2">
+        <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
+          <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+          <span>Graduation budget</span>
+          <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+        </span>
+        <h1 class="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
+          Graduation Expenses &amp; Categories
+        </h1>
+        <p class="max-w-2xl text-sm text-muted-foreground">
+          Keep planned estimates distinct from actual paid costs. Only items marked Public appear on the landing page.
+        </p>
+      </div>
     </header>
 
     <div
       v-if="successMessage"
       role="status"
-      class="rounded-md border border-status-verified-fg/30 bg-status-verified-bg p-3.5 text-sm font-medium text-status-verified-fg"
+      class="rounded-2xl border border-status-verified-fg/30 bg-status-verified-bg p-3.5 text-sm font-medium text-status-verified-fg"
     >
       {{ successMessage }}
     </div>
@@ -242,8 +251,8 @@ onMounted(() => {
     <!-- Two-Column Management Grid -->
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <!-- Categories Panel -->
-      <section class="glass-surface space-y-4 rounded-2xl p-5 xl:col-span-4">
-        <h2 class="font-editorial text-xl font-semibold text-foreground">
+      <section class="space-y-4 rounded-[26px] bg-surface-subtle p-5 sm:p-6 xl:col-span-4">
+        <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
           {{ editingCategoryId ? 'Edit Category' : 'Add Expense Category' }}
         </h2>
         <form class="space-y-3" @submit.prevent="saveCategory">
@@ -255,7 +264,7 @@ onMounted(() => {
               type="text"
               required
               placeholder="e.g. Graduation Fees"
-              class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             />
           </div>
           <div>
@@ -264,22 +273,22 @@ onMounted(() => {
               id="cat-desc"
               v-model.trim="catDescription"
               type="text"
-              class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             />
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2 pt-1">
             <button
               type="submit"
               :disabled="busy"
-              class="btn-glass-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+              class="btn-overtake-dark inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
             >
-              <PlusIcon class="h-4 w-4" aria-hidden="true" />
+              <PlusIcon class="h-4 w-4 text-overtake-lime" aria-hidden="true" />
               <span>{{ editingCategoryId ? 'Update' : 'Add Category' }}</span>
             </button>
             <button
               v-if="editingCategoryId"
               type="button"
-              class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3.5 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              class="btn-overtake-outline inline-flex min-h-11 items-center rounded-full bg-card px-4 text-xs font-semibold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               @click="resetCategoryForm"
             >
               Cancel
@@ -287,18 +296,18 @@ onMounted(() => {
           </div>
         </form>
 
-        <div class="border-t border-border/70 pt-4">
+        <div class="border-t border-border pt-4">
           <h3 class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
             Categories ({{ categories.length }})
           </h3>
-          <ul class="mt-2 divide-y divide-border/70 text-sm">
+          <ul class="mt-2.5 space-y-2 text-sm">
             <li
               v-for="cat in categories"
               :key="cat.id"
-              class="flex items-center justify-between gap-2 py-2.5"
+              class="flex items-center justify-between gap-2 rounded-2xl bg-card px-3.5 py-2.5"
             >
               <div class="min-w-0">
-                <p class="truncate font-bold text-foreground">{{ cat.name }}</p>
+                <p class="truncate font-semibold text-foreground">{{ cat.name }}</p>
                 <p class="text-xs text-muted-foreground">
                   {{ cat.expenses_count ?? 0 }} item{{ (cat.expenses_count ?? 0) === 1 ? '' : 's' }}
                 </p>
@@ -307,7 +316,7 @@ onMounted(() => {
                 <button
                   type="button"
                   :aria-label="`Edit ${cat.name}`"
-                  class="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="editCategory(cat)"
                 >
                   <PencilSquareIcon class="h-4 w-4" aria-hidden="true" />
@@ -315,7 +324,7 @@ onMounted(() => {
                 <button
                   type="button"
                   :aria-label="`Delete ${cat.name}`"
-                  class="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-destructive transition-all hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-destructive transition-colors hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="deleteTarget = { type: 'category', id: cat.id, label: cat.name }"
                 >
                   <TrashIcon class="h-4 w-4" aria-hidden="true" />
@@ -328,11 +337,11 @@ onMounted(() => {
 
       <!-- Expense Item Form + List -->
       <section class="space-y-5 xl:col-span-8">
-        <div class="glass-surface rounded-2xl p-5">
-          <h2 class="font-editorial text-xl font-semibold text-foreground">
+        <div class="rounded-[26px] bg-surface-subtle p-5 sm:p-6">
+          <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
             {{ editingExpenseId ? 'Edit Expense Item' : 'Add Expense Item' }}
           </h2>
-          <form class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="saveExpense">
+          <form class="mt-4 grid grid-cols-1 gap-4 rounded-[20px] bg-card p-5 sm:grid-cols-2" @submit.prevent="saveExpense">
             <div>
               <label for="exp-category" class="block text-xs font-bold text-foreground">Category *</label>
               <div class="mt-1">
@@ -356,7 +365,7 @@ onMounted(() => {
                 type="text"
                 required
                 placeholder="e.g. Academic Regalia & Toga Rental"
-                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
@@ -369,7 +378,7 @@ onMounted(() => {
                 inputmode="decimal"
                 required
                 placeholder="2500.00"
-                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
@@ -397,7 +406,7 @@ onMounted(() => {
                 inputmode="decimal"
                 :required="expStatus === 'paid'"
                 placeholder="2300.00"
-                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
@@ -419,11 +428,11 @@ onMounted(() => {
                 id="exp-desc"
                 v-model.trim="expDescription"
                 type="text"
-                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
-            <div class="flex items-center justify-between gap-3 sm:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1 sm:col-span-2">
               <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
                 <input
                   v-model="expIsPublic"
@@ -437,7 +446,7 @@ onMounted(() => {
                 <button
                   v-if="editingExpenseId"
                   type="button"
-                  class="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="btn-overtake-outline inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="resetExpenseForm"
                 >
                   Cancel
@@ -445,7 +454,7 @@ onMounted(() => {
                 <button
                   type="submit"
                   :disabled="busy || categories.length === 0"
-                  class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                  class="btn-overtake-dark inline-flex min-h-11 items-center rounded-full px-6 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                 >
                   {{ editingExpenseId ? 'Save Changes' : 'Add Expense' }}
                 </button>
@@ -462,44 +471,51 @@ onMounted(() => {
 
         <div
           v-else-if="expenses.length > 0"
-          class="overflow-x-auto rounded-2xl glass-surface"
+          class="overflow-x-auto rounded-[24px] border border-border bg-card"
         >
           <table class="w-full min-w-160 border-collapse text-left text-sm">
-            <thead class="glass-subtle border-b border-border/70 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+            <thead class="border-b border-border bg-surface-subtle text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               <tr>
-                <th scope="col" class="px-4 py-3">Item</th>
-                <th scope="col" class="px-4 py-3 text-right">Planned</th>
-                <th scope="col" class="px-4 py-3 text-right">Actual Paid</th>
-                <th scope="col" class="px-4 py-3">Visibility</th>
-                <th scope="col" class="px-4 py-3 text-right">Actions</th>
+                <th scope="col" class="px-5 py-3.5">Item</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Planned</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Actual Paid</th>
+                <th scope="col" class="px-4 py-3.5">Visibility</th>
+                <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border/70">
-              <tr v-for="item in expenses" :key="item.id" class="transition-colors hover:bg-background/50">
-                <td class="px-4 py-3">
-                  <p class="font-bold text-foreground">{{ item.title }}</p>
+              <tr v-for="item in expenses" :key="item.id" class="transition-colors hover:bg-surface-subtle/50">
+                <td class="px-5 py-3.5">
+                  <p class="font-semibold text-foreground">{{ item.title }}</p>
                   <p class="text-xs text-muted-foreground">
-                    {{ item.category_name }} · {{ item.status === 'paid' ? 'Paid' : 'Planned' }}
-                    <span v-if="item.incurred_at"> · {{ formatManilaDate(item.incurred_at) }}</span>
+                    {{ item.category_name }} &middot; {{ item.status === 'paid' ? 'Paid' : 'Planned' }}
+                    <span v-if="item.incurred_at"> &middot; {{ formatManilaDate(item.incurred_at) }}</span>
                   </p>
                 </td>
-                <td class="px-4 py-3 text-right font-mono tabular-nums">
+                <td class="px-4 py-3.5 text-right font-mono tabular-nums">
                   {{ formatPhp(item.planned_amount) }}
                 </td>
-                <td class="px-4 py-3 text-right font-mono tabular-nums">
+                <td class="px-4 py-3.5 text-right font-mono font-semibold tabular-nums">
                   {{ item.actual_amount !== null ? formatPhp(item.actual_amount) : '—' }}
                 </td>
-                <td class="px-4 py-3 text-xs font-bold">
-                  <span :class="item.is_public ? 'text-status-verified-fg' : 'text-muted-foreground'">
+                <td class="px-4 py-3.5 text-xs font-bold">
+                  <span
+                    class="inline-flex rounded-full px-2.5 py-0.5"
+                    :class="
+                      item.is_public
+                        ? 'bg-status-verified-bg text-status-verified-fg'
+                        : 'bg-surface-subtle text-muted-foreground'
+                    "
+                  >
                     {{ item.is_public ? 'Public' : 'Private' }}
                   </span>
                 </td>
-                <td class="px-4 py-3 text-right">
+                <td class="px-5 py-3.5 text-right">
                   <div class="inline-flex gap-1.5">
                     <button
                       type="button"
                       :aria-label="`Edit ${item.title}`"
-                      class="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       @click="editExpense(item)"
                     >
                       <PencilSquareIcon class="h-4 w-4" aria-hidden="true" />
@@ -507,7 +523,7 @@ onMounted(() => {
                     <button
                       type="button"
                       :aria-label="`Delete ${item.title}`"
-                      class="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-destructive transition-all hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-destructive transition-colors hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       @click="deleteTarget = { type: 'expense', id: item.id, label: item.title }"
                     >
                       <TrashIcon class="h-4 w-4" aria-hidden="true" />

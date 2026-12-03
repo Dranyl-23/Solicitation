@@ -8,6 +8,7 @@ use App\Mail\DonorSubmissionReceivedMail;
 use App\Mail\OwnerNewDonationAlertMail;
 use App\Models\Donation;
 use App\Models\PaymentSubmission;
+use App\Models\SiteSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,6 +18,11 @@ class MailTemplateRenderingTest extends TestCase
 
     public function test_all_transactional_mailables_render_branded_html_and_plain_text(): void
     {
+        SiteSetting::current()->update([
+            'owner_display_name' => 'Alfie Lynard',
+            'contact_email' => 'owner@lynard-dev.website',
+        ]);
+
         $donation = Donation::create([
             'reference_code' => 'MGJ-TEST-9901',
             'donor_name' => 'Maria <script>alert(1)</script>',
@@ -40,13 +46,21 @@ class MailTemplateRenderingTest extends TestCase
             'submitted_at' => now(),
         ]);
 
-        $receivedHtml = (new DonorSubmissionReceivedMail($donation, $submission))->render();
+        $receivedMail = new DonorSubmissionReceivedMail($donation, $submission);
+        $receivedEnvelope = $receivedMail->envelope();
+        $this->assertCount(1, $receivedEnvelope->replyTo);
+        $this->assertSame('owner@lynard-dev.website', $receivedEnvelope->replyTo[0]->address);
+
+        $receivedHtml = $receivedMail->render();
         $this->assertStringContainsString('My Graduation Journey', $receivedHtml);
         $this->assertStringContainsString('MGJ-TEST-9901', $receivedHtml);
         $this->assertStringContainsString('Awaiting Verification', $receivedHtml);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $receivedHtml);
+        $this->assertStringNotContainsString('font-size:1px', $receivedHtml);
 
-        $ownerHtml = (new OwnerNewDonationAlertMail($donation, $submission))->render();
+        $ownerMail = new OwnerNewDonationAlertMail($donation, $submission);
+        $this->assertCount(1, $ownerMail->envelope()->replyTo);
+        $ownerHtml = $ownerMail->render();
         $this->assertStringContainsString('New proof to review', $ownerHtml);
         $this->assertStringContainsString('/admin/donations/' . $donation->id, $ownerHtml);
 
@@ -55,7 +69,9 @@ class MailTemplateRenderingTest extends TestCase
             'verified_amount' => '1500.00',
             'verified_at' => now(),
         ]);
-        $verifiedHtml = (new DonorStatusUpdatedMail($donation->fresh()))->render();
+        $statusMail = new DonorStatusUpdatedMail($donation->fresh());
+        $this->assertCount(1, $statusMail->envelope()->replyTo);
+        $verifiedHtml = $statusMail->render();
         $this->assertStringContainsString('Payment verified!', $verifiedHtml);
         $this->assertStringContainsString('PHP 1,500.00', $verifiedHtml);
     }

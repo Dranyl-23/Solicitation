@@ -411,63 +411,68 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="donateRootRef" class="mx-auto max-w-6xl space-y-9 px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
-    <!-- Bobbin-Inspired Editorial Header & 3-Step Visual Journey -->
-    <header class="space-y-6">
-      <div data-gsap="hero-item" class="max-w-3xl space-y-3">
-        <div class="inline-flex items-center gap-2 rounded-full bg-luminous-gold px-3.5 py-1.5 text-ink-dark">
-          <span class="h-1.5 w-1.5 rounded-full bg-ink-dark" aria-hidden="true" />
-          <p class="text-[11px] font-bold tracking-[0.14em] uppercase">
-            Direct Transfer &amp; Manual Verification
+  <div ref="donateRootRef" class="mx-auto max-w-[1425px] space-y-8 px-3 pt-2 pb-12 sm:px-6 sm:pt-3 sm:pb-16 lg:px-7">
+    <!-- Overtake-Style Architectural Header Container & 3-Step Strip -->
+    <header class="overtake-shell-light px-6 py-10 sm:px-10 sm:py-14 lg:px-14">
+      <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
+
+      <div class="relative z-10 mx-auto max-w-6xl space-y-8">
+        <div data-gsap="hero-item" class="max-w-3xl space-y-4">
+          <span class="inline-flex items-center gap-2 rounded-full bg-card px-4 py-1.5 text-xs font-medium text-foreground shadow-2xs">
+            <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+            <span>Direct transfer &amp; manual verification</span>
+            <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+          </span>
+          <h1 class="text-4xl leading-[1.06] font-semibold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[3.5rem]">
+            Support my graduation.
+          </h1>
+          <p class="max-w-[65ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Transfers are sent directly in your GCash, Maya, or banking app. After uploading your reference number and receipt, your contribution starts as
+            <span class="mx-1 inline-block align-middle">
+              <StatusBadge status="processing" />
+            </span>
+            and is added to the fundraising total once verified against the receiving account.
           </p>
         </div>
-        <h1 class="font-editorial text-4xl font-normal text-foreground sm:text-5xl">
-          Support My Graduation.
-        </h1>
-        <p class="max-w-[65ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Transfers are sent directly in your GCash, Maya, or banking app. After uploading your reference number and receipt, your contribution starts as
-          <span class="mx-1 inline-block align-middle">
-            <StatusBadge status="processing" />
-          </span>
-          and is added to the fundraising total once verified against the receiving account.
-        </p>
-      </div>
 
-      <!-- Crisp 3-Step Bento Strip -->
-      <ol
-        data-gsap="hero-item"
-        aria-label="How manual donation works"
-        class="bento-card grid grid-cols-1 gap-3 rounded-[24px] p-5 sm:grid-cols-3"
-      >
-        <li class="flex items-start gap-3">
-          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-dark font-mono text-xs font-medium text-luminous-gold">
-            01
-          </span>
-          <div>
-            <p class="text-xs font-bold text-foreground">Transfer Externally</p>
-            <p class="mt-0.5 text-xs text-muted-foreground">Send via your GCash, Maya, or bank app and save your receipt.</p>
-          </div>
-        </li>
-        <li class="flex items-start gap-3 border-t border-border/70 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-luminous-gold font-mono text-xs font-bold text-ink-dark">
-            02
-          </span>
-          <div>
-            <p class="text-xs font-bold text-foreground">Submit Proof Below</p>
-            <p class="mt-0.5 text-xs text-muted-foreground">Enter amount, reference number, and upload your screenshot or PDF.</p>
-          </div>
-        </li>
-        <li class="flex items-start gap-3 border-t border-border/70 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-xs font-medium text-muted-foreground">
-            03
-          </span>
-          <div>
-            <p class="text-xs font-bold text-foreground">Owner Confirmation</p>
-            <p class="mt-0.5 text-xs text-muted-foreground">Verified against the receiving account, then counted publicly.</p>
-          </div>
-        </li>
-      </ol>
+        <!-- Crisp Overtake 3-Step Bento Strip -->
+        <ol
+          data-gsap="hero-item"
+          aria-label="How manual donation works"
+          class="grid grid-cols-1 gap-3 rounded-[24px] bg-card p-5 sm:grid-cols-3"
+        >
+          <li class="flex items-start gap-3">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-overtake-teal font-mono text-xs font-bold text-overtake-lime">
+              01
+            </span>
+            <div>
+              <p class="text-xs font-bold text-foreground sm:text-sm">Transfer Externally</p>
+              <p class="mt-0.5 text-xs text-muted-foreground">Send via your GCash, Maya, or bank app and save your receipt.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 border-t border-border/70 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-overtake-lime font-mono text-xs font-bold text-ink-dark">
+              02
+            </span>
+            <div>
+              <p class="text-xs font-bold text-foreground sm:text-sm">Submit Proof Below</p>
+              <p class="mt-0.5 text-xs text-muted-foreground">Enter amount, reference number, and upload your screenshot or PDF.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 border-t border-border/70 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-overtake-lavender font-mono text-xs font-bold text-ink-dark">
+              03
+            </span>
+            <div>
+              <p class="text-xs font-bold text-foreground sm:text-sm">Owner Confirmation</p>
+              <p class="mt-0.5 text-xs text-muted-foreground">Verified against the receiving account, then counted publicly.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
     </header>
+
+    <div class="mx-auto max-w-6xl space-y-6">
 
     <div
       v-if="methodsError"
@@ -648,15 +653,15 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Card Center Well: Embossed Monospace Account / Mobile Number + One-Tap Copy -->
-                <div class="fintech-num-well rounded-2xl px-4 py-3.5">
+                <div class="fintech-num-well rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5">
                   <p
                     class="text-[10px] font-bold tracking-[0.16em] uppercase"
                     :class="channelMutedTextClass[selectedMethod.channel_type]"
                   >
                     {{ channelNumberLabels[selectedMethod.channel_type] }}
                   </p>
-                  <div class="mt-1.5 flex items-center justify-between gap-3">
-                    <span class="font-mono text-lg font-medium tracking-[0.12em] text-on-primary tabular-nums select-all break-all sm:text-xl">
+                  <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                    <span class="font-mono text-base font-medium tracking-[0.1em] text-on-primary tabular-nums select-all break-all sm:text-xl sm:tracking-[0.12em]">
                       {{ selectedMethod.account_number }}
                     </span>
                     <button
@@ -830,15 +835,15 @@ onBeforeUnmount(() => {
             <label for="donate-amount" class="block text-sm font-bold text-foreground">
               Amount Transferred (PHP) <span class="text-destructive" aria-hidden="true">*</span>
             </label>
-            <div class="mt-2.5 flex flex-wrap gap-2">
+            <div class="mt-2.5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
               <button
                 v-for="preset in quickAmounts"
                 :key="preset"
                 type="button"
-                class="inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3.5 font-mono text-sm font-medium tabular-nums transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-none"
+                class="inline-flex min-h-11 items-center justify-center rounded-full px-3 font-mono text-sm font-medium tabular-nums transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-4"
                 :class="
                   submittedAmount === preset
-                    ? 'border border-ink-dark bg-ink-dark text-luminous-gold shadow-xs'
+                    ? 'border border-ink-dark bg-ink-dark text-overtake-lime shadow-xs'
                     : 'glass-pill text-foreground'
                 "
                 @click="submittedAmount = preset"
@@ -1126,14 +1131,20 @@ onBeforeUnmount(() => {
               type="submit"
               :disabled="submitting || !selectedMethodId"
               :aria-busy="submitting"
-              class="btn-bobbin-dark inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+              class="btn-overtake-dark group inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full py-1.5 pr-2 pl-6 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
             >
-              <DocumentArrowUpIcon class="h-5 w-5 text-luminous-gold" aria-hidden="true" />
               <span>{{ submitting ? 'Submitting proof…' : 'Submit Payment Proof for Verification' }}</span>
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-overtake-lime text-ink-dark transition-transform duration-200 group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <DocumentArrowUpIcon class="h-4.5 w-4.5" />
+              </span>
             </button>
           </div>
         </form>
       </section>
+    </div>
     </div>
 
     <!-- Frosted Glass QR Enlarge Modal -->

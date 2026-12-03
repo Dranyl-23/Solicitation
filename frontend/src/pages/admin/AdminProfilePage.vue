@@ -87,29 +87,38 @@ onMounted(() => {
 
 <template>
   <div class="max-w-3xl space-y-6">
-    <header>
-      <h1 class="font-editorial text-3xl font-semibold text-foreground">
-        Profile &amp; Password Settings
-      </h1>
-      <p class="mt-1 text-sm text-muted-foreground">
-        Manage your sole private owner account credentials.
-      </p>
+    <!-- Overtake Header Strip -->
+    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+      <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div class="relative z-10 space-y-2">
+        <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
+          <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+          <span>Owner credentials</span>
+          <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+        </span>
+        <h1 class="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
+          Profile &amp; Password Settings
+        </h1>
+        <p class="text-sm text-muted-foreground">
+          Manage your sole private owner account credentials.
+        </p>
+      </div>
     </header>
 
     <!-- Owner Profile -->
-    <section class="glass-surface space-y-4 rounded-2xl p-6">
-      <h2 class="font-editorial text-xl font-semibold text-foreground">Account Details</h2>
+    <section class="space-y-4 rounded-[26px] bg-surface-subtle p-5 sm:p-6">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">Account Details</h2>
 
       <div
         v-if="profileSuccess"
         role="status"
-        class="rounded-xl border border-status-verified-fg/30 bg-status-verified-bg p-3 text-sm font-medium text-status-verified-fg"
+        class="rounded-2xl border border-status-verified-fg/30 bg-status-verified-bg p-3.5 text-sm font-medium text-status-verified-fg"
       >
         {{ profileSuccess }}
       </div>
       <FormErrorSummary :summary-message="profileError" :field-errors="profileFieldErrors" />
 
-      <form class="space-y-4" @submit.prevent="saveProfile">
+      <form class="space-y-4 rounded-[20px] bg-card p-5" @submit.prevent="saveProfile">
         <div>
           <label for="prof-name" class="block text-xs font-bold text-foreground">Owner Name *</label>
           <input
@@ -117,7 +126,7 @@ onMounted(() => {
             v-model.trim="name"
             type="text"
             required
-            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -128,14 +137,14 @@ onMounted(() => {
             v-model.trim="email"
             type="email"
             required
-            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
         <button
           type="submit"
           :disabled="profileBusy"
-          class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+          class="btn-overtake-dark inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
         >
           {{ profileBusy ? 'Saving…' : 'Save Profile' }}
         </button>
@@ -143,22 +152,24 @@ onMounted(() => {
     </section>
 
     <!-- Change Password -->
-    <section class="glass-surface space-y-4 rounded-2xl p-6">
-      <h2 class="font-editorial text-xl font-semibold text-foreground">Change Password</h2>
-      <p class="text-xs text-muted-foreground">
-        Password must be at least 12 characters and include mixed-case letters and numbers.
-      </p>
+    <section class="space-y-4 rounded-[26px] bg-surface-subtle p-5 sm:p-6">
+      <div>
+        <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">Change Password</h2>
+        <p class="mt-1 text-xs text-muted-foreground">
+          Password must be at least 12 characters and include mixed-case letters and numbers.
+        </p>
+      </div>
 
       <div
         v-if="passwordSuccess"
         role="status"
-        class="rounded-xl border border-status-verified-fg/30 bg-status-verified-bg p-3 text-sm font-medium text-status-verified-fg"
+        class="rounded-2xl border border-status-verified-fg/30 bg-status-verified-bg p-3.5 text-sm font-medium text-status-verified-fg"
       >
         {{ passwordSuccess }}
       </div>
       <FormErrorSummary :summary-message="passwordError" :field-errors="passwordFieldErrors" />
 
-      <form class="space-y-4" @submit.prevent="savePassword">
+      <form class="space-y-4 rounded-[20px] bg-card p-5" @submit.prevent="savePassword">
         <div>
           <label for="pwd-current" class="block text-xs font-bold text-foreground">Current Password *</label>
           <div class="mt-1">
@@ -200,7 +211,7 @@ onMounted(() => {
         <button
           type="submit"
           :disabled="passwordBusy"
-          class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+          class="btn-overtake-dark inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
         >
           {{ passwordBusy ? 'Updating…' : 'Update Password' }}
         </button>

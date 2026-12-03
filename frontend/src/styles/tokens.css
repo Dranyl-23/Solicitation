@@ -3,46 +3,55 @@
 /*
  * Tailwind CSS v4 @theme semantic tokens — single source of truth synced with
  * design-system/my-graduation-journey/tokens.css
- * (UI UX Pro Max v2.0 — Bobbin-Inspired Editorial Craft + Refractive Glass + GSAP, WCAG 2.1 AA/AAA verified).
+ * (UI UX Pro Max v3.0 — Overtake Neo-Swiss Architectural Bento System + Exact Overtake Palette,
+ *  WCAG 2.1 AA/AAA verified across all 17 foreground/background pairs).
  */
 @theme {
-  /* Core Brand & Surfaces */
-  --color-primary: #172B45;
-  --color-primary-hover: #1E3A5F;
+  /* Core Brand & Surfaces (Overtake Pure White Canvas + Light Stone Cards + Deep Obsidian Ink) */
+  --color-primary: #0B0B0C;
+  --color-primary-hover: #1E2B2B;
   --color-on-primary: #FFFFFF;
-  --color-secondary: #334155;
+  --color-secondary: #122020;
   --color-on-secondary: #FFFFFF;
 
-  /* Editorial Dark Band Tokens (Hero, Trust Band, Curtain Footer) */
-  --color-ink-dark: #0C1524;
-  --color-dark-surface: #0F1B2D;
-  --color-dark-border: #2B3B52;
-  --color-dark-muted: #CBD5E1;
-  --color-dark-subtle: #A8B3C2;
+  /* Dark Architectural Band Tokens (Manifesto, Metric Card, Compare, Circular Process, Footer) */
+  --color-ink-dark: #0B0B0C;
+  --color-dark-surface: #171718;
+  --color-overtake-teal: #122020;
+  --color-overtake-teal-soft: #1E2B2B;
+  --color-dark-border: #262A2B;
+  --color-dark-muted: #B7BCBC;
+  --color-dark-subtle: #9AA3A3;
 
-  /* Gold Roles: luminous-gold on dark (14.38:1 AAA), brand-gold/light for bevels, accent on light (4.83:1+ AA) */
-  --color-luminous-gold: #F6E58D;
-  --color-luminous-gold-hover: #EBD56E;
-  --color-luminous-gold-soft: #FFF8D4;
+  /* Overtake Signature Accents (WCAG AAA paired with #0B0B0C dark ink or #122020/#0B0B0C dark surfaces) */
+  --color-overtake-lime: #9EFC65;
+  --color-overtake-lime-hover: #8CED51;
+  --color-overtake-lavender: #FFBCFC;
+  --color-overtake-butter: #FDE589;
+
+  /* Legacy/Shared Accent Roles (Preserves Admin Portal & warm butter/gold highlights cleanly) */
+  --color-luminous-gold: #FDE589;
+  --color-luminous-gold-hover: #F5D76A;
+  --color-luminous-gold-soft: #FFFBEB;
   --color-brand-gold: #C6A76A;
   --color-brand-gold-light: #DFC793;
-  --color-brand-gold-soft: #FAF5EA;
-  --color-accent: #8A651F;
+  --color-brand-gold-soft: #F7F7F5;
+  --color-accent: #166534;
   --color-on-accent: #FFFFFF;
 
-  /* Warm Alabaster Cream Canvas & Pure White Bento Cards */
-  --color-background: #F7F4F0;
-  --color-surface-subtle: #EFECE6;
-  --color-foreground: #0C1524;
+  /* Light Surfaces & Neutrals */
+  --color-background: #FFFFFF;
+  --color-surface-subtle: #F2F2F2;
+  --color-foreground: #0B0B0C;
   --color-card: #FFFFFF;
-  --color-card-foreground: #0C1524;
-  --color-muted: #E8E4DE;
-  --color-muted-foreground: #625B50;
-  --color-border: #D6CFC5;
-  --color-border-strong: #8C8577;
+  --color-card-foreground: #0B0B0C;
+  --color-muted: #E8E8E8;
+  --color-muted-foreground: #55595A;
+  --color-border: #DFDFE0;
+  --color-border-strong: #8A8E8F;
   --color-destructive: #B91C1C;
   --color-on-destructive: #FFFFFF;
-  --color-ring: #172B45;
+  --color-ring: #0B0B0C;
 
   /* Financial / Workflow Status Tokens (Always pair with text label + SVG icon) */
   --color-status-verified-bg: #ECFDF5;
@@ -54,7 +63,7 @@
   --color-status-refunded-bg: #F1F5F9;
   --color-status-refunded-fg: #334155;
 
-  /* Fintech Manual Channel Card Tokens (WCAG 2.1 AA/AAA Verified) */
+  /* Fintech Manual Channel Card Tokens (WCAG 2.1 AA/AAA Verified — preserved for /donate) */
   --color-channel-gcash: #0057D9;
   --color-channel-gcash-deep: #003F9E;
   --color-channel-gcash-soft: #DBEAFE;
@@ -62,19 +71,19 @@
   --color-channel-maya-accent: #5EEAD4;
   --color-channel-maya-soft: #CCFBF1;
 
-  /* Typography */
-  --font-heading: "Crimson Pro", Georgia, serif;
-  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  /* Typography — UI UX Pro Max Premium Sans (DM Sans) + JetBrains Mono */
+  --font-heading: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
   /* Radii & Shadows */
   --radius-sm: 12px;
   --radius-md: 20px;
-  --radius-lg: 24px;
-  --radius-xl: 36px;
-  --shadow-card: 0 1px 2px rgba(12, 21, 36, 0.04), 0 8px 24px -8px rgba(12, 21, 36, 0.07);
-  --shadow-elevated: 0 4px 12px rgba(12, 21, 36, 0.06), 0 22px 48px -14px rgba(12, 21, 36, 0.14);
-  --shadow-modal: 0 24px 64px -12px rgba(12, 21, 36, 0.28);
+  --radius-lg: 26px;
+  --radius-xl: 30px;
+  --shadow-card: 0 1px 2px rgba(11, 11, 12, 0.04);
+  --shadow-elevated: 0 12px 32px -12px rgba(11, 11, 12, 0.14);
+  --shadow-modal: 0 24px 64px -12px rgba(11, 11, 12, 0.30);
 }
 
 :root {
@@ -85,11 +94,11 @@
   --z-modal: 50;
   --z-toast: 60;
 
-  /* Refractive Glass & Ambient Glow Variables */
+  /* Glass & Hairline Variables */
   --glass-blur-sm: 12px;
-  --glass-blur-md: 20px;
-  --glass-blur-lg: 28px;
+  --glass-blur-md: 18px;
+  --glass-blur-lg: 24px;
   --glass-specular-border: rgba(255, 255, 255, 0.85);
-  --glass-outer-hairline: rgba(12, 21, 36, 0.085);
-  --glass-navy-hairline: rgba(255, 255, 255, 0.16);
+  --glass-outer-hairline: rgba(11, 11, 12, 0.09);
+  --glass-navy-hairline: rgba(255, 255, 255, 0.14);
 }
