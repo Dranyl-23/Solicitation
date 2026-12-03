@@ -23,10 +23,10 @@ class DonorStatusUpdatedMail extends Mailable
     public function envelope(): Envelope
     {
         $label = match ($this->donation->status) {
-            DonationStatus::Verified => 'Contribution Confirmed — Thank You',
-            DonationStatus::Rejected => 'Submission Could Not Be Verified',
-            DonationStatus::Refunded => 'Contribution Refund Recorded',
-            default => 'Contribution Status Update',
+            DonationStatus::Verified => 'Confirmed',
+            DonationStatus::Rejected => 'Update on record',
+            DonationStatus::Refunded => 'Refund recorded',
+            default => 'Status update',
         };
 
         $settings = SiteSetting::currentForRead();
@@ -39,7 +39,7 @@ class DonorStatusUpdatedMail extends Mailable
         }
 
         return new Envelope(
-            subject: "{$label} — {$this->donation->reference_code}",
+            subject: "{$label}: {$this->donation->reference_code} — My Graduation Journey",
             replyTo: $replyTo,
         );
     }

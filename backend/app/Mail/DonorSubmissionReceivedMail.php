@@ -33,7 +33,7 @@ class DonorSubmissionReceivedMail extends Mailable
         }
 
         return new Envelope(
-            subject: "Payment Proof Received — {$this->donation->reference_code} (My Graduation Journey)",
+            subject: "Received: Record {$this->donation->reference_code} — My Graduation Journey",
             replyTo: $replyTo,
         );
     }

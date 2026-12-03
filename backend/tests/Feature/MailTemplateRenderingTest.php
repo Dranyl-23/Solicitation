@@ -57,11 +57,12 @@ class MailTemplateRenderingTest extends TestCase
         $this->assertStringContainsString('Awaiting Verification', $receivedHtml);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $receivedHtml);
         $this->assertStringNotContainsString('font-size:1px', $receivedHtml);
+        $this->assertStringNotContainsString('<img', $receivedHtml);
 
         $ownerMail = new OwnerNewDonationAlertMail($donation, $submission);
         $this->assertCount(1, $ownerMail->envelope()->replyTo);
         $ownerHtml = $ownerMail->render();
-        $this->assertStringContainsString('New proof to review', $ownerHtml);
+        $this->assertStringContainsString('New entry ready for manual review', $ownerHtml);
         $this->assertStringContainsString('/admin/donations/' . $donation->id, $ownerHtml);
 
         $donation->update([
@@ -72,7 +73,7 @@ class MailTemplateRenderingTest extends TestCase
         $statusMail = new DonorStatusUpdatedMail($donation->fresh());
         $this->assertCount(1, $statusMail->envelope()->replyTo);
         $verifiedHtml = $statusMail->render();
-        $this->assertStringContainsString('Payment verified!', $verifiedHtml);
+        $this->assertStringContainsString('your contribution is confirmed', $verifiedHtml);
         $this->assertStringContainsString('PHP 1,500.00', $verifiedHtml);
     }
 }

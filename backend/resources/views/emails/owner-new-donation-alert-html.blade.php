@@ -1,45 +1,41 @@
 @extends('emails.layout', [
-    'emailTitle' => "New Donation Proof Awaiting Verification ({$donation->reference_code})",
-    'previewText' => "New payment proof submitted ({$donation->reference_code}) for PHP " . number_format((float) $donation->submitted_amount, 2) . '.',
-    'heroTitle' => 'New proof to review',
-    'heroSubtitle' => 'A supporter submitted payment evidence awaiting your verification.',
-    'badgeLabel' => 'Owner Notification',
-    'badgeIcon' => 'bell-badge.png',
+    'emailTitle' => "New Entry to Review — {$donation->reference_code}",
     'timestampLabel' => ($submission->submitted_at ?? now())->timezone('Asia/Manila')->format('M j, Y · g:i A') . ' PHT',
     'actionUrl' => rtrim((string) config('app.frontend_url', config('app.url')), '/') . '/admin/donations/' . $donation->id,
-    'buttonText' => 'Open Receipt Review',
+    'buttonText' => 'Open Dashboard Entry',
 ])
 
 @section('card-content')
-  <h2 style="margin:0 0 14px;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-0.01em;color:#0c1524;">
-    New Donation Proof Awaiting Verification
-  </h2>
-
-  <p style="margin:0 0 18px;font-size:15px;line-height:1.68;color:#3d4554;">
-    A new donation payment proof has been submitted on My Graduation Journey. Sign in to the private Owner Portal to inspect the receipt and verify the actual funds in your receiving account before approving.
+  <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#166534;">
+    Owner Notification
   </p>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fbf8f1;border:1px solid #efe8d8;border-radius:12px;">
+  <h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-0.02em;color:#0b0b0c;">
+    New entry ready for manual review
+  </h1>
+
+  <p style="margin:0 0 20px;font-size:15px;line-height:1.65;color:#444849;">
+    A new contribution record was logged on My Graduation Journey and is waiting for your review in the dashboard.
+  </p>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f5f5f5;border-radius:14px;">
     <tr>
-      <td style="padding:14px 16px;">
-        <p style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8a651f;">
-          Submission Details
-        </p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:1.6;color:#172b45;">
+      <td style="padding:16px 18px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:1.65;color:#0b0b0c;">
           <tr>
-            <td style="padding:3px 0;color:#625b50;width:44%;">Reference Code</td>
+            <td style="padding:3px 0;color:#55595a;width:42%;">Reference Code</td>
             <td style="padding:3px 0;font-family:'Courier New',Courier,monospace;font-weight:700;">{{ $donation->reference_code }}</td>
           </tr>
           <tr>
-            <td style="padding:3px 0;color:#625b50;">Submitted Amount</td>
+            <td style="padding:3px 0;color:#55595a;">Submitted Amount</td>
             <td style="padding:3px 0;font-weight:700;">PHP {{ number_format((float) $donation->submitted_amount, 2) }}</td>
           </tr>
           <tr>
-            <td style="padding:3px 0;color:#625b50;">Payment Channel</td>
+            <td style="padding:3px 0;color:#55595a;">Channel</td>
             <td style="padding:3px 0;font-weight:600;">{{ $submission->method_name_snapshot }}</td>
           </tr>
           <tr>
-            <td style="padding:3px 0;color:#625b50;">Submitted At</td>
+            <td style="padding:3px 0;color:#55595a;">Submitted At</td>
             <td style="padding:3px 0;">{{ ($submission->submitted_at ?? now())->timezone('Asia/Manila')->format('M d, Y g:i A') }} PHT</td>
           </tr>
         </table>

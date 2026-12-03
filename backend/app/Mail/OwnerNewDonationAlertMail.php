@@ -33,7 +33,7 @@ class OwnerNewDonationAlertMail extends Mailable
         }
 
         return new Envelope(
-            subject: "New Transfer Proof to Review — {$this->donation->reference_code}",
+            subject: "New entry to review: {$this->donation->reference_code}",
             replyTo: $replyTo,
         );
     }

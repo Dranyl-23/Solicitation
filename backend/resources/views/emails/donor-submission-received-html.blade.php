@@ -1,49 +1,45 @@
 @extends('emails.layout', [
-    'emailTitle' => "Donation Proof Received ({$donation->reference_code})",
-    'previewText' => "Your payment proof ({$donation->reference_code}) is received and awaiting manual verification.",
-    'heroTitle' => 'Proof received!',
-    'heroSubtitle' => 'Thank you for supporting My Graduation Journey.',
-    'badgeLabel' => 'Awaiting Verification',
-    'badgeIcon' => 'bell-badge.png',
+    'emailTitle' => "Record Received — {$donation->reference_code}",
     'timestampLabel' => ($submission->submitted_at ?? now())->timezone('Asia/Manila')->format('M j, Y · g:i A') . ' PHT',
     'actionUrl' => rtrim((string) config('app.frontend_url', config('app.url')), '/') . '/',
     'buttonText' => 'View Progress',
 ])
 
 @section('card-content')
-  <h2 style="margin:0 0 14px;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-0.01em;color:#0c1524;">
-    Your Payment Proof Is Under Review
-  </h2>
+  <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#166534;">
+    Awaiting Verification
+  </p>
 
-  <p style="margin:0 0 10px;font-size:15px;line-height:1.68;color:#2b3445;">
+  <h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-0.02em;color:#0b0b0c;">
+    Thank you — your record has been received
+  </h1>
+
+  <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#2c2f30;">
     Hello{{ $donation->donor_name && ! $donation->is_anonymous ? ' ' . $donation->donor_name : '' }},
   </p>
 
-  <p style="margin:0 0 18px;font-size:15px;line-height:1.68;color:#3d4554;">
-    Thank you for submitting your payment proof to My Graduation Journey. Please note that your submission has not yet been counted toward the fundraising total — it will be reflected once confirmed directly against the receiving account.
+  <p style="margin:0 0 20px;font-size:15px;line-height:1.65;color:#444849;">
+    Thank you for your support toward my graduation journey. Your submission is currently logged as <strong>Awaiting Verification</strong> and will be reflected in the public progress summary once reviewed manually.
   </p>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fbf8f1;border:1px solid #efe8d8;border-radius:12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f5f5f5;border-radius:14px;">
     <tr>
-      <td style="padding:14px 16px;">
-        <p style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8a651f;">
-          Submission Summary
-        </p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:1.6;color:#172b45;">
+      <td style="padding:16px 18px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:1.65;color:#0b0b0c;">
           <tr>
-            <td style="padding:3px 0;color:#625b50;width:44%;">Reference Code</td>
+            <td style="padding:3px 0;color:#55595a;width:42%;">Reference Code</td>
             <td style="padding:3px 0;font-family:'Courier New',Courier,monospace;font-weight:700;">{{ $donation->reference_code }}</td>
           </tr>
           <tr>
-            <td style="padding:3px 0;color:#625b50;">Submitted Amount</td>
+            <td style="padding:3px 0;color:#55595a;">Submitted Amount</td>
             <td style="padding:3px 0;font-weight:700;">PHP {{ number_format((float) $donation->submitted_amount, 2) }}</td>
           </tr>
           <tr>
-            <td style="padding:3px 0;color:#625b50;">Payment Channel</td>
+            <td style="padding:3px 0;color:#55595a;">Channel</td>
             <td style="padding:3px 0;font-weight:600;">{{ $submission->method_name_snapshot }}</td>
           </tr>
           <tr>
-            <td style="padding:3px 0;color:#625b50;">Current Status</td>
+            <td style="padding:3px 0;color:#55595a;">Status</td>
             <td style="padding:3px 0;font-weight:700;color:#92400e;">Awaiting Verification</td>
           </tr>
         </table>
