@@ -5,8 +5,17 @@
     font-family: var(--font-sans);
     background-color: var(--color-background);
     color: var(--color-foreground);
-    scroll-padding-top: 88px;
-    line-height: 1.5;
+    scroll-padding-top: 104px;
+    scroll-behavior: smooth;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    overflow-x: clip;
   }
 
   h1,
@@ -14,6 +23,7 @@
   h3 {
     font-family: var(--font-heading);
     text-wrap: balance;
+    letter-spacing: -0.025em;
   }
 
   a,
@@ -26,7 +36,289 @@
   [aria-disabled="true"] {
     cursor: not-allowed;
   }
+
+  ::selection {
+    background-color: var(--color-luminous-gold);
+    color: var(--color-ink-dark);
+  }
 }
+
+/* ==========================================================================
+ * Bobbin-Inspired Atmospheric Hero & Refractive Beveled Glass System
+ * ========================================================================== */
+
+.bobbin-hero-bg {
+  background-color: var(--color-ink-dark);
+  background-image:
+    radial-gradient(52rem 34rem at 78% 24%, rgba(246, 229, 141, 0.20), transparent 62%),
+    radial-gradient(46rem 34rem at 14% 82%, rgba(198, 167, 106, 0.15), transparent 60%),
+    radial-gradient(40rem 28rem at 52% 0%, rgba(30, 58, 95, 0.65), transparent 65%),
+    linear-gradient(155deg, #0C1524 0%, #122138 52%, #0A1320 100%);
+}
+
+.bobbin-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 85% 75% at 55% 42%, #000 35%, transparent 100%);
+}
+
+/* Refractive Beveled Glass Card — inspired by Bobbin's edge-lit hero card */
+.glass-bevel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(12, 21, 36, 0.56) 46%,
+    rgba(12, 21, 36, 0.72) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+    0 28px 64px -18px rgba(0, 0, 0, 0.52);
+}
+
+.glass-bevel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.85) 32%,
+    rgba(246, 229, 141, 0.55) 68%,
+    transparent 100%
+  );
+}
+
+.glass-bevel::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.12) 60%,
+    transparent 100%
+  );
+}
+
+/* Adaptive Progressive Blur Navigation Bar */
+.nav-chrome-dark {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 21, 36, 0.78) 0%,
+    rgba(12, 21, 36, 0.52) 100%
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.nav-chrome-light {
+  background: linear-gradient(
+    180deg,
+    rgba(247, 244, 240, 0.90) 0%,
+    rgba(247, 244, 240, 0.76) 100%
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+  border-bottom: 1px solid rgba(12, 21, 36, 0.08);
+  box-shadow: 0 8px 28px -12px rgba(12, 21, 36, 0.08);
+}
+
+/* Warm Luminous Gold Floor Glow & Ambient Spread Shadow (Bobbin-inspired) */
+.gold-floor-glow {
+  background-image: radial-gradient(
+    ellipse 80% 70% at 50% 100%,
+    rgba(246, 229, 141, 0.55) 0%,
+    rgba(246, 229, 141, 0) 68%
+  );
+}
+
+.gold-glow-shadow {
+  box-shadow:
+    0 8px 20px rgba(235, 213, 110, 0.24),
+    0 24px 44px rgba(198, 167, 106, 0.16),
+    0 1px 2px rgba(12, 21, 36, 0.06);
+}
+
+/* Editorial Bento Surfaces */
+.bento-card {
+  background-color: var(--color-card);
+  border: 1px solid rgba(12, 21, 36, 0.085);
+  box-shadow: 0 1px 2px rgba(12, 21, 36, 0.03);
+}
+
+.bento-dark-card {
+  background-color: var(--color-dark-surface);
+  border: 1px solid var(--color-dark-border);
+}
+
+/* ==========================================================================
+ * Refined Glass Material System (Shared across Public subpages & Admin Portal)
+ * ========================================================================== */
+
+.glass-chrome {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(247, 244, 240, 0.76) 100%
+  );
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(175%);
+  backdrop-filter: blur(var(--glass-blur-lg)) saturate(175%);
+  border: 1px solid var(--glass-outer-hairline);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 6px 24px -8px rgba(12, 21, 36, 0.07);
+}
+
+.glass-surface {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.88) 100%
+  );
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(150%);
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(150%);
+  border: 1px solid var(--glass-outer-hairline);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 10px 28px -12px rgba(12, 21, 36, 0.06);
+}
+
+.glass-elevated {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(253, 251, 247, 0.92) 100%
+  );
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(175%);
+  backdrop-filter: blur(var(--glass-blur-lg)) saturate(175%);
+  border: 1px solid rgba(12, 21, 36, 0.095);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    0 20px 48px -16px rgba(12, 21, 36, 0.12),
+    0 2px 6px -2px rgba(12, 21, 36, 0.04);
+}
+
+.glass-subtle {
+  background: rgba(232, 228, 222, 0.52);
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+  backdrop-filter: blur(var(--glass-blur-sm));
+  border: 1px solid rgba(12, 21, 36, 0.07);
+}
+
+.glass-navy {
+  background:
+    radial-gradient(28rem 18rem at 12% 8%, rgba(246, 229, 141, 0.14), transparent 62%),
+    linear-gradient(155deg, rgba(12, 21, 36, 0.98) 0%, rgba(23, 43, 69, 0.95) 100%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur-lg)) saturate(160%);
+  border: 1px solid var(--glass-navy-hairline);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 22px 54px -16px rgba(12, 21, 36, 0.34);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+  backdrop-filter: blur(var(--glass-blur-sm));
+  border: 1px solid rgba(12, 21, 36, 0.11);
+  box-shadow: 0 1px 2px rgba(12, 21, 36, 0.04);
+}
+
+.glass-pill:hover:not(:disabled) {
+  background: #FFFFFF;
+  border-color: rgba(12, 21, 36, 0.22);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: inset 0 1px 2px rgba(12, 21, 36, 0.03);
+}
+
+.glass-input:focus-visible {
+  background: #FFFFFF;
+}
+
+.glass-scrim {
+  background: rgba(12, 21, 36, 0.48);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+/* ==========================================================================
+ * Bobbin-Inspired Pill Buttons
+ * ========================================================================== */
+
+.btn-bobbin-gold {
+  background-color: var(--color-luminous-gold);
+  color: var(--color-ink-dark);
+  border: 1px solid rgba(12, 21, 36, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 6px 20px -6px rgba(246, 229, 141, 0.45);
+}
+
+.btn-bobbin-gold:hover:not(:disabled) {
+  background-color: var(--color-luminous-gold-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 10px 26px -6px rgba(246, 229, 141, 0.55);
+}
+
+.btn-bobbin-dark {
+  background-color: var(--color-ink-dark);
+  color: var(--color-on-primary);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 6px 20px -6px rgba(12, 21, 36, 0.32);
+}
+
+.btn-bobbin-dark:hover:not(:disabled) {
+  background-color: var(--color-primary);
+}
+
+.btn-bobbin-ghost-dark {
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.btn-bobbin-ghost-dark:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.40);
+}
+
+.btn-glass-primary {
+  background: linear-gradient(180deg, #172B45 0%, #0C1524 100%);
+  color: var(--color-on-primary);
+  border: 1px solid rgba(12, 21, 36, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 4px 14px -4px rgba(12, 21, 36, 0.28);
+}
+
+.btn-glass-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #1E3A5F 0%, #14263D 100%);
+}
+
+/* ==========================================================================
+ * Editorial Typography & Utilities
+ * ========================================================================== */
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
@@ -36,7 +328,121 @@
   font-family: var(--font-heading);
 }
 
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.editorial-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-gold) 0%,
+    rgba(12, 21, 36, 0.12) 48%,
+    transparent 100%
+  );
+}
+
+.editorial-dropcap::first-letter {
+  font-family: var(--font-heading);
+  float: left;
+  font-size: 3.5rem;
+  line-height: 0.86;
+  padding-right: 0.6rem;
+  padding-top: 0.15rem;
+  font-weight: 500;
+  color: var(--color-ink-dark);
+}
+
+/* FAQ Accordion open/closed refinement (Bobbin yellow section style) */
+.faq-item {
+  border-radius: 20px;
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.faq-item[open] {
+  background-color: #FFFFFF;
+  box-shadow: 0 12px 32px -12px rgba(12, 21, 36, 0.14);
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Blinking Cursor for Hero Cycling Phrase */
+@keyframes bobbin-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: bobbin-blink 1.05s steps(1, end) infinite;
+}
+
+/* ==========================================================================
+ * Accessibility Fallbacks: Reduced Transparency & Reduced Motion
+ * ========================================================================== */
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bevel {
+    background: var(--color-dark-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .nav-chrome-dark {
+    background: var(--color-ink-dark);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .nav-chrome-light {
+    background: var(--color-background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-chrome,
+  .glass-surface,
+  .glass-elevated,
+  .glass-pill,
+  .glass-input {
+    background: var(--color-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-subtle {
+    background: var(--color-surface-subtle);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-navy {
+    background: var(--color-ink-dark);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-scrim {
+    background: rgba(12, 21, 36, 0.72);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cursor-blink {
+    animation: none;
+    opacity: 1;
+  }
+
   *,
   *::before,
   *::after {

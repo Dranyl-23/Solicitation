@@ -69,17 +69,17 @@ onMounted(() => {
     </header>
 
     <!-- Filter Pills & Search -->
-    <div class="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="glass-surface flex flex-col gap-3 rounded-2xl p-4 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by donation status">
         <button
           v-for="tab in statusTabs"
           :key="tab.value || 'all'"
           type="button"
-          class="inline-flex min-h-11 items-center rounded-md border px-3.5 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          class="inline-flex min-h-11 items-center rounded-xl px-3.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           :class="
             statusFilter === tab.value
-              ? 'border-primary bg-primary text-on-primary'
-              : 'border-border-strong bg-background text-foreground hover:bg-muted'
+              ? 'btn-glass-primary'
+              : 'glass-pill text-foreground'
           "
           @click="selectStatus(tab.value)"
         >
@@ -99,12 +99,12 @@ onMounted(() => {
             v-model.trim="searchQuery"
             type="search"
             placeholder="Code, donor, or transfer ref…"
-            class="block min-h-11 w-full rounded-md border border-border-strong bg-background pr-3 pl-9 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input block min-h-11 w-full rounded-xl pr-3 pl-9 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
         <button
           type="submit"
-          class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-xs font-bold text-on-primary hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-4 text-xs font-bold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           Search
         </button>
@@ -119,7 +119,7 @@ onMounted(() => {
       {{ error }}
     </div>
 
-    <div v-if="loading" class="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+    <div v-if="loading" class="glass-surface rounded-2xl p-8 text-center text-sm text-muted-foreground">
       Loading donation submissions…
     </div>
 
@@ -131,9 +131,9 @@ onMounted(() => {
 
     <template v-else>
       <!-- Desktop Table -->
-      <div class="hidden overflow-x-auto rounded-lg border border-border bg-card shadow-(--shadow-card) md:block">
+      <div class="glass-surface hidden overflow-x-auto rounded-2xl md:block">
         <table class="w-full border-collapse text-left text-sm">
-          <thead class="border-b border-border bg-muted text-xs font-bold tracking-wider text-muted-foreground uppercase">
+          <thead class="glass-subtle border-b border-border/70 text-xs font-bold tracking-wider text-muted-foreground uppercase">
             <tr>
               <th scope="col" class="px-4 py-3">Reference &amp; Donor</th>
               <th scope="col" class="px-4 py-3">Channel &amp; Ref #</th>
@@ -175,7 +175,7 @@ onMounted(() => {
               <td class="px-4 py-3 text-right">
                 <RouterLink
                   :to="`/admin/donations/${item.id}`"
-                  class="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-background px-3 text-xs font-bold text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-pill inline-flex min-h-10 items-center rounded-xl px-3.5 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   Open Review
                 </RouterLink>
@@ -190,7 +190,7 @@ onMounted(() => {
         <article
           v-for="item in donations"
           :key="item.id"
-          class="rounded-lg border border-border bg-card p-4 shadow-(--shadow-card)"
+          class="glass-surface rounded-2xl p-4"
         >
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -213,10 +213,10 @@ onMounted(() => {
               <dd class="font-medium text-foreground">{{ item.submission?.method_name || '—' }}</dd>
             </div>
           </dl>
-          <div class="mt-3 border-t border-border pt-3">
+          <div class="mt-3 border-t border-border/70 pt-3">
             <RouterLink
               :to="`/admin/donations/${item.id}`"
-              class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-xs font-bold text-on-primary hover:bg-primary-hover"
+              class="btn-glass-primary inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               Open Receipt Review
             </RouterLink>
@@ -228,14 +228,14 @@ onMounted(() => {
       <nav
         v-if="meta.last_page > 1"
         aria-label="Donations pagination"
-        class="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground"
+        class="glass-surface flex items-center justify-between rounded-2xl px-4 py-3 text-xs text-muted-foreground"
       >
         <span>Page {{ meta.current_page }} of {{ meta.last_page }} ({{ meta.total }} total)</span>
         <div class="flex gap-2">
           <button
             type="button"
             :disabled="meta.current_page <= 1"
-            class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-background px-3.5 font-bold text-foreground hover:bg-muted disabled:opacity-40"
+            class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3.5 font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40"
             @click="fetchDonations(meta.current_page - 1)"
           >
             Previous
@@ -243,7 +243,7 @@ onMounted(() => {
           <button
             type="button"
             :disabled="meta.current_page >= meta.last_page"
-            class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-background px-3.5 font-bold text-foreground hover:bg-muted disabled:opacity-40"
+            class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3.5 font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40"
             @click="fetchDonations(meta.current_page + 1)"
           >
             Next

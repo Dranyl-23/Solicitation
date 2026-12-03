@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { PlusIcon, PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
 import { ApiError, type FieldErrors } from '@/api/http'
+import BaseDatePicker from '@/components/BaseDatePicker.vue'
+import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -37,6 +39,19 @@ const expSortOrder = ref(0)
 
 // Delete Confirmations
 const deleteTarget = ref<{ type: 'category' | 'expense'; id: number; label: string } | null>(null)
+
+const categoryOptions = computed<SelectOption[]>(() =>
+  categories.value.map((cat) => ({
+    value: cat.id,
+    label: cat.name,
+    description: cat.description || undefined,
+  })),
+)
+
+const expenseStatusOptions: SelectOption[] = [
+  { value: 'planned', label: 'Planned (Estimate)', description: 'Expected graduation expense' },
+  { value: 'paid', label: 'Paid (Actual Expense)', description: 'Already settled disbursement' },
+]
 
 async function loadAll(): Promise<void> {
   loading.value = true
@@ -227,7 +242,7 @@ onMounted(() => {
     <!-- Two-Column Management Grid -->
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <!-- Categories Panel -->
-      <section class="space-y-4 rounded-lg border border-border bg-card p-5 shadow-(--shadow-card) xl:col-span-4">
+      <section class="glass-surface space-y-4 rounded-2xl p-5 xl:col-span-4">
         <h2 class="font-editorial text-xl font-semibold text-foreground">
           {{ editingCategoryId ? 'Edit Category' : 'Add Expense Category' }}
         </h2>
@@ -240,7 +255,7 @@ onMounted(() => {
               type="text"
               required
               placeholder="e.g. Graduation Fees"
-              class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             />
           </div>
           <div>
@@ -249,14 +264,14 @@ onMounted(() => {
               id="cat-desc"
               v-model.trim="catDescription"
               type="text"
-              class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             />
           </div>
           <div class="flex gap-2">
             <button
               type="submit"
               :disabled="busy"
-              class="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-bold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+              class="btn-glass-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
             >
               <PlusIcon class="h-4 w-4" aria-hidden="true" />
               <span>{{ editingCategoryId ? 'Update' : 'Add Category' }}</span>
@@ -264,7 +279,7 @@ onMounted(() => {
             <button
               v-if="editingCategoryId"
               type="button"
-              class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-card px-3 text-xs font-bold text-foreground hover:bg-muted"
+              class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3.5 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               @click="resetCategoryForm"
             >
               Cancel
@@ -272,11 +287,11 @@ onMounted(() => {
           </div>
         </form>
 
-        <div class="border-t border-border pt-4">
+        <div class="border-t border-border/70 pt-4">
           <h3 class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
             Categories ({{ categories.length }})
           </h3>
-          <ul class="mt-2 divide-y divide-border text-sm">
+          <ul class="mt-2 divide-y divide-border/70 text-sm">
             <li
               v-for="cat in categories"
               :key="cat.id"
@@ -288,11 +303,11 @@ onMounted(() => {
                   {{ cat.expenses_count ?? 0 }} item{{ (cat.expenses_count ?? 0) === 1 ? '' : 's' }}
                 </p>
               </div>
-              <div class="flex shrink-0 gap-1">
+              <div class="flex shrink-0 gap-1.5">
                 <button
                   type="button"
                   :aria-label="`Edit ${cat.name}`"
-                  class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border-strong bg-background text-foreground hover:bg-muted"
+                  class="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="editCategory(cat)"
                 >
                   <PencilSquareIcon class="h-4 w-4" aria-hidden="true" />
@@ -300,7 +315,7 @@ onMounted(() => {
                 <button
                   type="button"
                   :aria-label="`Delete ${cat.name}`"
-                  class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border-strong bg-background text-destructive hover:bg-status-rejected-bg"
+                  class="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-destructive transition-all hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="deleteTarget = { type: 'category', id: cat.id, label: cat.name }"
                 >
                   <TrashIcon class="h-4 w-4" aria-hidden="true" />
@@ -313,26 +328,24 @@ onMounted(() => {
 
       <!-- Expense Item Form + List -->
       <section class="space-y-5 xl:col-span-8">
-        <div class="rounded-lg border border-border bg-card p-5 shadow-(--shadow-card)">
+        <div class="glass-surface rounded-2xl p-5">
           <h2 class="font-editorial text-xl font-semibold text-foreground">
             {{ editingExpenseId ? 'Edit Expense Item' : 'Add Expense Item' }}
           </h2>
           <form class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="saveExpense">
             <div>
               <label for="exp-category" class="block text-xs font-bold text-foreground">Category *</label>
-              <select
-                id="exp-category"
-                v-model.number="expCategoryId"
-                required
-                class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <option v-if="categories.length === 0" :value="null" disabled>
-                  Add a category first
-                </option>
-                <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-                  {{ cat.name }}
-                </option>
-              </select>
+              <div class="mt-1">
+                <BaseSelect
+                  id="exp-category"
+                  :model-value="expCategoryId"
+                  :options="categoryOptions"
+                  placeholder="Add a category first"
+                  aria-label="Expense category"
+                  :disabled="categories.length === 0"
+                  @update:model-value="expCategoryId = Number($event)"
+                />
+              </div>
             </div>
 
             <div>
@@ -343,7 +356,7 @@ onMounted(() => {
                 type="text"
                 required
                 placeholder="e.g. Academic Regalia & Toga Rental"
-                class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
@@ -356,20 +369,21 @@ onMounted(() => {
                 inputmode="decimal"
                 required
                 placeholder="2500.00"
-                class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
             <div>
               <label for="exp-status" class="block text-xs font-bold text-foreground">Status *</label>
-              <select
-                id="exp-status"
-                v-model="expStatus"
-                class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <option value="planned">Planned (Estimate)</option>
-                <option value="paid">Paid (Actual Expense)</option>
-              </select>
+              <div class="mt-1">
+                <BaseSelect
+                  id="exp-status"
+                  :model-value="expStatus"
+                  :options="expenseStatusOptions"
+                  aria-label="Expense status"
+                  @update:model-value="expStatus = $event as ExpenseStatus"
+                />
+              </div>
             </div>
 
             <div>
@@ -383,18 +397,20 @@ onMounted(() => {
                 inputmode="decimal"
                 :required="expStatus === 'paid'"
                 placeholder="2300.00"
-                class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
             <div>
               <label for="exp-date" class="block text-xs font-bold text-foreground">Date Incurred (Optional)</label>
-              <input
-                id="exp-date"
-                v-model="expIncurredAt"
-                type="date"
-                class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              />
+              <div class="mt-1">
+                <BaseDatePicker
+                  id="exp-date"
+                  v-model="expIncurredAt"
+                  placeholder="Select date…"
+                  aria-label="Date incurred"
+                />
+              </div>
             </div>
 
             <div class="sm:col-span-2">
@@ -403,7 +419,7 @@ onMounted(() => {
                 id="exp-desc"
                 v-model.trim="expDescription"
                 type="text"
-                class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
@@ -421,7 +437,7 @@ onMounted(() => {
                 <button
                   v-if="editingExpenseId"
                   type="button"
-                  class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-card px-4 text-xs font-bold text-foreground hover:bg-muted"
+                  class="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="resetExpenseForm"
                 >
                   Cancel
@@ -429,7 +445,7 @@ onMounted(() => {
                 <button
                   type="submit"
                   :disabled="busy || categories.length === 0"
-                  class="inline-flex min-h-11 items-center rounded-md bg-primary px-5 text-xs font-bold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+                  class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                 >
                   {{ editingExpenseId ? 'Save Changes' : 'Add Expense' }}
                 </button>
@@ -446,10 +462,10 @@ onMounted(() => {
 
         <div
           v-else-if="expenses.length > 0"
-          class="overflow-x-auto rounded-lg border border-border bg-card shadow-(--shadow-card)"
+          class="overflow-x-auto rounded-2xl glass-surface"
         >
           <table class="w-full min-w-160 border-collapse text-left text-sm">
-            <thead class="border-b border-border bg-muted text-xs font-bold tracking-wider text-muted-foreground uppercase">
+            <thead class="glass-subtle border-b border-border/70 text-xs font-bold tracking-wider text-muted-foreground uppercase">
               <tr>
                 <th scope="col" class="px-4 py-3">Item</th>
                 <th scope="col" class="px-4 py-3 text-right">Planned</th>
@@ -458,8 +474,8 @@ onMounted(() => {
                 <th scope="col" class="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
-              <tr v-for="item in expenses" :key="item.id" class="hover:bg-background/60">
+            <tbody class="divide-y divide-border/70">
+              <tr v-for="item in expenses" :key="item.id" class="transition-colors hover:bg-background/50">
                 <td class="px-4 py-3">
                   <p class="font-bold text-foreground">{{ item.title }}</p>
                   <p class="text-xs text-muted-foreground">
@@ -479,11 +495,11 @@ onMounted(() => {
                   </span>
                 </td>
                 <td class="px-4 py-3 text-right">
-                  <div class="inline-flex gap-1">
+                  <div class="inline-flex gap-1.5">
                     <button
                       type="button"
                       :aria-label="`Edit ${item.title}`"
-                      class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border-strong bg-background text-foreground hover:bg-muted"
+                      class="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       @click="editExpense(item)"
                     >
                       <PencilSquareIcon class="h-4 w-4" aria-hidden="true" />
@@ -491,7 +507,7 @@ onMounted(() => {
                     <button
                       type="button"
                       :aria-label="`Delete ${item.title}`"
-                      class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border-strong bg-background text-destructive hover:bg-status-rejected-bg"
+                      class="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-destructive transition-all hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       @click="deleteTarget = { type: 'expense', id: item.id, label: item.title }"
                     >
                       <TrashIcon class="h-4 w-4" aria-hidden="true" />

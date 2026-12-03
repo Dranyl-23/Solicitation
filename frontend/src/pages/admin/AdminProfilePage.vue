@@ -4,6 +4,7 @@ import { adminApi } from '@/api/adminApi'
 import { ApiError, type FieldErrors } from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
+import PasswordInput from '@/components/PasswordInput.vue'
 
 const authStore = useAuthStore()
 
@@ -96,13 +97,13 @@ onMounted(() => {
     </header>
 
     <!-- Owner Profile -->
-    <section class="space-y-4 rounded-lg border border-border bg-card p-6 shadow-(--shadow-card)">
+    <section class="glass-surface space-y-4 rounded-2xl p-6">
       <h2 class="font-editorial text-xl font-semibold text-foreground">Account Details</h2>
 
       <div
         v-if="profileSuccess"
         role="status"
-        class="rounded-md border border-status-verified-fg/30 bg-status-verified-bg p-3 text-sm font-medium text-status-verified-fg"
+        class="rounded-xl border border-status-verified-fg/30 bg-status-verified-bg p-3 text-sm font-medium text-status-verified-fg"
       >
         {{ profileSuccess }}
       </div>
@@ -116,7 +117,7 @@ onMounted(() => {
             v-model.trim="name"
             type="text"
             required
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -127,14 +128,14 @@ onMounted(() => {
             v-model.trim="email"
             type="email"
             required
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
         <button
           type="submit"
           :disabled="profileBusy"
-          class="inline-flex min-h-11 items-center rounded-md bg-primary px-5 text-sm font-bold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+          class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
         >
           {{ profileBusy ? 'Saving…' : 'Save Profile' }}
         </button>
@@ -142,7 +143,7 @@ onMounted(() => {
     </section>
 
     <!-- Change Password -->
-    <section class="space-y-4 rounded-lg border border-border bg-card p-6 shadow-(--shadow-card)">
+    <section class="glass-surface space-y-4 rounded-2xl p-6">
       <h2 class="font-editorial text-xl font-semibold text-foreground">Change Password</h2>
       <p class="text-xs text-muted-foreground">
         Password must be at least 12 characters and include mixed-case letters and numbers.
@@ -151,7 +152,7 @@ onMounted(() => {
       <div
         v-if="passwordSuccess"
         role="status"
-        class="rounded-md border border-status-verified-fg/30 bg-status-verified-bg p-3 text-sm font-medium text-status-verified-fg"
+        class="rounded-xl border border-status-verified-fg/30 bg-status-verified-bg p-3 text-sm font-medium text-status-verified-fg"
       >
         {{ passwordSuccess }}
       </div>
@@ -160,46 +161,46 @@ onMounted(() => {
       <form class="space-y-4" @submit.prevent="savePassword">
         <div>
           <label for="pwd-current" class="block text-xs font-bold text-foreground">Current Password *</label>
-          <input
-            id="pwd-current"
-            v-model="currentPassword"
-            type="password"
-            required
-            autocomplete="current-password"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          />
+          <div class="mt-1">
+            <PasswordInput
+              id="pwd-current"
+              v-model="currentPassword"
+              required
+              autocomplete="current-password"
+            />
+          </div>
         </div>
 
         <div>
           <label for="pwd-new" class="block text-xs font-bold text-foreground">New Password *</label>
-          <input
-            id="pwd-new"
-            v-model="newPassword"
-            type="password"
-            required
-            minlength="12"
-            autocomplete="new-password"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          />
+          <div class="mt-1">
+            <PasswordInput
+              id="pwd-new"
+              v-model="newPassword"
+              required
+              minlength="12"
+              autocomplete="new-password"
+            />
+          </div>
         </div>
 
         <div>
           <label for="pwd-confirm" class="block text-xs font-bold text-foreground">Confirm New Password *</label>
-          <input
-            id="pwd-confirm"
-            v-model="confirmPassword"
-            type="password"
-            required
-            minlength="12"
-            autocomplete="new-password"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          />
+          <div class="mt-1">
+            <PasswordInput
+              id="pwd-confirm"
+              v-model="confirmPassword"
+              required
+              minlength="12"
+              autocomplete="new-password"
+            />
+          </div>
         </div>
 
         <button
           type="submit"
           :disabled="passwordBusy"
-          class="inline-flex min-h-11 items-center rounded-md bg-primary px-5 text-sm font-bold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+          class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
         >
           {{ passwordBusy ? 'Updating…' : 'Update Password' }}
         </button>

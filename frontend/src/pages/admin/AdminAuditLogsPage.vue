@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { adminApi } from '@/api/adminApi'
+import BaseSelect from '@/components/BaseSelect.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import type { AdminAuditLog, PaginationMeta } from '@/types/domain'
 import { formatManilaDateTime } from '@/utils/format'
@@ -58,30 +59,28 @@ onMounted(() => {
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="w-full sm:w-60">
         <label for="audit-action-filter" class="sr-only">Filter by action</label>
-        <select
+        <BaseSelect
           id="audit-action-filter"
-          v-model="actionFilter"
-          class="min-h-11 rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          :model-value="actionFilter"
+          :options="commonActions"
+          aria-label="Filter by action"
+          @update:model-value="actionFilter = String($event)"
           @change="loadLogs(1)"
-        >
-          <option v-for="opt in commonActions" :key="opt.value || 'all'" :value="opt.value">
-            {{ opt.label }}
-          </option>
-        </select>
+        />
       </div>
     </header>
 
     <div
       v-if="error"
       role="alert"
-      class="rounded-md border border-status-rejected-fg/30 bg-status-rejected-bg p-4 text-sm text-status-rejected-fg"
+      class="rounded-xl border border-status-rejected-fg/30 bg-status-rejected-bg p-4 text-sm text-status-rejected-fg"
     >
       {{ error }}
     </div>
 
-    <div v-if="loading" class="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+    <div v-if="loading" class="glass-surface rounded-2xl p-8 text-center text-sm text-muted-foreground">
       Loading audit history…
     </div>
 
@@ -92,9 +91,9 @@ onMounted(() => {
     />
 
     <template v-else>
-      <div class="overflow-x-auto rounded-lg border border-border bg-card shadow-(--shadow-card)">
+      <div class="overflow-x-auto rounded-2xl glass-surface">
         <table class="w-full min-w-170 border-collapse text-left text-xs">
-          <thead class="border-b border-border bg-muted font-bold tracking-wider text-muted-foreground uppercase">
+          <thead class="glass-subtle border-b border-border/70 font-bold tracking-wider text-muted-foreground uppercase">
             <tr>
               <th scope="col" class="px-4 py-3">Timestamp (PHT)</th>
               <th scope="col" class="px-4 py-3">Action</th>
@@ -103,13 +102,13 @@ onMounted(() => {
               <th scope="col" class="px-4 py-3">IP Address</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-for="entry in logs" :key="entry.id" class="hover:bg-background/60">
+          <tbody class="divide-y divide-border/70">
+            <tr v-for="entry in logs" :key="entry.id" class="transition-colors hover:bg-background/50">
               <td class="px-4 py-3 whitespace-nowrap text-muted-foreground">
                 {{ formatManilaDateTime(entry.created_at) }}
               </td>
               <td class="px-4 py-3">
-                <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">
+                <code class="rounded-md bg-surface-subtle px-1.5 py-0.5 font-mono text-foreground">
                   {{ entry.action }}
                 </code>
                 <span v-if="entry.actor_name" class="mt-0.5 block text-muted-foreground">
@@ -136,14 +135,14 @@ onMounted(() => {
       <nav
         v-if="meta.last_page > 1"
         aria-label="Audit logs pagination"
-        class="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground"
+        class="glass-surface flex items-center justify-between rounded-2xl px-4 py-3 text-xs text-muted-foreground"
       >
         <span>Page {{ meta.current_page }} of {{ meta.last_page }} ({{ meta.total }} events)</span>
         <div class="flex gap-2">
           <button
             type="button"
             :disabled="meta.current_page <= 1"
-            class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-background px-3.5 font-bold text-foreground hover:bg-muted disabled:opacity-40"
+            class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3.5 font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40"
             @click="loadLogs(meta.current_page - 1)"
           >
             Previous
@@ -151,7 +150,7 @@ onMounted(() => {
           <button
             type="button"
             :disabled="meta.current_page >= meta.last_page"
-            class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-background px-3.5 font-bold text-foreground hover:bg-muted disabled:opacity-40"
+            class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3.5 font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40"
             @click="loadLogs(meta.current_page + 1)"
           >
             Next

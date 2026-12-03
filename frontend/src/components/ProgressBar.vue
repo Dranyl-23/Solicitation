@@ -1,63 +1,252 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { ArrowRightIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline'
+import { animateNumericValue, animateProgressRing } from '@/composables/useGsapMotion'
 import { clampProgressPercent, formatPhp } from '@/utils/format'
 
-const props = defineProps<{
-  totalRaised: string | number
-  goalAmount: string | number
-  remainingGoal: string | number
-  progressPercent: number
-  verifiedCount: number
-}>()
+const props = withDefaults(
+  defineProps<{
+    totalRaised: string | number
+    goalAmount: string | number
+    remainingGoal: string | number
+    progressPercent: number
+    verifiedCount: number
+    variant?: 'hero-glass' | 'default'
+  }>(),
+  {
+    variant: 'default',
+  },
+)
 
 const safePercent = computed(() => clampProgressPercent(props.progressPercent))
+const ringRadius = 54
+const ringCircumference = 2 * Math.PI * ringRadius
+const ringCircleRef = ref<SVGCircleElement | null>(null)
+const displayRaised = ref<number>(Number(props.totalRaised) || 0)
+
+let ringTween: { kill: () => void } | null = null
+let numberTween: { kill: () => void } | null = null
+
+function syncAnimations(): void {
+  const numericTarget = Number(props.totalRaised)
+  const validTarget = Number.isFinite(numericTarget) ? numericTarget : 0
+
+  numberTween?.kill()
+  numberTween = animateNumericValue(displayRaised.value, validTarget, (val) => {
+    displayRaised.value = val
+  })
+
+  if (props.variant === 'hero-glass') {
+    ringTween?.kill()
+    ringTween = animateProgressRing(ringCircleRef.value, ringCircumference, safePercent.value)
+  }
+}
+
+onMounted(() => {
+  if (ringCircleRef.value) {
+    ringCircleRef.value.style.strokeDasharray = String(ringCircumference)
+    ringCircleRef.value.style.strokeDashoffset = String(ringCircumference)
+  }
+  syncAnimations()
+})
+
+watch(
+  () => [props.totalRaised, props.progressPercent, props.variant],
+  () => {
+    syncAnimations()
+  },
+)
+
+onUnmounted(() => {
+  ringTween?.kill()
+  numberTween?.kill()
+})
+
+const milestones = [25, 50, 75]
 </script>
 
 <template>
-  <div class="rounded-lg border border-border bg-card p-6 shadow-(--shadow-card)">
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <div>
-        <p class="text-xs font-bold tracking-wider text-accent uppercase">
-          Verified Funds Raised
-        </p>
-        <p class="mt-1 font-mono text-3xl font-medium text-foreground tabular-nums">
-          {{ formatPhp(totalRaised) }}
-        </p>
-      </div>
-      <div class="text-left sm:text-right">
-        <p class="text-sm text-muted-foreground">
-          of
-          <span class="font-mono font-medium text-foreground tabular-nums">
-            {{ formatPhp(goalAmount) }}
-          </span>
-          goal
-        </p>
-        <p class="mt-0.5 text-xs text-muted-foreground tabular-nums">
-          {{ safePercent }}% reached · {{ verifiedCount }} verified
-          {{ verifiedCount === 1 ? 'contribution' : 'contributions' }}
-        </p>
-      </div>
-    </div>
-
-    <div
-      class="mt-4 h-3 w-full overflow-hidden rounded-full border border-border bg-muted"
-      role="progressbar"
-      :aria-valuenow="safePercent"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-label="Verified fundraising progress"
-    >
+  <!-- Bobbin-Inspired Refractive Beveled Hero Glass Progress Card -->
+  <div
+    v-if="variant === 'hero-glass'"
+    class="glass-bevel rounded-[28px] p-7 text-on-primary sm:p-9"
+  >
+    <div class="flex flex-col items-center text-center">
+      <!-- GSAP-Animated Circular Luminous Gold Gauge -->
       <div
-        class="h-full rounded-full bg-primary transition-[transform] duration-300 ease-out"
-        :style="{ width: `${safePercent}%` }"
-      />
+        class="relative flex h-34 w-34 items-center justify-center"
+        role="progressbar"
+        :aria-valuenow="safePercent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="Verified fundraising progress"
+      >
+        <svg class="h-full w-full -rotate-90" viewBox="0 0 128 128" aria-hidden="true">
+          <circle
+            cx="64"
+            cy="64"
+            :r="ringRadius"
+            fill="none"
+            stroke="currentColor"
+            class="text-on-primary/16"
+            stroke-width="8"
+          />
+          <circle
+            ref="ringCircleRef"
+            cx="64"
+            cy="64"
+            :r="ringRadius"
+            fill="none"
+            stroke="currentColor"
+            class="text-luminous-gold"
+            stroke-width="8"
+            stroke-linecap="round"
+            :stroke-dasharray="ringCircumference"
+            :stroke-dashoffset="ringCircumference - (safePercent / 100) * ringCircumference"
+          />
+        </svg>
+        <div
+          class="absolute flex h-21 w-21 flex-col items-center justify-center rounded-full bg-luminous-gold text-ink-dark shadow-md"
+        >
+          <span class="font-mono text-xl font-bold leading-none tabular-nums">
+            {{ safePercent }}%
+          </span>
+          <span class="mt-0.5 text-[10px] font-bold tracking-wider uppercase opacity-80">
+            Verified
+          </span>
+        </div>
+      </div>
+
+      <p class="eyebrow mt-5 text-luminous-gold">Verified Funds Raised</p>
+      <p class="mt-1.5 font-mono text-3xl font-medium tracking-tight text-on-primary tabular-nums sm:text-4xl">
+        {{ formatPhp(displayRaised) }}
+      </p>
+      <p class="mt-1.5 text-sm text-dark-muted">
+        of
+        <strong class="font-mono font-medium text-on-primary tabular-nums">
+          {{ formatPhp(goalAmount) }}
+        </strong>
+        graduation goal
+      </p>
+
+      <!-- Two Translucent Dark-Glass Stat Wells -->
+      <dl class="mt-6 grid w-full grid-cols-2 gap-3 text-left">
+        <div class="rounded-2xl border border-on-primary/15 bg-ink-dark/45 px-4 py-3">
+          <dt class="text-[11px] font-bold tracking-wider text-dark-subtle uppercase">
+            Remaining
+          </dt>
+          <dd class="mt-1 font-mono text-sm font-medium text-on-primary tabular-nums sm:text-base">
+            {{ formatPhp(remainingGoal) }}
+          </dd>
+        </div>
+        <div class="rounded-2xl border border-on-primary/15 bg-ink-dark/45 px-4 py-3">
+          <dt class="text-[11px] font-bold tracking-wider text-dark-subtle uppercase">
+            Verified Gifts
+          </dt>
+          <dd class="mt-1 font-mono text-sm font-medium text-on-primary tabular-nums sm:text-base">
+            {{ verifiedCount }}
+            <span class="font-sans text-xs font-normal text-dark-muted">
+              {{ verifiedCount === 1 ? 'gift' : 'gifts' }}
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      <a
+        href="#expenses"
+        class="btn-bobbin-ghost-dark group mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-luminous-gold focus-visible:outline-none"
+      >
+        <span>Inspect expense ledger</span>
+        <ArrowRightIcon
+          class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      </a>
+
+      <p class="mt-4 flex items-center justify-center gap-1.5 text-xs text-dark-subtle">
+        <ShieldCheckIcon class="h-4 w-4 shrink-0 text-luminous-gold" aria-hidden="true" />
+        <span>Only owner-verified transfers count</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Crisp Bento Card Variant -->
+  <div v-else class="bento-card overflow-hidden rounded-[24px] p-6 sm:p-7">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="eyebrow text-accent">Verified Funds Raised</p>
+        <p class="mt-1.5 font-mono text-3xl font-medium tracking-tight text-foreground tabular-nums sm:text-4xl">
+          {{ formatPhp(displayRaised) }}
+        </p>
+      </div>
+      <span
+        class="inline-flex shrink-0 items-center rounded-full bg-luminous-gold px-3.5 py-1 font-mono text-xs font-bold text-ink-dark tabular-nums"
+      >
+        {{ safePercent }}%
+      </span>
     </div>
 
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-      <span class="tabular-nums">
-        Remaining goal: <strong class="font-mono text-foreground">{{ formatPhp(remainingGoal) }}</strong>
-      </span>
-      <span>Only owner-verified transfers are counted toward this total.</span>
+    <p class="mt-1.5 text-sm text-muted-foreground">
+      of
+      <strong class="font-mono font-medium text-foreground tabular-nums">
+        {{ formatPhp(goalAmount) }}
+      </strong>
+      graduation fundraising goal
+    </p>
+
+    <div class="mt-5">
+      <div
+        class="relative h-3.5 w-full overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        :aria-valuenow="safePercent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="Verified fundraising progress"
+      >
+        <div
+          class="h-full rounded-full bg-ink-dark transition-[width] duration-700 ease-out"
+          :style="{ width: `${safePercent}%` }"
+        />
+        <span
+          v-for="tick in milestones"
+          :key="tick"
+          aria-hidden="true"
+          class="pointer-events-none absolute top-0 bottom-0 w-px bg-card/80"
+          :style="{ left: `${tick}%` }"
+        />
+      </div>
+      <div class="mt-1.5 flex justify-between font-mono text-[11px] text-muted-foreground tabular-nums" aria-hidden="true">
+        <span>0%</span>
+        <span>50%</span>
+        <span>100%</span>
+      </div>
     </div>
+
+    <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-border/70 pt-5">
+      <div class="rounded-2xl bg-surface-subtle px-4 py-3">
+        <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+          Remaining Goal
+        </dt>
+        <dd class="mt-1 font-mono text-sm font-medium text-foreground tabular-nums sm:text-base">
+          {{ formatPhp(remainingGoal) }}
+        </dd>
+      </div>
+      <div class="rounded-2xl bg-surface-subtle px-4 py-3">
+        <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+          Verified Gifts
+        </dt>
+        <dd class="mt-1 font-mono text-sm font-medium text-foreground tabular-nums sm:text-base">
+          {{ verifiedCount }}
+          <span class="font-sans text-xs font-normal text-muted-foreground">
+            {{ verifiedCount === 1 ? 'contribution' : 'contributions' }}
+          </span>
+        </dd>
+      </div>
+    </dl>
+
+    <p class="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+      <ShieldCheckIcon class="h-4 w-4 shrink-0 text-status-verified-fg" aria-hidden="true" />
+      <span>Only owner-verified transfers are counted toward this total.</span>
+    </p>
   </div>
 </template>

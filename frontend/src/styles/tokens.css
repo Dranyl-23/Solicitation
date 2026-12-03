@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Tailwind CSS v4 @theme semantic tokens — single source of truth derived from
- * design-system/my-graduation-journey/tokens.css (WCAG 2.1 AA verified).
+ * Tailwind CSS v4 @theme semantic tokens — single source of truth synced with
+ * design-system/my-graduation-journey/tokens.css
+ * (UI UX Pro Max v2.0 — Bobbin-Inspired Editorial Craft + Refractive Glass + GSAP, WCAG 2.1 AA/AAA verified).
  */
 @theme {
   /* Core Brand & Surfaces */
@@ -12,19 +13,32 @@
   --color-secondary: #334155;
   --color-on-secondary: #FFFFFF;
 
-  /* Gold Roles: brand-gold for hairlines & Deep Navy surfaces; accent for AA text on light bg */
+  /* Editorial Dark Band Tokens (Hero, Trust Band, Curtain Footer) */
+  --color-ink-dark: #0C1524;
+  --color-dark-surface: #0F1B2D;
+  --color-dark-border: #2B3B52;
+  --color-dark-muted: #CBD5E1;
+  --color-dark-subtle: #A8B3C2;
+
+  /* Gold Roles: luminous-gold on dark (14.38:1 AAA), brand-gold/light for bevels, accent on light (4.83:1+ AA) */
+  --color-luminous-gold: #F6E58D;
+  --color-luminous-gold-hover: #EBD56E;
+  --color-luminous-gold-soft: #FFF8D4;
   --color-brand-gold: #C6A76A;
+  --color-brand-gold-light: #DFC793;
   --color-brand-gold-soft: #FAF5EA;
   --color-accent: #8A651F;
   --color-on-accent: #FFFFFF;
 
-  --color-background: #F7F5F0;
-  --color-foreground: #172B45;
+  /* Warm Alabaster Cream Canvas & Pure White Bento Cards */
+  --color-background: #F7F4F0;
+  --color-surface-subtle: #EFECE6;
+  --color-foreground: #0C1524;
   --color-card: #FFFFFF;
-  --color-card-foreground: #172B45;
-  --color-muted: #EDE9E0;
-  --color-muted-foreground: #4A5568;
-  --color-border: #D9D3C7;
+  --color-card-foreground: #0C1524;
+  --color-muted: #E8E4DE;
+  --color-muted-foreground: #625B50;
+  --color-border: #D6CFC5;
   --color-border-strong: #8C8577;
   --color-destructive: #B91C1C;
   --color-on-destructive: #FFFFFF;
@@ -46,11 +60,13 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
   /* Radii & Shadows */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-card: 0 1px 2px rgba(23, 43, 69, 0.06), 0 4px 12px rgba(23, 43, 69, 0.04);
-  --shadow-modal: 0 16px 40px rgba(23, 43, 69, 0.16);
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 36px;
+  --shadow-card: 0 1px 2px rgba(12, 21, 36, 0.04), 0 8px 24px -8px rgba(12, 21, 36, 0.07);
+  --shadow-elevated: 0 4px 12px rgba(12, 21, 36, 0.06), 0 22px 48px -14px rgba(12, 21, 36, 0.14);
+  --shadow-modal: 0 24px 64px -12px rgba(12, 21, 36, 0.28);
 }
 
 :root {
@@ -60,4 +76,12 @@
   --z-modal-backdrop: 40;
   --z-modal: 50;
   --z-toast: 60;
+
+  /* Refractive Glass & Ambient Glow Variables */
+  --glass-blur-sm: 12px;
+  --glass-blur-md: 20px;
+  --glass-blur-lg: 28px;
+  --glass-specular-border: rgba(255, 255, 255, 0.85);
+  --glass-outer-hairline: rgba(12, 21, 36, 0.085);
+  --glass-navy-hairline: rgba(255, 255, 255, 0.16);
 }

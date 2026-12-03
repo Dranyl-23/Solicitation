@@ -4,21 +4,31 @@ import { RouterLink, useRouter } from 'vue-router'
 import {
   ClipboardDocumentIcon,
   ClipboardDocumentCheckIcon,
+  CloudArrowUpIcon,
   DocumentArrowUpIcon,
   DocumentTextIcon,
   MagnifyingGlassPlusIcon,
   TrashIcon,
   XMarkIcon,
-  InformationCircleIcon,
+  DevicePhoneMobileIcon,
+  BuildingLibraryIcon,
+  CheckIcon,
+  ShieldCheckIcon,
 } from '@heroicons/vue/24/outline'
 import { publicApi } from '@/api/publicApi'
 import { ApiError, type FieldErrors } from '@/api/http'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import { animateHeroEntrance, useGsapScope } from '@/composables/useGsapMotion'
 import type { PaymentChannelType, PublicPaymentMethod } from '@/types/domain'
 
 const router = useRouter()
+const donateRootRef = ref<HTMLElement | null>(null)
+
+useGsapScope(donateRootRef, ({ root, reducedMotion }) => {
+  animateHeroEntrance(root, reducedMotion)
+})
 
 const paymentMethods = ref<PublicPaymentMethod[]>([])
 const loadingMethods = ref(true)
@@ -27,6 +37,7 @@ const selectedMethodId = ref<number | null>(null)
 
 const copiedAccount = ref(false)
 const qrModalOpen = ref(false)
+const isDraggingFile = ref(false)
 
 // Atomic Proof Submission Form State (never reset on error!)
 const submittedAmount = ref('')
@@ -115,9 +126,7 @@ function clearReceiptPreview(): void {
   }
 }
 
-function handleFileChange(event: Event): void {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0] ?? null
+function acceptReceiptFile(file: File | null): void {
   clearReceiptPreview()
 
   if (!file) {
@@ -144,7 +153,6 @@ function handleFileChange(event: Event): void {
     return
   }
 
-  // Clear previous receipt error once valid file selected
   const nextErrors = { ...fieldErrors.value }
   delete nextErrors.receipt
   fieldErrors.value = nextErrors
@@ -153,6 +161,23 @@ function handleFileChange(event: Event): void {
   if (file.type.startsWith('image/')) {
     receiptPreviewUrl.value = URL.createObjectURL(file)
   }
+}
+
+function handleFileChange(event: Event): void {
+  const input = event.target as HTMLInputElement
+  acceptReceiptFile(input.files?.[0] ?? null)
+}
+
+function handleFileDrop(event: DragEvent): void {
+  isDraggingFile.value = false
+  const file = event.dataTransfer?.files?.[0] ?? null
+  if (file) {
+    acceptReceiptFile(file)
+  }
+}
+
+function openFilePicker(): void {
+  fileInputRef.value?.click()
 }
 
 function removeReceipt(): void {
@@ -268,36 +293,73 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="space-y-8">
-    <!-- Header & Calm Verification Disclosure -->
-    <header class="max-w-3xl space-y-3">
-      <p class="text-xs font-bold tracking-widest text-accent uppercase">
-        Manual Transfer &amp; Proof Submission
-      </p>
-      <h1 class="font-editorial text-3xl font-semibold text-foreground sm:text-4xl">
-        Support My Graduation
-      </h1>
-      <div class="flex items-start gap-3 rounded-lg border border-border bg-brand-gold-soft p-4 text-sm text-foreground">
-        <InformationCircleIcon class="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-        <p class="leading-relaxed">
-          Transfers are sent directly from your GCash, Maya, or banking app. After submitting your reference number and receipt below, your contribution is recorded as
+  <div ref="donateRootRef" class="mx-auto max-w-6xl space-y-9 px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+    <!-- Bobbin-Inspired Editorial Header & 3-Step Visual Journey -->
+    <header class="space-y-6">
+      <div data-gsap="hero-item" class="max-w-3xl space-y-3">
+        <div class="inline-flex items-center gap-2 rounded-full bg-luminous-gold px-3.5 py-1.5 text-ink-dark">
+          <span class="h-1.5 w-1.5 rounded-full bg-ink-dark" aria-hidden="true" />
+          <p class="text-[11px] font-bold tracking-[0.14em] uppercase">
+            Direct Transfer &amp; Manual Verification
+          </p>
+        </div>
+        <h1 class="font-editorial text-4xl font-normal text-foreground sm:text-5xl">
+          Support My Graduation.
+        </h1>
+        <p class="max-w-[65ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Transfers are sent directly in your GCash, Maya, or banking app. After uploading your reference number and receipt, your contribution starts as
           <span class="mx-1 inline-block align-middle">
             <StatusBadge status="processing" />
           </span>
-          and added to the fundraising total once verified against the receiving account.
+          and is added to the fundraising total once verified against the receiving account.
         </p>
       </div>
+
+      <!-- Crisp 3-Step Bento Strip -->
+      <ol
+        data-gsap="hero-item"
+        aria-label="How manual donation works"
+        class="bento-card grid grid-cols-1 gap-3 rounded-[24px] p-5 sm:grid-cols-3"
+      >
+        <li class="flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-dark font-mono text-xs font-medium text-luminous-gold">
+            01
+          </span>
+          <div>
+            <p class="text-xs font-bold text-foreground">Transfer Externally</p>
+            <p class="mt-0.5 text-xs text-muted-foreground">Send via your GCash, Maya, or bank app and save your receipt.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 border-t border-border/70 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-luminous-gold font-mono text-xs font-bold text-ink-dark">
+            02
+          </span>
+          <div>
+            <p class="text-xs font-bold text-foreground">Submit Proof Below</p>
+            <p class="mt-0.5 text-xs text-muted-foreground">Enter amount, reference number, and upload your screenshot or PDF.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 border-t border-border/70 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-xs font-medium text-muted-foreground">
+            03
+          </span>
+          <div>
+            <p class="text-xs font-bold text-foreground">Owner Confirmation</p>
+            <p class="mt-0.5 text-xs text-muted-foreground">Verified against the receiving account, then counted publicly.</p>
+          </div>
+        </li>
+      </ol>
     </header>
 
     <div
       v-if="methodsError"
       role="alert"
-      class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-status-rejected-fg/30 bg-status-rejected-bg p-4 text-sm text-status-rejected-fg"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-status-rejected-fg/30 bg-status-rejected-bg/90 p-4 text-sm text-status-rejected-fg backdrop-blur-md"
     >
       <span>{{ methodsError }}</span>
       <button
         type="button"
-        class="inline-flex min-h-11 items-center rounded-md border border-status-rejected-fg/40 bg-card px-4 text-xs font-bold text-foreground hover:bg-muted"
+        class="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 text-xs font-bold text-foreground"
         @click="loadMethods()"
       >
         Retry
@@ -311,144 +373,173 @@ onBeforeUnmount(() => {
     />
 
     <div v-else class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-      <!-- STEP 1: Transfer Instructions Panel (Sticky on Desktop) -->
+      <!-- STEP 1: Elevated Sticky Frosted Transfer Panel -->
       <section
         aria-labelledby="transfer-instructions-heading"
-        class="rounded-lg border border-border bg-card p-6 shadow-(--shadow-card) lg:sticky lg:top-24 lg:col-span-5"
+        class="glass-elevated overflow-hidden rounded-3xl lg:sticky lg:top-24 lg:col-span-5"
       >
-        <p class="text-xs font-bold tracking-widest text-accent uppercase">Step 1 of 2</p>
-        <h2 id="transfer-instructions-heading" class="mt-1 font-editorial text-2xl font-semibold text-foreground">
-          Send Your Transfer Externally
-        </h2>
-        <p class="mt-1 text-sm text-muted-foreground">
-          Choose a channel below, complete your transfer in your app, and keep a screenshot or PDF receipt.
-        </p>
+        <div class="p-6">
+          <p class="font-mono text-xs font-medium text-accent uppercase">Step 01 · Receiving Account</p>
+          <h2 id="transfer-instructions-heading" class="mt-1 font-editorial text-2xl font-semibold text-foreground">
+            Send Your Transfer Externally
+          </h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Select a receiving channel below and copy the account details or scan the QR code.
+          </p>
 
-        <!-- Channel Selector -->
-        <div
-          id="payment-channel-group"
-          role="radiogroup"
-          aria-label="Select payment channel"
-          class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1"
-        >
-          <button
-            v-for="method in paymentMethods"
-            :key="method.id"
-            type="button"
-            role="radio"
-            :aria-checked="selectedMethodId === method.id"
-            class="flex min-h-11 items-center justify-between rounded-md border px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-            :class="
-              selectedMethodId === method.id
-                ? 'border-primary bg-primary text-on-primary'
-                : 'border-border-strong bg-card text-foreground hover:bg-muted'
-            "
-            @click="selectedMethodId = method.id"
+          <!-- Glass Channel Selector Cards -->
+          <div
+            id="payment-channel-group"
+            role="radiogroup"
+            aria-label="Select payment channel"
+            class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1"
           >
-            <span class="text-sm font-bold">{{ method.name }}</span>
-            <span
-              class="text-xs font-medium"
-              :class="selectedMethodId === method.id ? 'text-brand-gold' : 'text-muted-foreground'"
+            <button
+              v-for="method in paymentMethods"
+              :key="method.id"
+              type="button"
+              role="radio"
+              :aria-checked="selectedMethodId === method.id"
+              class="flex min-h-14 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              :class="
+                selectedMethodId === method.id
+                  ? 'btn-glass-primary'
+                  : 'glass-pill text-foreground'
+              "
+              @click="selectedMethodId = method.id"
             >
-              {{ channelLabels[method.channel_type] }}
-            </span>
-          </button>
-        </div>
-
-        <!-- Selected Channel Details -->
-        <div
-          v-if="selectedMethod"
-          class="mt-5 space-y-4 rounded-md border border-border bg-background p-4"
-        >
-          <div>
-            <p class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              Account Name
-            </p>
-            <p class="mt-0.5 text-base font-bold text-foreground">
-              {{ selectedMethod.account_name }}
-            </p>
-          </div>
-
-          <div v-if="selectedMethod.bank_name">
-            <p class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              Bank Name
-            </p>
-            <p class="mt-0.5 text-sm font-medium text-foreground">
-              {{ selectedMethod.bank_name }}
-            </p>
-          </div>
-
-          <div>
-            <p class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              Account / Mobile Number
-            </p>
-            <div class="mt-1 flex items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2">
-              <span class="font-mono text-base font-medium text-foreground break-all">
-                {{ selectedMethod.account_number }}
+              <span class="flex items-center gap-3">
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                  :class="
+                    selectedMethodId === method.id
+                      ? 'bg-card/12 text-brand-gold-light'
+                      : 'bg-card/90 text-accent border border-border/70'
+                  "
+                >
+                  <BuildingLibraryIcon
+                    v-if="method.channel_type === 'bank_transfer'"
+                    class="h-5 w-5"
+                    aria-hidden="true"
+                  />
+                  <DevicePhoneMobileIcon v-else class="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span>
+                  <span class="block text-sm font-bold">{{ method.name }}</span>
+                  <span
+                    class="block text-xs"
+                    :class="selectedMethodId === method.id ? 'text-brand-gold-light' : 'text-muted-foreground'"
+                  >
+                    {{ channelLabels[method.channel_type] }}
+                  </span>
+                </span>
               </span>
-              <button
-                type="button"
-                aria-label="Copy account number"
-                class="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md border border-border-strong bg-background px-3 text-xs font-bold text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                @click="copyAccountNumber"
-              >
-                <ClipboardDocumentCheckIcon
-                  v-if="copiedAccount"
-                  class="h-4 w-4 text-status-verified-fg"
-                  aria-hidden="true"
-                />
-                <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
-                <span>{{ copiedAccount ? 'Copied' : 'Copy' }}</span>
-              </button>
-            </div>
-            <span class="sr-only" aria-live="polite">
-              {{ copiedAccount ? 'Account number copied to clipboard.' : '' }}
-            </span>
-          </div>
-
-          <div v-if="selectedMethod.instructions">
-            <p class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              Transfer Notes
-            </p>
-            <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-              {{ selectedMethod.instructions }}
-            </p>
-          </div>
-
-          <div v-if="selectedMethod.qr_image_url" class="pt-2">
-            <p class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              QR Code
-            </p>
-            <div class="mt-2 flex flex-col items-start gap-2">
-              <img
-                :src="selectedMethod.qr_image_url"
-                :alt="`${selectedMethod.name} payment QR code`"
-                class="h-44 w-44 rounded-md border border-border bg-card object-contain p-2"
+              <CheckIcon
+                v-if="selectedMethodId === method.id"
+                class="h-5 w-5 shrink-0 text-brand-gold-light"
+                aria-hidden="true"
               />
-              <button
-                type="button"
-                class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-card px-3 text-xs font-bold text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                @click="qrModalOpen = true"
-              >
-                <MagnifyingGlassPlusIcon class="h-4 w-4" aria-hidden="true" />
-                <span>Enlarge QR Code</span>
-              </button>
+            </button>
+          </div>
+
+          <!-- Selected Channel Account Details -->
+          <div
+            v-if="selectedMethod"
+            class="glass-subtle mt-5 space-y-4 rounded-2xl p-4.5"
+          >
+            <div>
+              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                Account Name
+              </p>
+              <p class="mt-0.5 text-base font-bold text-foreground">
+                {{ selectedMethod.account_name }}
+              </p>
+            </div>
+
+            <div v-if="selectedMethod.bank_name">
+              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                Bank Name
+              </p>
+              <p class="mt-0.5 text-sm font-medium text-foreground">
+                {{ selectedMethod.bank_name }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                Account / Mobile Number
+              </p>
+              <div class="glass-surface mt-1.5 flex items-center justify-between gap-2 rounded-xl px-3.5 py-2">
+                <span class="font-mono text-base font-medium text-foreground break-all">
+                  {{ selectedMethod.account_number }}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Copy account number"
+                  class="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  :class="
+                    copiedAccount
+                      ? 'border-status-verified-fg/30 bg-status-verified-bg text-status-verified-fg'
+                      : 'glass-pill text-foreground'
+                  "
+                  @click="copyAccountNumber"
+                >
+                  <ClipboardDocumentCheckIcon v-if="copiedAccount" class="h-4 w-4" aria-hidden="true" />
+                  <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
+                  <span>{{ copiedAccount ? 'Copied' : 'Copy' }}</span>
+                </button>
+              </div>
+              <span class="sr-only" aria-live="polite">
+                {{ copiedAccount ? 'Account number copied to clipboard.' : '' }}
+              </span>
+            </div>
+
+            <div v-if="selectedMethod.instructions">
+              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                Transfer Notes
+              </p>
+              <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                {{ selectedMethod.instructions }}
+              </p>
+            </div>
+
+            <div v-if="selectedMethod.qr_image_url" class="border-t border-border/70 pt-4">
+              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                Scan QR Code
+              </p>
+              <div class="mt-2.5 flex flex-col items-start gap-2.5">
+                <div class="glass-elevated rounded-2xl p-3">
+                  <img
+                    :src="selectedMethod.qr_image_url"
+                    :alt="`${selectedMethod.name} payment QR code`"
+                    class="h-44 w-44 rounded-lg object-contain"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  @click="qrModalOpen = true"
+                >
+                  <MagnifyingGlassPlusIcon class="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span>Enlarge QR Code</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- STEP 2: Atomic Proof Submission Form -->
+      <!-- STEP 2: Frosted Glass Proof Submission Form -->
       <section
         aria-labelledby="proof-submission-heading"
-        class="rounded-lg border border-border bg-card p-6 shadow-(--shadow-card) sm:p-8 lg:col-span-7"
+        class="glass-surface rounded-3xl p-6 sm:p-8 lg:col-span-7"
       >
-        <p class="text-xs font-bold tracking-widest text-accent uppercase">Step 2 of 2</p>
-        <h2 id="proof-submission-heading" class="mt-1 font-editorial text-2xl font-semibold text-foreground">
+        <p class="font-mono text-xs font-medium text-accent uppercase">Step 02 · Evidence Submission</p>
+        <h2 id="proof-submission-heading" class="mt-1 font-editorial text-2xl font-semibold text-foreground sm:text-3xl">
           Submit Payment Proof
         </h2>
         <p class="mt-1 text-sm text-muted-foreground">
-          No account needed. Enter your transferred amount, reference number, and receipt below.
+          No account needed. Record your transferred amount, reference number, and private receipt below.
         </p>
 
         <form class="mt-6 space-y-6" novalidate @submit.prevent="handleSubmit">
@@ -471,40 +562,48 @@ onBeforeUnmount(() => {
             />
           </div>
 
-          <!-- Amount -->
+          <!-- Amount Selection -->
           <div>
             <label for="donate-amount" class="block text-sm font-bold text-foreground">
               Amount Transferred (PHP) <span class="text-destructive" aria-hidden="true">*</span>
             </label>
-            <div class="mt-2 flex flex-wrap gap-2">
+            <div class="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-5">
               <button
                 v-for="preset in quickAmounts"
                 :key="preset"
                 type="button"
-                class="inline-flex min-h-11 items-center rounded-md border px-3.5 font-mono text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="inline-flex min-h-11 items-center justify-center rounded-xl px-2 font-mono text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 :class="
                   submittedAmount === preset
-                    ? 'border-primary bg-primary text-on-primary'
-                    : 'border-border-strong bg-background text-foreground hover:bg-muted'
+                    ? 'btn-glass-primary'
+                    : 'glass-pill text-foreground'
                 "
                 @click="submittedAmount = preset"
               >
                 ₱{{ Number(preset).toLocaleString('en-PH') }}
               </button>
             </div>
-            <input
-              id="donate-amount"
-              v-model.trim="submittedAmount"
-              type="text"
-              inputmode="decimal"
-              required
-              placeholder="e.g. 500.00"
-              :aria-invalid="Boolean(fieldErrors.submitted_amount)"
-              aria-describedby="donate-amount-help donate-amount-error"
-              class="mt-2.5 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3.5 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            />
-            <p id="donate-amount-help" class="mt-1 text-xs text-muted-foreground">
-              Enter the exact PHP amount you transferred.
+            <div class="relative mt-3">
+              <span
+                class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-base font-medium text-muted-foreground"
+                aria-hidden="true"
+              >
+                ₱
+              </span>
+              <input
+                id="donate-amount"
+                v-model.trim="submittedAmount"
+                type="text"
+                inputmode="decimal"
+                required
+                placeholder="500.00"
+                :aria-invalid="Boolean(fieldErrors.submitted_amount)"
+                aria-describedby="donate-amount-help donate-amount-error"
+                class="glass-input block min-h-12 w-full rounded-xl pr-4 pl-9 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+            </div>
+            <p id="donate-amount-help" class="mt-1.5 text-xs text-muted-foreground">
+              Enter the exact PHP amount sent in your transfer app.
             </p>
             <p
               v-if="fieldErrors.submitted_amount"
@@ -515,7 +614,7 @@ onBeforeUnmount(() => {
             </p>
           </div>
 
-          <!-- Reference Number -->
+          <!-- Transfer Reference Number -->
           <div>
             <label for="donate-reference" class="block text-sm font-bold text-foreground">
               Transfer Reference Number <span class="text-destructive" aria-hidden="true">*</span>
@@ -529,10 +628,10 @@ onBeforeUnmount(() => {
               placeholder="e.g. 9012345678901"
               :aria-invalid="Boolean(fieldErrors.donor_reference_number)"
               aria-describedby="donate-reference-help donate-reference-error"
-              class="mt-1.5 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3.5 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              class="glass-input mt-1.5 block min-h-12 w-full rounded-xl px-3.5 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             />
-            <p id="donate-reference-help" class="mt-1 text-xs text-muted-foreground">
-              Kept private and used solely to reconcile against the receiving account.
+            <p id="donate-reference-help" class="mt-1.5 text-xs text-muted-foreground">
+              Kept strictly private and matched against the receiving account.
             </p>
             <p
               v-if="fieldErrors.donor_reference_number"
@@ -543,42 +642,70 @@ onBeforeUnmount(() => {
             </p>
           </div>
 
-          <!-- Receipt Upload -->
+          <!-- Frosted Drag-and-Drop Receipt Upload Zone -->
           <div>
             <label for="donate-receipt" class="block text-sm font-bold text-foreground">
               Receipt Screenshot or PDF <span class="text-destructive" aria-hidden="true">*</span>
             </label>
             <p id="donate-receipt-help" class="mt-1 text-xs text-muted-foreground">
-              Accepted: JPG, PNG, WebP, or PDF up to 5 MB. Stored privately and never shared publicly.
+              Accepted: JPG, PNG, WebP, or PDF up to 5 MB. Stored privately outside the public web root.
             </p>
 
-            <div class="mt-2">
-              <input
-                id="donate-receipt"
-                ref="fileInputRef"
-                type="file"
-                accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
-                :aria-invalid="Boolean(fieldErrors.receipt)"
-                aria-describedby="donate-receipt-help donate-receipt-error"
-                class="block w-full cursor-pointer rounded-md border border-border-strong bg-background p-2.5 text-sm text-foreground file:mr-4 file:min-h-10 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-4 file:text-xs file:font-bold file:text-on-primary hover:file:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                @change="handleFileChange"
-              />
+            <input
+              id="donate-receipt"
+              ref="fileInputRef"
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+              :aria-invalid="Boolean(fieldErrors.receipt)"
+              aria-describedby="donate-receipt-help donate-receipt-error"
+              class="sr-only"
+              @change="handleFileChange"
+            />
+
+            <div
+              v-if="!receiptFile"
+              class="mt-2.5 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors"
+              :class="
+                isDraggingFile
+                  ? 'border-primary bg-brand-gold-soft/90'
+                  : 'glass-subtle border-border-strong/65 hover:border-primary/70'
+              "
+              @dragover.prevent="isDraggingFile = true"
+              @dragleave.prevent="isDraggingFile = false"
+              @drop.prevent="handleFileDrop"
+            >
+              <span class="glass-elevated flex h-12 w-12 items-center justify-center rounded-2xl text-accent">
+                <CloudArrowUpIcon class="h-6 w-6" aria-hidden="true" />
+              </span>
+              <p class="mt-3 text-sm font-bold text-foreground">
+                Drop your receipt file here, or choose from your device
+              </p>
+              <p class="mt-1 text-xs text-muted-foreground">
+                JPG, PNG, WebP screenshot or bank transfer PDF (max 5 MB)
+              </p>
+              <button
+                type="button"
+                class="glass-pill mt-4 inline-flex min-h-11 items-center rounded-xl px-4 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                @click="openFilePicker"
+              >
+                Choose Receipt File
+              </button>
             </div>
 
             <div
-              v-if="receiptFile"
-              class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-background p-3"
+              v-else
+              class="glass-subtle mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5"
             >
-              <div class="flex min-w-0 items-center gap-3">
+              <div class="flex min-w-0 items-center gap-3.5">
                 <img
                   v-if="receiptPreviewUrl"
                   :src="receiptPreviewUrl"
                   alt="Selected receipt preview"
-                  class="h-14 w-14 shrink-0 rounded border border-border object-cover"
+                  class="h-14 w-14 shrink-0 rounded-xl border border-border object-cover"
                 />
                 <div
                   v-else
-                  class="flex h-14 w-14 shrink-0 items-center justify-center rounded border border-border bg-card text-accent"
+                  class="glass-surface flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-accent"
                 >
                   <DocumentTextIcon class="h-7 w-7" aria-hidden="true" />
                 </div>
@@ -587,27 +714,36 @@ onBeforeUnmount(() => {
                   <p class="text-xs text-muted-foreground">{{ formatFileSize(receiptFile.size) }}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-card px-3 text-xs font-bold text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                @click="removeReceipt"
-              >
-                <TrashIcon class="h-4 w-4" aria-hidden="true" />
-                <span>Remove</span>
-              </button>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  @click="openFilePicker"
+                >
+                  Replace
+                </button>
+                <button
+                  type="button"
+                  class="glass-pill inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-xs font-bold text-destructive hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  @click="removeReceipt"
+                >
+                  <TrashIcon class="h-4 w-4" aria-hidden="true" />
+                  <span>Remove</span>
+                </button>
+              </div>
             </div>
 
             <p
               v-if="fieldErrors.receipt"
               id="donate-receipt-error"
-              class="mt-1 text-xs font-bold text-status-rejected-fg"
+              class="mt-1.5 text-xs font-bold text-status-rejected-fg"
             >
               {{ fieldErrors.receipt[0] }}
             </p>
           </div>
 
-          <!-- Optional Supporter Details & Consent -->
-          <fieldset class="space-y-4 border-t border-border pt-6">
+          <!-- Optional Supporter Details & Privacy Consent -->
+          <fieldset class="space-y-4 border-t border-border/70 pt-6">
             <legend class="font-editorial text-xl font-semibold text-foreground">
               Optional Supporter Details
             </legend>
@@ -624,7 +760,7 @@ onBeforeUnmount(() => {
                   maxlength="160"
                   autocomplete="name"
                   :disabled="isAnonymous"
-                  class="mt-1.5 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:bg-muted disabled:opacity-60"
+                  class="glass-input mt-1.5 block min-h-11 w-full rounded-xl px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:bg-muted/80 disabled:opacity-60"
                 />
               </div>
 
@@ -640,10 +776,10 @@ onBeforeUnmount(() => {
                   autocomplete="email"
                   :aria-invalid="Boolean(fieldErrors.donor_email)"
                   aria-describedby="donate-email-help donate-email-error"
-                  class="mt-1.5 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-input mt-1.5 block min-h-11 w-full rounded-xl px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
                 <p id="donate-email-help" class="mt-1 text-xs text-muted-foreground">
-                  Never shown publicly; used only for verification confirmation.
+                  Private; used solely for verification updates.
                 </p>
                 <p
                   v-if="fieldErrors.donor_email"
@@ -665,11 +801,11 @@ onBeforeUnmount(() => {
                 rows="3"
                 maxlength="1000"
                 placeholder="Share a short graduation wish (private to the owner)"
-                class="mt-1.5 block w-full rounded-md border border-border-strong bg-card p-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1.5 block w-full rounded-xl p-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
 
-            <div class="space-y-3 rounded-md border border-border bg-background p-4">
+            <div class="glass-subtle space-y-3 rounded-2xl p-4">
               <label class="flex min-h-11 cursor-pointer items-start gap-3">
                 <input
                   id="donate-anonymous"
@@ -680,13 +816,13 @@ onBeforeUnmount(() => {
                 <span class="text-sm text-foreground">
                   <strong>Donate anonymously</strong>
                   <span class="block text-xs text-muted-foreground">
-                    Your name will not be displayed on the public Supporters list.
+                    Your name will not appear on the public Supporters list.
                   </span>
                 </span>
               </label>
 
               <label
-                class="flex min-h-11 items-start gap-3"
+                class="flex min-h-11 items-start gap-3 border-t border-border/70 pt-3"
                 :class="canOptIntoSupportersWall ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'"
               >
                 <input
@@ -699,33 +835,36 @@ onBeforeUnmount(() => {
                 <span class="text-sm text-foreground">
                   <strong>Show my name and verified amount on the public Supporters list</strong>
                   <span class="block text-xs text-muted-foreground">
-                    Off by default. Only appears after your transfer is manually verified. Email, reference number, and receipt are never shown publicly.
+                    Off by default. Appears only after manual verification. Email, reference number, and receipt are never shown publicly.
                   </span>
                 </span>
               </label>
             </div>
           </fieldset>
 
-          <!-- Policy Acknowledgement & Submit -->
-          <div class="space-y-4 border-t border-border pt-5">
-            <p class="text-xs leading-relaxed text-muted-foreground">
-              By submitting payment proof, you confirm you have reviewed our
-              <RouterLink to="/privacy-policy" class="font-bold text-accent underline underline-offset-4">
-                Privacy Policy
-              </RouterLink>
-              and
-              <RouterLink to="/donation-policy" class="font-bold text-accent underline underline-offset-4">
-                Donation &amp; Refund Policy
-              </RouterLink>.
+          <!-- Policy Acknowledgement & Primary Submit -->
+          <div class="space-y-4 border-t border-border/70 pt-5">
+            <p class="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+              <ShieldCheckIcon class="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <span>
+                By submitting payment proof, you confirm you have read our
+                <RouterLink to="/privacy-policy" class="font-bold text-accent underline underline-offset-4">
+                  Privacy Policy
+                </RouterLink>
+                and
+                <RouterLink to="/donation-policy" class="font-bold text-accent underline underline-offset-4">
+                  Donation &amp; Refund Policy
+                </RouterLink>.
+              </span>
             </p>
 
             <button
               type="submit"
               :disabled="submitting || !selectedMethodId"
               :aria-busy="submitting"
-              class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+              class="btn-bobbin-dark inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
             >
-              <DocumentArrowUpIcon class="h-5 w-5" aria-hidden="true" />
+              <DocumentArrowUpIcon class="h-5 w-5 text-luminous-gold" aria-hidden="true" />
               <span>{{ submitting ? 'Submitting proof…' : 'Submit Payment Proof for Verification' }}</span>
             </button>
           </div>
@@ -733,7 +872,7 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <!-- Accessible QR Enlarge Modal -->
+    <!-- Frosted Glass QR Enlarge Modal -->
     <Teleport to="body">
       <div
         v-if="qrModalOpen && selectedMethod?.qr_image_url"
@@ -743,31 +882,35 @@ onBeforeUnmount(() => {
         aria-label="Enlarged payment QR code"
       >
         <div
-          class="fixed inset-0 bg-primary/60"
+          class="glass-scrim fixed inset-0"
           aria-hidden="true"
           @click="qrModalOpen = false"
         />
-        <div class="relative z-10 w-full max-w-sm rounded-lg border border-border bg-card p-6 text-center shadow-(--shadow-modal)">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="font-editorial text-xl font-semibold text-foreground">
-              {{ selectedMethod.name }} QR
-            </h3>
-            <button
-              type="button"
-              aria-label="Close QR dialog"
-              class="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              @click="qrModalOpen = false"
-            >
-              <XMarkIcon class="h-6 w-6" aria-hidden="true" />
-            </button>
+        <div class="glass-elevated relative z-10 w-full max-w-sm overflow-hidden rounded-3xl">
+          <div class="p-6 text-center">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-editorial text-2xl font-semibold text-foreground">
+                {{ selectedMethod.name }} QR
+              </h3>
+              <button
+                type="button"
+                aria-label="Close QR dialog"
+                class="glass-pill inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                @click="qrModalOpen = false"
+              >
+                <XMarkIcon class="h-6 w-6" aria-hidden="true" />
+              </button>
+            </div>
+            <div class="mt-4 rounded-2xl border border-brand-gold/50 bg-card p-3 shadow-xs">
+              <img
+                :src="selectedMethod.qr_image_url"
+                :alt="`${selectedMethod.name} enlarged QR code`"
+                class="mx-auto max-h-76 w-full object-contain"
+              />
+            </div>
+            <p class="mt-4 text-sm font-bold text-foreground">{{ selectedMethod.account_name }}</p>
+            <p class="font-mono text-sm text-muted-foreground">{{ selectedMethod.account_number }}</p>
           </div>
-          <img
-            :src="selectedMethod.qr_image_url"
-            :alt="`${selectedMethod.name} enlarged QR code`"
-            class="mx-auto mt-4 max-h-80 w-full rounded-md border border-border object-contain p-2"
-          />
-          <p class="mt-3 text-sm font-bold text-foreground">{{ selectedMethod.account_name }}</p>
-          <p class="font-mono text-sm text-muted-foreground">{{ selectedMethod.account_number }}</p>
         </div>
       </div>
     </Teleport>

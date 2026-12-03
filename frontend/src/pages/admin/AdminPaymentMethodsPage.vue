@@ -3,10 +3,17 @@ import { onMounted, ref } from 'vue'
 import { PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
 import { ApiError, type FieldErrors } from '@/api/http'
+import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import type { AdminPaymentMethod, PaymentChannelType } from '@/types/domain'
+
+const channelOptions: SelectOption[] = [
+  { value: 'gcash', label: 'GCash', description: 'Mobile e-wallet transfer' },
+  { value: 'maya', label: 'Maya', description: 'Mobile e-wallet transfer' },
+  { value: 'bank_transfer', label: 'Bank Transfer', description: 'InstaPay / PESONet bank account' },
+]
 
 const methods = ref<AdminPaymentMethod[]>([])
 const loading = ref(true)
@@ -162,7 +169,7 @@ onMounted(() => {
     <FormErrorSummary :summary-message="error" :field-errors="fieldErrors" />
 
     <!-- Form Card -->
-    <section class="rounded-lg border border-border bg-card p-5 shadow-(--shadow-card)">
+    <section class="glass-surface rounded-2xl p-5">
       <h2 class="font-editorial text-xl font-semibold text-foreground">
         {{ editingId ? 'Edit Payment Method' : 'Add Payment Method' }}
       </h2>
@@ -176,21 +183,21 @@ onMounted(() => {
             type="text"
             required
             placeholder="e.g. GCash, Maya, BPI Savings"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
         <div>
           <label for="pm-channel" class="block text-xs font-bold text-foreground">Channel Type *</label>
-          <select
-            id="pm-channel"
-            v-model="channelType"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <option value="gcash">GCash</option>
-            <option value="maya">Maya</option>
-            <option value="bank_transfer">Bank Transfer</option>
-          </select>
+          <div class="mt-1">
+            <BaseSelect
+              id="pm-channel"
+              :model-value="channelType"
+              :options="channelOptions"
+              aria-label="Channel type"
+              @update:model-value="channelType = $event as PaymentChannelType"
+            />
+          </div>
         </div>
 
         <div>
@@ -200,7 +207,7 @@ onMounted(() => {
             v-model.trim="accountName"
             type="text"
             required
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -211,7 +218,7 @@ onMounted(() => {
             v-model.trim="accountNumber"
             type="text"
             required
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -222,7 +229,7 @@ onMounted(() => {
             v-model.trim="bankName"
             type="text"
             placeholder="e.g. BPI, BDO, UnionBank"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -235,7 +242,7 @@ onMounted(() => {
             ref="qrInputRef"
             type="file"
             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-            class="mt-1 block w-full rounded-md border border-border-strong bg-background p-2 text-xs text-foreground"
+            class="glass-input mt-1 block w-full rounded-xl p-2 text-xs text-foreground"
             @change="onQrSelected"
           />
           <label v-if="editingId" class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
@@ -253,7 +260,7 @@ onMounted(() => {
             v-model="instructions"
             rows="2"
             placeholder="Helpful guidance for supporters transferring through this channel"
-            class="mt-1 block w-full rounded-md border border-border-strong bg-card p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block w-full rounded-xl p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -267,7 +274,7 @@ onMounted(() => {
             <button
               v-if="editingId"
               type="button"
-              class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-card px-4 text-xs font-bold text-foreground hover:bg-muted"
+              class="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               @click="resetForm"
             >
               Cancel
@@ -275,7 +282,7 @@ onMounted(() => {
             <button
               type="submit"
               :disabled="busy"
-              class="inline-flex min-h-11 items-center rounded-md bg-primary px-5 text-xs font-bold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+              class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
             >
               {{ editingId ? 'Save Changes' : 'Add Payment Method' }}
             </button>
@@ -295,7 +302,7 @@ onMounted(() => {
       <article
         v-for="item in methods"
         :key="item.id"
-        class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-card p-5 shadow-(--shadow-card)"
+        class="glass-surface flex flex-col justify-between gap-4 rounded-2xl p-5"
       >
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-1">
@@ -319,14 +326,14 @@ onMounted(() => {
             v-if="item.qr_image_url"
             :src="item.qr_image_url"
             :alt="`${item.name} QR code`"
-            class="h-20 w-20 shrink-0 rounded border border-border object-contain p-1"
+            class="h-20 w-20 shrink-0 rounded-xl border border-border/80 bg-card object-contain p-1.5"
           />
         </div>
 
-        <div class="flex justify-end gap-2 border-t border-border pt-3">
+        <div class="flex justify-end gap-2 border-t border-border/70 pt-3">
           <button
             type="button"
-            class="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border-strong bg-background px-3 text-xs font-bold text-foreground hover:bg-muted"
+            class="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             @click="editMethod(item)"
           >
             <PencilSquareIcon class="h-4 w-4" aria-hidden="true" />
@@ -334,7 +341,7 @@ onMounted(() => {
           </button>
           <button
             type="button"
-            class="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border-strong bg-background px-3 text-xs font-bold text-destructive hover:bg-status-rejected-bg"
+            class="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-destructive transition-all hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             @click="deleteTarget = item"
           >
             <TrashIcon class="h-4 w-4" aria-hidden="true" />

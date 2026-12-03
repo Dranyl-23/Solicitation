@@ -117,13 +117,13 @@ onMounted(() => {
 
     <FormErrorSummary :summary-message="error" :field-errors="fieldErrors" />
 
-    <div v-if="loading" class="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+    <div v-if="loading" class="glass-surface rounded-2xl p-8 text-center text-sm text-muted-foreground">
       Loading settings…
     </div>
 
     <form
       v-else
-      class="space-y-6 rounded-lg border border-border bg-card p-6 shadow-(--shadow-card)"
+      class="glass-surface space-y-6 rounded-2xl p-6"
       @submit.prevent="saveSettings"
     >
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -134,7 +134,7 @@ onMounted(() => {
             v-model.trim="siteTitle"
             type="text"
             required
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -146,7 +146,7 @@ onMounted(() => {
             type="text"
             inputmode="decimal"
             required
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -156,7 +156,7 @@ onMounted(() => {
             id="set-owner"
             v-model.trim="ownerDisplayName"
             type="text"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -166,7 +166,7 @@ onMounted(() => {
             id="set-email"
             v-model.trim="contactEmail"
             type="email"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -177,13 +177,13 @@ onMounted(() => {
             v-model.trim="tagline"
             type="text"
             maxlength="280"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
       </div>
 
       <!-- Optional Portrait -->
-      <div class="border-t border-border pt-5">
+      <div class="border-t border-border/70 pt-5">
         <label for="set-portrait" class="block text-xs font-bold text-foreground">
           Optional Portrait Photo (JPG/PNG/WebP, max 2 MB)
         </label>
@@ -192,7 +192,7 @@ onMounted(() => {
             v-if="portraitUrl"
             :src="portraitUrl"
             alt="Current owner portrait"
-            class="h-20 w-20 rounded-md border border-border object-cover"
+            class="h-20 w-20 rounded-xl border border-border/80 object-cover"
           />
           <div class="space-y-2">
             <input
@@ -200,7 +200,7 @@ onMounted(() => {
               ref="portraitInputRef"
               type="file"
               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-              class="block text-xs text-foreground"
+              class="glass-input block rounded-xl p-2 text-xs text-foreground"
               @change="onPortraitSelected"
             />
             <label v-if="portraitUrl" class="flex items-center gap-2 text-xs text-muted-foreground">
@@ -212,14 +212,14 @@ onMounted(() => {
       </div>
 
       <!-- Story & Solicitation Letter -->
-      <div class="space-y-4 border-t border-border pt-5">
+      <div class="space-y-4 border-t border-border/70 pt-5">
         <div>
           <label for="set-story-title" class="block text-xs font-bold text-foreground">Story Heading</label>
           <input
             id="set-story-title"
             v-model.trim="storyTitle"
             type="text"
-            class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -231,7 +231,7 @@ onMounted(() => {
             id="set-story-body"
             v-model="storyBody"
             rows="6"
-            class="mt-1 block w-full rounded-md border border-border-strong bg-card p-3 text-sm leading-relaxed text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block w-full rounded-xl p-3 text-sm leading-relaxed text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -241,13 +241,13 @@ onMounted(() => {
             id="set-contact-note"
             v-model="contactNote"
             rows="2"
-            class="mt-1 block w-full rounded-md border border-border-strong bg-card p-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block w-full rounded-xl p-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
       </div>
 
       <!-- Policies -->
-      <div class="space-y-4 border-t border-border pt-5">
+      <div class="space-y-4 border-t border-border/70 pt-5">
         <div>
           <label for="set-privacy" class="block text-xs font-bold text-foreground">
             Custom Privacy Policy (leave blank to use default disclosure)
@@ -256,7 +256,7 @@ onMounted(() => {
             id="set-privacy"
             v-model="privacyPolicy"
             rows="4"
-            class="mt-1 block w-full rounded-md border border-border-strong bg-card p-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block w-full rounded-xl p-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
 
@@ -268,17 +268,17 @@ onMounted(() => {
             id="set-donation-policy"
             v-model="donationPolicy"
             rows="4"
-            class="mt-1 block w-full rounded-md border border-border-strong bg-card p-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="glass-input mt-1 block w-full rounded-xl p-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
         </div>
       </div>
 
-      <div class="flex justify-end border-t border-border pt-4">
+      <div class="flex justify-end border-t border-border/70 pt-4">
         <button
           type="submit"
           :disabled="saving"
           :aria-busy="saving"
-          class="inline-flex min-h-11 items-center rounded-md bg-primary px-6 text-sm font-bold text-on-primary hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+          class="btn-glass-primary inline-flex min-h-11 items-center rounded-xl px-6 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
         >
           {{ saving ? 'Saving…' : 'Save Settings' }}
         </button>

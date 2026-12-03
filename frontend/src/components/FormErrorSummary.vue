@@ -54,7 +54,7 @@ defineExpose({ focusSummary })
     role="alert"
     tabindex="-1"
     aria-labelledby="form-error-summary-title"
-    class="rounded-md border border-status-rejected-fg/30 bg-status-rejected-bg p-4 text-status-rejected-fg focus:ring-2 focus:ring-ring focus:outline-none"
+    class="rounded-xl border border-status-rejected-fg/30 bg-status-rejected-bg/92 p-4 text-status-rejected-fg shadow-xs backdrop-blur-sm focus:ring-2 focus:ring-ring focus:outline-none"
   >
     <div class="flex items-start gap-3">
       <ExclamationTriangleIcon class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />

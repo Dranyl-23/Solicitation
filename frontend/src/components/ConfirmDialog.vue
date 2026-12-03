@@ -51,14 +51,12 @@ onBeforeUnmount(() => {
       aria-describedby="confirm-dialog-description"
     >
       <div
-        class="fixed inset-0 bg-primary/50"
+        class="glass-scrim fixed inset-0"
         aria-hidden="true"
         @click="!loading && emit('cancel')"
       />
 
-      <div
-        class="relative z-10 w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-(--shadow-modal)"
-      >
+      <div class="glass-elevated relative z-10 w-full max-w-md rounded-3xl p-6">
         <div class="flex items-start justify-between gap-3">
           <h2 id="confirm-dialog-title" class="font-editorial text-2xl font-semibold text-foreground">
             {{ title }}
@@ -67,7 +65,7 @@ onBeforeUnmount(() => {
             type="button"
             :disabled="loading"
             aria-label="Close confirmation dialog"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+            class="glass-pill inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
             @click="emit('cancel')"
           >
             <XMarkIcon class="h-5 w-5" aria-hidden="true" />
@@ -84,7 +82,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             :disabled="loading"
-            class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-card px-4 text-sm font-bold text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+            class="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
             @click="emit('cancel')"
           >
             {{ cancelLabel }}
@@ -93,11 +91,11 @@ onBeforeUnmount(() => {
             type="button"
             :disabled="loading"
             :aria-busy="loading"
-            class="inline-flex min-h-11 items-center rounded-md px-4 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+            class="inline-flex min-h-11 items-center rounded-xl px-4.5 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
             :class="
               variant === 'destructive'
-                ? 'bg-destructive text-on-destructive hover:opacity-90'
-                : 'bg-primary text-on-primary hover:bg-primary-hover'
+                ? 'bg-destructive text-on-destructive shadow-sm hover:opacity-90'
+                : 'btn-glass-primary'
             "
             @click="emit('confirm')"
           >

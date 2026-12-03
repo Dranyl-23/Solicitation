@@ -197,18 +197,18 @@ onMounted(() => {
     <div
       v-if="loadError"
       role="alert"
-      class="rounded-md border border-status-rejected-fg/30 bg-status-rejected-bg p-4 text-sm text-status-rejected-fg"
+      class="rounded-xl border border-status-rejected-fg/30 bg-status-rejected-bg p-4 text-sm text-status-rejected-fg"
     >
       {{ loadError }}
     </div>
 
-    <div v-else-if="loading" class="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+    <div v-else-if="loading" class="glass-surface rounded-2xl p-8 text-center text-sm text-muted-foreground">
       Loading donation details…
     </div>
 
     <template v-else-if="donation">
       <!-- Header -->
-      <header class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-5 shadow-(--shadow-card)">
+      <header class="glass-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
         <div>
           <p class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
             Donation Reference
@@ -259,7 +259,7 @@ onMounted(() => {
         <!-- LEFT: Private Receipt Preview (Authorized Stream Only) -->
         <section
           aria-labelledby="receipt-preview-heading"
-          class="rounded-lg border border-border bg-card p-5 shadow-(--shadow-card) lg:col-span-6"
+          class="glass-surface rounded-2xl p-5 lg:col-span-6"
         >
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <h2 id="receipt-preview-heading" class="font-editorial text-xl font-semibold text-foreground">
@@ -333,7 +333,7 @@ onMounted(() => {
         <div class="space-y-6 lg:col-span-6">
           <section
             aria-labelledby="submission-meta-heading"
-            class="rounded-lg border border-border bg-card p-5 shadow-(--shadow-card)"
+            class="glass-surface rounded-2xl p-5"
           >
             <h2 id="submission-meta-heading" class="font-editorial text-xl font-semibold text-foreground">
               Submission Details
@@ -401,14 +401,14 @@ onMounted(() => {
           <section
             v-if="donation.status === 'processing' || donation.status === 'pending'"
             aria-labelledby="decision-heading"
-            class="space-y-6 rounded-lg border border-border bg-card p-5 shadow-(--shadow-card)"
+            class="glass-elevated space-y-6 rounded-2xl p-5"
           >
             <h2 id="decision-heading" class="font-editorial text-xl font-semibold text-foreground">
               Owner Verification Decision
             </h2>
 
             <!-- Verify Form -->
-            <div class="space-y-3 rounded-md border border-border bg-background p-4">
+            <div class="glass-subtle space-y-3 rounded-xl p-4">
               <h3 class="text-sm font-bold text-foreground">Approve &amp; Verify Transfer</h3>
               <div>
                 <label for="verify-amount" class="block text-xs font-bold text-foreground">
@@ -419,7 +419,7 @@ onMounted(() => {
                   v-model.trim="verifiedAmountInput"
                   type="text"
                   inputmode="decimal"
-                  class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
                 <p
                   v-if="isAmountReconciled"
@@ -438,14 +438,14 @@ onMounted(() => {
                   v-model="verifyNotes"
                   rows="2"
                   placeholder="e.g. Confirmed in GCash history on Dec 3"
-                  class="mt-1 block w-full rounded-md border border-border-strong bg-card p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-input mt-1 block w-full rounded-xl p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
               </div>
 
               <button
                 type="button"
                 :disabled="actionBusy"
-                class="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-on-primary hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                class="btn-glass-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                 @click="openVerifyConfirm"
               >
                 <CheckCircleIcon class="h-5 w-5" aria-hidden="true" />
@@ -454,7 +454,7 @@ onMounted(() => {
             </div>
 
             <!-- Reject Form -->
-            <div class="space-y-3 rounded-md border border-status-rejected-fg/20 bg-status-rejected-bg/40 p-4">
+            <div class="space-y-3 rounded-xl border border-status-rejected-fg/20 bg-status-rejected-bg/45 p-4 backdrop-blur-sm">
               <h3 class="text-sm font-bold text-status-rejected-fg">Reject Submission</h3>
               <div>
                 <label for="reject-reason" class="block text-xs font-bold text-foreground">
@@ -465,7 +465,7 @@ onMounted(() => {
                   v-model="rejectionReason"
                   rows="2"
                   placeholder="e.g. No matching transfer found in receiving account or unreadable receipt"
-                  class="mt-1 block w-full rounded-md border border-border-strong bg-card p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-input mt-1 block w-full rounded-xl p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
               </div>
               <div>
@@ -476,13 +476,13 @@ onMounted(() => {
                   id="reject-notes"
                   v-model="rejectNotes"
                   type="text"
-                  class="mt-1 block min-h-11 w-full rounded-md border border-border-strong bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
               </div>
               <button
                 type="button"
                 :disabled="actionBusy"
-                class="inline-flex min-h-11 items-center gap-2 rounded-md bg-destructive px-4 text-sm font-bold text-on-destructive hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-destructive px-4 text-sm font-bold text-on-destructive shadow-sm transition-all hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                 @click="openRejectConfirm"
               >
                 <XCircleIcon class="h-5 w-5" aria-hidden="true" />
@@ -495,7 +495,7 @@ onMounted(() => {
           <section
             v-else-if="donation.status === 'verified'"
             aria-labelledby="refund-heading"
-            class="space-y-4 rounded-lg border border-border bg-card p-5 shadow-(--shadow-card)"
+            class="glass-surface space-y-4 rounded-2xl p-5"
           >
             <h2 id="refund-heading" class="font-editorial text-xl font-semibold text-foreground">
               Verified Record &amp; Full Refund
@@ -512,13 +512,13 @@ onMounted(() => {
                 v-model="refundReason"
                 rows="2"
                 placeholder="Explain why the full verified amount was refunded"
-                class="mt-1 block w-full rounded-md border border-border-strong bg-card p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input mt-1 block w-full rounded-xl p-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
             <button
               type="button"
               :disabled="actionBusy"
-              class="inline-flex min-h-11 items-center gap-2 rounded-md border border-destructive bg-card px-4 text-sm font-bold text-destructive hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+              class="glass-pill inline-flex min-h-11 items-center gap-2 rounded-xl border-destructive/40 px-4 text-sm font-bold text-destructive transition-all hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
               @click="openRefundConfirm"
             >
               <ArrowUturnLeftIcon class="h-5 w-5" aria-hidden="true" />
@@ -529,7 +529,7 @@ onMounted(() => {
           <!-- Terminal States (Rejected or Refunded) -->
           <section
             v-else
-            class="rounded-lg border border-border bg-card p-5 shadow-(--shadow-card)"
+            class="glass-surface rounded-2xl p-5"
           >
             <h2 class="font-editorial text-xl font-semibold text-foreground">
               Audit Record
