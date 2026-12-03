@@ -198,7 +198,7 @@ async function confirmSignOut(): Promise<void> {
     <!-- Main Operational Workspace -->
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="overtake-nav sticky top-0 z-20">
-        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-18 sm:px-6 lg:px-8">
+        <div class="mx-auto flex h-16 w-full max-w-[1680px] items-center justify-between gap-3 px-4 sm:h-18 sm:px-6 lg:px-8">
           <div class="flex items-center gap-2.5">
             <button
               type="button"
@@ -229,7 +229,7 @@ async function confirmSignOut(): Promise<void> {
         </div>
       </header>
 
-      <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main class="mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <RouterView />
       </main>
     </div>

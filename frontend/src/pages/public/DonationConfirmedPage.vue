@@ -54,10 +54,10 @@ async function copyReferenceCode(): Promise<void> {
 </script>
 
 <template>
-  <div ref="confirmRef" class="mx-auto max-w-[1425px] px-3 pt-2 pb-16 sm:px-6 sm:pt-3 lg:px-7">
+  <div ref="confirmRef" class="mx-auto max-w-[1840px] px-3 pt-2 pb-16 sm:px-5 sm:pt-3 lg:px-6">
     <section
       data-gsap="hero-card"
-      class="overtake-shell-light mx-auto max-w-4xl px-6 py-10 sm:px-12 sm:py-14"
+      class="overtake-shell-light mx-auto max-w-5xl px-6 py-10 sm:px-12 sm:py-14"
     >
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 

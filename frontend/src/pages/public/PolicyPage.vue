@@ -34,8 +34,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="policyRef" class="mx-auto max-w-[1425px] space-y-6 px-3 pt-2 pb-16 sm:px-6 sm:pt-3 lg:px-7">
-    <div class="mx-auto max-w-4xl">
+  <div ref="policyRef" class="mx-auto max-w-[1840px] space-y-6 px-3 pt-2 pb-16 sm:px-5 sm:pt-3 lg:px-6">
+    <div class="mx-auto max-w-5xl">
       <RouterLink
         data-gsap="hero-item"
         to="/"
@@ -48,7 +48,7 @@ onMounted(() => {
 
     <article
       data-gsap="hero-card"
-      class="overtake-shell-light mx-auto max-w-4xl px-6 py-10 sm:px-12 sm:py-14"
+      class="overtake-shell-light mx-auto max-w-5xl px-6 py-10 sm:px-12 sm:py-14"
     >
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 

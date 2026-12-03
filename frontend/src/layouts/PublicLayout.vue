@@ -89,7 +89,7 @@ onUnmounted(() => {
       @focusin="headerFocused = true; headerHidden = false"
       @focusout="headerFocused = false"
     >
-      <div class="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-3.5 sm:h-22 sm:gap-4 sm:px-7">
+      <div class="mx-auto flex h-16 w-full max-w-[1840px] items-center justify-between gap-2 px-3.5 sm:h-20 sm:gap-4 sm:px-5 lg:px-7">
         <!-- Brand Mark (Overtake green-accent geometric emblem + tight grotesque wordmark) -->
         <RouterLink
           to="/"
@@ -210,11 +210,11 @@ onUnmounted(() => {
     </main>
 
     <!-- Overtake Signature Rounded Dark Teal-Obsidian Footer -->
-    <footer class="bg-background px-3 pt-4 pb-3 sm:px-6 sm:pt-10 sm:pb-6 lg:px-7 lg:pb-7">
-      <div class="overtake-shell-teal mx-auto max-w-[1425px] rounded-[24px] sm:rounded-[30px]">
+    <footer class="bg-background px-3 pt-4 pb-3 sm:px-5 sm:pt-8 sm:pb-5 lg:px-6 lg:pb-6">
+      <div class="overtake-shell-teal mx-auto max-w-[1840px] rounded-[24px] sm:rounded-[30px]">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        <div class="relative z-10 px-5 pt-12 pb-8 sm:px-12 sm:pt-24 sm:pb-12 lg:px-16 lg:pt-28">
+        <div class="relative z-10 px-5 pt-12 pb-8 sm:px-10 sm:pt-20 sm:pb-12 lg:px-12 lg:pt-24 xl:px-14">
           <!-- Top Giant Centered Display Headline + Overlapping Tilted Electric Lime Pill CTA -->
           <div class="mx-auto max-w-4xl text-center">
             <h2 class="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] text-dark-muted sm:text-6xl sm:leading-[1.06] lg:text-[5.25rem]">

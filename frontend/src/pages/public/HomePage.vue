@@ -250,9 +250,9 @@ onUnmounted(() => {
          ==================================================================== -->
     <section
       aria-label="Graduation fundraiser overview"
-      class="px-3 pt-2 pb-5 sm:px-6 sm:pt-3 sm:pb-8 lg:px-7"
+      class="px-3 pt-2 pb-5 sm:px-5 sm:pt-3 sm:pb-7 lg:px-6"
     >
-      <div class="overtake-shell-light mx-auto max-w-[1425px] rounded-[24px] px-4 pt-9 pb-8 sm:rounded-[30px] sm:px-10 sm:pt-18 sm:pb-12 lg:px-14 lg:pt-22">
+      <div class="overtake-shell-light mx-auto max-w-[1840px] rounded-[24px] px-4 pt-9 pb-8 sm:rounded-[30px] sm:px-8 sm:pt-16 sm:pb-10 lg:px-10 lg:pt-20 xl:px-12">
         <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div class="relative z-10">
@@ -353,11 +353,11 @@ onUnmounted(() => {
                 v-if="siteStore.settings?.portrait_url"
                 :src="siteStore.settings.portrait_url"
                 :alt="siteStore.settings.owner_display_name || 'Graduation fundraiser owner portrait'"
-                class="aspect-4/5 max-h-[380px] w-full object-cover object-top sm:aspect-auto sm:h-full sm:max-h-none sm:min-h-[440px]"
+                class="aspect-4/5 max-h-[380px] w-full object-cover object-top sm:aspect-auto sm:h-full sm:max-h-none sm:min-h-[440px] xl:min-h-[500px]"
               />
               <div
                 v-else
-                class="h-[260px] w-full overflow-hidden bg-luminous-gold-soft sm:h-full sm:min-h-[440px]"
+                class="h-[260px] w-full overflow-hidden bg-luminous-gold-soft sm:h-full sm:min-h-[440px] xl:min-h-[500px]"
               >
                 <img
                   :src="capIllustrationUrl"
@@ -468,16 +468,16 @@ onUnmounted(() => {
     <section
       id="story"
       aria-labelledby="story-heading"
-      class="px-3 py-3 sm:px-6 sm:py-4 lg:px-7"
+      class="px-3 py-3 sm:px-5 sm:py-4 lg:px-6"
     >
       <!-- Outer Lavender Wrapper creates Overtake's exact tucked bottom marquee band -->
-      <div class="mx-auto max-w-[1425px] overflow-hidden rounded-[24px] bg-overtake-lavender sm:rounded-[30px]">
-        <div class="overtake-shell-dark overtake-shell-dark-flat-bottom rounded-t-[24px] rounded-b-none px-5 py-12 sm:rounded-t-[30px] sm:px-12 sm:py-22 lg:px-16 lg:py-26">
+      <div class="mx-auto max-w-[1840px] overflow-hidden rounded-[24px] bg-overtake-lavender sm:rounded-[30px]">
+        <div class="overtake-shell-dark overtake-shell-dark-flat-bottom rounded-t-[24px] rounded-b-none px-5 py-12 sm:rounded-t-[30px] sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
           <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
           <div class="relative z-10 space-y-12 sm:space-y-18 lg:space-y-24">
             <!-- Top Half: Personal Graduation Story Editorial Statement -->
-            <div data-gsap="reveal" class="max-w-4xl space-y-5 sm:space-y-7">
+            <div data-gsap="reveal" class="max-w-5xl space-y-5 sm:space-y-7">
               <span class="inline-flex items-center gap-2 rounded-full border border-on-primary/14 bg-dark-surface px-3.5 py-1.5 text-xs font-medium text-on-primary sm:px-4">
                 <span class="h-1.5 w-1.5 rounded-full bg-overtake-lime" aria-hidden="true" />
                 <span>My graduation story</span>
@@ -643,26 +643,26 @@ onUnmounted(() => {
     <section
       id="progress"
       aria-labelledby="progress-heading"
-      class="mx-auto max-w-5xl px-4 py-14 sm:px-8 sm:py-28"
+      class="mx-auto max-w-[1560px] px-4 py-14 sm:px-6 sm:py-24 lg:px-10"
     >
-      <div data-gsap="reveal" class="mx-auto max-w-xl text-center">
+      <div data-gsap="reveal" class="mx-auto max-w-2xl text-center">
         <h2
           id="progress-heading"
           class="text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[3.5rem]"
         >
           Progress you can verify.
         </h2>
-        <p class="mt-3 text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
+        <p class="mx-auto mt-3 max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
           Every donation starts as Awaiting Verification and only updates the public totals below after direct owner confirmation.
         </p>
       </div>
 
       <!-- Exact Overtake 3-Card Asymmetric Bento Grid -->
-      <div data-gsap="stagger-group" class="mt-9 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-5 md:grid-cols-2">
+      <div data-gsap="stagger-group" class="mt-9 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-5 md:grid-cols-2 lg:gap-6">
         <!-- Card 1: Warm Butter-Yellow Verified Raised Card -->
         <article
           data-gsap="stagger-item"
-          class="flex min-h-[200px] flex-col justify-between rounded-[24px] bg-overtake-butter p-5 text-ink-dark sm:min-h-[250px] sm:rounded-[26px] sm:p-7"
+          class="flex min-h-[200px] flex-col justify-between rounded-[24px] bg-overtake-butter p-5 text-ink-dark sm:min-h-[260px] sm:rounded-[26px] sm:p-7 lg:p-8"
         >
           <div>
             <span class="inline-flex items-center rounded-full bg-ink-dark/85 px-3.5 py-1 text-xs font-semibold text-on-primary">
@@ -673,7 +673,7 @@ onUnmounted(() => {
             <p class="font-mono text-3xl font-bold tracking-[-0.03em] text-ink-dark tabular-nums sm:text-5xl">
               {{ formatPhp(siteStore.progress?.total_raised ?? '0.00') }}
             </p>
-            <p class="mt-2 max-w-[30ch] text-xs leading-relaxed text-ink-dark/80 sm:mt-2.5 sm:text-sm">
+            <p class="mt-2 max-w-[34ch] text-xs leading-relaxed text-ink-dark/80 sm:mt-2.5 sm:text-sm">
               Total owner-confirmed gifts currently supporting documented graduation costs.
             </p>
           </div>
@@ -682,7 +682,7 @@ onUnmounted(() => {
         <!-- Card 2: Soft Neutral Stone Goal Card with 9-Bar Lavender Indicator -->
         <article
           data-gsap="stagger-item"
-          class="flex min-h-[200px] flex-col justify-between rounded-[24px] bg-surface-subtle p-5 text-foreground sm:min-h-[250px] sm:rounded-[26px] sm:p-7"
+          class="flex min-h-[200px] flex-col justify-between rounded-[24px] bg-surface-subtle p-5 text-foreground sm:min-h-[260px] sm:rounded-[26px] sm:p-7 lg:p-8"
         >
           <div class="flex items-start justify-between gap-3">
             <p class="text-xs font-medium text-muted-foreground sm:text-sm">
@@ -698,7 +698,7 @@ onUnmounted(() => {
           </p>
 
           <!-- 9-Bar Pill Progress Visualization -->
-          <div class="grid grid-cols-9 gap-1.5" aria-hidden="true">
+          <div class="grid grid-cols-9 gap-1.5 sm:gap-2" aria-hidden="true">
             <span
               v-for="(filled, idx) in bentoPillBars"
               :key="idx"
@@ -711,10 +711,10 @@ onUnmounted(() => {
         <!-- Card 3: Full-Width Dark Teal Card with Oval-Framed Visual & Lime Budget Stat -->
         <article
           data-gsap="stagger-item"
-          class="grid grid-cols-1 items-center gap-6 rounded-[24px] bg-overtake-teal p-5 text-center text-on-primary sm:rounded-[26px] sm:p-8 md:col-span-2 md:grid-cols-12 md:gap-8 md:text-left"
+          class="grid grid-cols-1 items-center gap-6 rounded-[24px] bg-overtake-teal p-5 text-center text-on-primary sm:rounded-[26px] sm:p-8 md:col-span-2 md:grid-cols-12 md:gap-8 md:text-left lg:p-10"
         >
           <div class="md:col-span-5">
-            <div class="relative mx-auto aspect-16/10 max-w-[260px] overflow-hidden rounded-full bg-overtake-teal-soft sm:max-w-xs">
+            <div class="relative mx-auto aspect-16/10 max-w-[260px] overflow-hidden rounded-full bg-overtake-teal-soft sm:max-w-sm lg:max-w-[380px]">
               <img
                 :src="siteStore.settings?.portrait_url || capIllustrationUrl"
                 :alt="siteStore.settings?.owner_display_name || 'Graduation cap and diploma'"
@@ -734,7 +734,7 @@ onUnmounted(() => {
             <p class="font-mono text-3xl font-bold tracking-[-0.03em] text-overtake-lime tabular-nums sm:text-5xl">
               {{ formatPhp(siteStore.expenseSummary.planned_total) }}
             </p>
-            <p class="text-xs leading-relaxed text-dark-subtle">
+            <p class="text-xs leading-relaxed text-dark-subtle sm:text-sm">
               Actual paid so far:
               <strong class="font-mono font-semibold text-on-primary tabular-nums">
                 {{ formatPhp(siteStore.expenseSummary.actual_paid_total) }}
@@ -766,7 +766,7 @@ onUnmounted(() => {
          ==================================================================== -->
     <section
       aria-label="Key fundraising numbers"
-      class="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-16"
+      class="mx-auto max-w-[1640px] px-4 py-8 sm:px-6 sm:py-14 lg:px-10"
     >
       <div data-gsap="reveal" class="text-center">
         <span class="inline-flex items-center gap-2 rounded-full bg-surface-subtle px-4 py-1.5 text-xs font-medium text-foreground">
@@ -815,26 +815,26 @@ onUnmounted(() => {
     <section
       id="expenses"
       aria-labelledby="expenses-heading"
-      class="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:space-y-16 sm:px-8 sm:py-24"
+      class="mx-auto max-w-[1680px] space-y-12 px-4 py-12 sm:space-y-16 sm:px-6 sm:py-22 lg:px-10"
     >
       <!-- Top Overtake Asymmetric Split: Stone Left Summary Card + Responsive 3-Step Dark Teal Container -->
-      <div data-gsap="reveal" class="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12">
-        <div class="flex flex-col justify-between rounded-[24px] bg-surface-subtle p-5 sm:min-h-[380px] sm:rounded-[30px] sm:p-9 lg:col-span-6">
+      <div data-gsap="reveal" class="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-10">
+        <div class="flex flex-col justify-between rounded-[24px] bg-surface-subtle p-5 sm:min-h-[400px] sm:rounded-[30px] sm:p-9 lg:col-span-6 lg:p-10">
           <div class="flex flex-col items-start justify-between gap-2.5 sm:flex-row sm:gap-4">
             <h2
               id="expenses-heading"
-              class="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-foreground sm:max-w-[12ch] sm:text-4xl"
+              class="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-foreground sm:max-w-[12ch] sm:text-4xl lg:text-[2.75rem]"
             >
               Where every peso goes.
             </h2>
-            <p class="max-w-[30ch] text-xs leading-relaxed text-muted-foreground sm:max-w-[24ch] sm:text-sm">
+            <p class="max-w-[30ch] text-xs leading-relaxed text-muted-foreground sm:max-w-[26ch] sm:text-sm">
               Planned graduation estimates compared transparently against actual expenses paid.
             </p>
           </div>
 
           <!-- Clean Side-by-Side Row on Mobile & Desktop (Zero awkward wrap or box seam) -->
           <div class="mt-6 flex items-center gap-4 rounded-[20px] bg-card p-3.5 sm:mt-8 sm:items-end sm:justify-between sm:bg-transparent sm:p-0">
-            <div class="h-24 w-24 shrink-0 overflow-hidden rounded-[16px] bg-luminous-gold-soft sm:h-42 sm:w-42 sm:rounded-[22px]">
+            <div class="h-24 w-24 shrink-0 overflow-hidden rounded-[16px] bg-luminous-gold-soft sm:h-44 sm:w-44 sm:rounded-[22px]">
               <img
                 :src="capIllustrationUrl"
                 alt="Graduation cap and diploma"
@@ -846,7 +846,7 @@ onUnmounted(() => {
               <p class="font-mono text-4xl leading-none font-bold tracking-[-0.04em] text-foreground tabular-nums sm:text-6xl">
                 {{ siteStore.expenses.length }}
               </p>
-              <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:ml-auto sm:max-w-[20ch]">
+              <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:ml-auto sm:max-w-[22ch]">
                 Published expense items in the live graduation budget.
               </p>
             </div>
@@ -855,12 +855,12 @@ onUnmounted(() => {
 
         <!-- Overtake 3-Step Dark Container (Clean squircle card on phones, full circular wheel on sm+) -->
         <div class="flex justify-center lg:col-span-6">
-          <div class="flex w-full flex-col items-center justify-between gap-5 rounded-[28px] bg-overtake-teal p-6 text-center text-on-primary sm:aspect-square sm:max-w-[430px] sm:gap-4 sm:rounded-full sm:p-11">
+          <div class="flex w-full flex-col items-center justify-between gap-5 rounded-[28px] bg-overtake-teal p-6 text-center text-on-primary sm:aspect-square sm:max-w-[440px] sm:gap-4 sm:rounded-full sm:p-11 lg:max-w-[470px] lg:p-12">
             <p class="text-xs font-semibold tracking-wider text-dark-muted uppercase">
               3 Simple Steps
             </p>
 
-            <div class="w-full rounded-[22px] bg-overtake-lime px-5 py-5 text-ink-dark shadow-md sm:max-w-[280px] sm:rounded-[24px] sm:px-6 sm:py-6">
+            <div class="w-full rounded-[22px] bg-overtake-lime px-5 py-5 text-ink-dark shadow-md sm:max-w-[290px] sm:rounded-[24px] sm:px-6 sm:py-6 lg:max-w-[310px]">
               <span class="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-card font-mono text-xs font-bold text-ink-dark sm:h-10 sm:w-10">
                 {{ currentWheelStep.number }}
               </span>
@@ -1072,12 +1072,12 @@ onUnmounted(() => {
          ==================================================================== -->
     <section
       aria-labelledby="compare-heading"
-      class="px-3 py-3 sm:px-6 sm:py-4 lg:px-7"
+      class="px-3 py-3 sm:px-5 sm:py-4 lg:px-6"
     >
-      <div class="overtake-shell-dark mx-auto max-w-[1425px] rounded-[24px] px-5 py-12 sm:rounded-[30px] sm:px-12 sm:py-22 lg:px-16 lg:py-26">
+      <div class="overtake-shell-dark mx-auto max-w-[1840px] rounded-[24px] px-5 py-12 sm:rounded-[30px] sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        <div data-gsap="reveal" class="relative z-10 mx-auto max-w-5xl">
+        <div data-gsap="reveal" class="relative z-10 mx-auto max-w-[1440px]">
           <div class="text-center">
             <span class="inline-flex items-center gap-2 rounded-full border border-on-primary/14 bg-dark-surface px-3.5 py-1.5 text-xs font-medium text-on-primary sm:px-4">
               <span class="h-1.5 w-1.5 rounded-full bg-overtake-lime" aria-hidden="true" />
@@ -1095,7 +1095,7 @@ onUnmounted(() => {
           </div>
 
           <!-- 2-Column VS Comparison with Centered Circular VS Badge -->
-          <div class="relative mt-9 grid grid-cols-1 gap-5 sm:mt-12 md:grid-cols-2 md:gap-6">
+          <div class="relative mt-9 grid grid-cols-1 gap-5 sm:mt-12 md:grid-cols-2 md:gap-8">
             <!-- Left Column: Typical Crowdfunding -->
             <div class="space-y-3.5 sm:space-y-4">
               <div class="flex min-h-13 items-center justify-center rounded-2xl bg-dark-surface px-5 text-center text-sm font-medium text-dark-muted sm:min-h-15 sm:px-6 sm:text-base">
@@ -1150,7 +1150,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Centered Owner Quote Card (Overtake Founder Quote Motif) -->
-          <div class="mx-auto mt-10 flex max-w-2xl flex-col items-center gap-5 rounded-[22px] border border-on-primary/10 bg-dark-surface p-5 sm:mt-14 sm:flex-row sm:gap-6 sm:rounded-[24px] sm:p-7">
+          <div class="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-5 rounded-[22px] border border-on-primary/10 bg-dark-surface p-5 sm:mt-14 sm:flex-row sm:gap-6 sm:rounded-[24px] sm:p-7">
             <div class="h-20 w-20 shrink-0 overflow-hidden rounded-[16px] bg-overtake-teal sm:h-28 sm:w-28 sm:rounded-[18px]">
               <img
                 v-if="siteStore.settings?.portrait_url"
@@ -1183,9 +1183,9 @@ onUnmounted(() => {
          ==================================================================== -->
     <section
       aria-label="Frequently asked questions and verified supporters"
-      class="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-24"
+      class="mx-auto max-w-[1680px] px-4 py-14 sm:px-6 sm:py-22 lg:px-10"
     >
-      <div class="grid grid-cols-1 items-start gap-10 sm:gap-12 lg:grid-cols-12">
+      <div class="grid grid-cols-1 items-start gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-14">
         <!-- Left: FAQ Accordion -->
         <div id="faq" data-gsap="reveal" class="space-y-6 lg:col-span-7">
           <div class="space-y-3">

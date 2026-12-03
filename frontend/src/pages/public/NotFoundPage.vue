@@ -4,8 +4,8 @@ import { ArrowUpRightIcon } from '@heroicons/vue/24/outline'
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1425px] px-3 pt-4 pb-16 sm:px-6 lg:px-7">
-    <section class="overtake-shell-light mx-auto max-w-2xl px-8 py-16 text-center sm:px-12 sm:py-20">
+  <div class="mx-auto max-w-[1840px] px-3 pt-4 pb-16 sm:px-5 lg:px-6">
+    <section class="overtake-shell-light mx-auto max-w-3xl px-8 py-16 text-center sm:px-12 sm:py-20">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div class="relative z-10">
         <span class="inline-flex items-center gap-2 rounded-full bg-card px-4 py-1.5 font-mono text-xs font-semibold text-foreground shadow-2xs">

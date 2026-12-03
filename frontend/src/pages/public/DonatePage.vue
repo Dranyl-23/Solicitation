@@ -411,12 +411,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="donateRootRef" class="mx-auto max-w-[1425px] space-y-8 px-3 pt-2 pb-12 sm:px-6 sm:pt-3 sm:pb-16 lg:px-7">
+  <div ref="donateRootRef" class="mx-auto max-w-[1840px] space-y-8 px-3 pt-2 pb-12 sm:px-5 sm:pt-3 sm:pb-16 lg:px-6">
     <!-- Overtake-Style Architectural Header Container & 3-Step Strip -->
-    <header class="overtake-shell-light px-6 py-10 sm:px-10 sm:py-14 lg:px-14">
+    <header class="overtake-shell-light px-5 py-9 sm:px-8 sm:py-12 lg:px-12">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <div class="relative z-10 mx-auto max-w-6xl space-y-8">
+      <div class="relative z-10 mx-auto max-w-[1520px] space-y-7">
         <div data-gsap="hero-item" class="max-w-3xl space-y-4">
           <span class="inline-flex items-center gap-2 rounded-full bg-card px-4 py-1.5 text-xs font-medium text-foreground shadow-2xs">
             <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
@@ -472,7 +472,7 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <div class="mx-auto max-w-6xl space-y-6">
+    <div class="mx-auto max-w-[1520px] space-y-6">
 
     <div
       v-if="methodsError"
