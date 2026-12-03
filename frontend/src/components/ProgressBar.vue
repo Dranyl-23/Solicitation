@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { ArrowRightIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline'
+import { ArrowRightIcon, ChartBarIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline'
 import { animateNumericValue, animateProgressRing } from '@/composables/useGsapMotion'
 import { clampProgressPercent, formatPhp } from '@/utils/format'
 
@@ -11,7 +11,7 @@ const props = withDefaults(
     remainingGoal: string | number
     progressPercent: number
     verifiedCount: number
-    variant?: 'hero-glass' | 'default'
+    variant?: 'hero-glass' | 'bento-ring' | 'default'
   }>(),
   {
     variant: 'default',
@@ -19,8 +19,8 @@ const props = withDefaults(
 )
 
 const safePercent = computed(() => clampProgressPercent(props.progressPercent))
-const ringRadius = 54
-const ringCircumference = 2 * Math.PI * ringRadius
+const ringRadius = computed(() => (props.variant === 'bento-ring' ? 44 : 54))
+const ringCircumference = computed(() => 2 * Math.PI * ringRadius.value)
 const ringCircleRef = ref<SVGCircleElement | null>(null)
 const displayRaised = ref<number>(Number(props.totalRaised) || 0)
 
@@ -36,16 +36,16 @@ function syncAnimations(): void {
     displayRaised.value = val
   })
 
-  if (props.variant === 'hero-glass') {
+  if (props.variant === 'hero-glass' || props.variant === 'bento-ring') {
     ringTween?.kill()
-    ringTween = animateProgressRing(ringCircleRef.value, ringCircumference, safePercent.value)
+    ringTween = animateProgressRing(ringCircleRef.value, ringCircumference.value, safePercent.value)
   }
 }
 
 onMounted(() => {
   if (ringCircleRef.value) {
-    ringCircleRef.value.style.strokeDasharray = String(ringCircumference)
-    ringCircleRef.value.style.strokeDashoffset = String(ringCircumference)
+    ringCircleRef.value.style.strokeDasharray = String(ringCircumference.value)
+    ringCircleRef.value.style.strokeDashoffset = String(ringCircumference.value)
   }
   syncAnimations()
 })
@@ -66,13 +66,99 @@ const milestones = [25, 50, 75]
 </script>
 
 <template>
-  <!-- Bobbin-Inspired Refractive Beveled Hero Glass Progress Card -->
+  <!-- Compact Light Bento Ring Card (3-Card Dashboard Strip) -->
   <div
-    v-if="variant === 'hero-glass'"
+    v-if="variant === 'bento-ring'"
+    class="bento-card flex h-full flex-col justify-between rounded-[24px] p-6"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-luminous-gold text-ink-dark">
+          <ChartBarIcon class="h-4 w-4" aria-hidden="true" />
+        </span>
+        <h3 class="font-sans text-sm font-bold text-foreground">Donation Progress</h3>
+      </div>
+      <span class="rounded-full bg-surface-subtle px-2.5 py-0.5 font-mono text-[11px] font-bold text-muted-foreground tabular-nums">
+        {{ verifiedCount }} verified
+      </span>
+    </div>
+
+    <div class="my-5 flex items-center gap-5">
+      <div
+        class="relative flex h-28 w-28 shrink-0 items-center justify-center"
+        role="progressbar"
+        :aria-valuenow="safePercent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="Verified fundraising progress"
+      >
+        <svg class="h-full w-full -rotate-90" viewBox="0 0 108 108" aria-hidden="true">
+          <circle
+            cx="54"
+            cy="54"
+            :r="ringRadius"
+            fill="none"
+            stroke="currentColor"
+            class="text-muted"
+            stroke-width="10"
+          />
+          <circle
+            ref="ringCircleRef"
+            cx="54"
+            cy="54"
+            :r="ringRadius"
+            fill="none"
+            stroke="currentColor"
+            class="text-brand-gold"
+            stroke-width="10"
+            stroke-linecap="round"
+            :stroke-dasharray="ringCircumference"
+            :stroke-dashoffset="ringCircumference - (safePercent / 100) * ringCircumference"
+          />
+        </svg>
+        <span class="absolute font-mono text-2xl font-bold text-foreground tabular-nums">
+          {{ safePercent }}%
+        </span>
+      </div>
+
+      <dl class="min-w-0 flex-1 space-y-2.5">
+        <div>
+          <dt class="text-xs font-medium text-muted-foreground">Goal Amount</dt>
+          <dd class="mt-0.5 truncate font-mono text-lg font-bold text-foreground tabular-nums">
+            {{ formatPhp(goalAmount) }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-muted-foreground">Verified Raised</dt>
+          <dd class="mt-0.5 truncate font-mono text-lg font-bold text-status-verified-fg tabular-nums">
+            {{ formatPhp(displayRaised) }}
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="space-y-2.5">
+      <div class="h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div
+          class="h-full rounded-full bg-ink-dark transition-[width] duration-700 ease-out"
+          :style="{ width: `${safePercent}%` }"
+        />
+      </div>
+      <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <ShieldCheckIcon class="h-4 w-4 shrink-0 text-status-verified-fg" aria-hidden="true" />
+        <span>
+          Remaining <strong class="font-mono font-medium text-foreground tabular-nums">{{ formatPhp(remainingGoal) }}</strong> · Verified gifts only
+        </span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Bobbin-Inspired Refractive Beveled Hero Glass Progress Card (Fallback when no portrait uploaded) -->
+  <div
+    v-else-if="variant === 'hero-glass'"
     class="glass-bevel rounded-[28px] p-7 text-on-primary sm:p-9"
   >
     <div class="flex flex-col items-center text-center">
-      <!-- GSAP-Animated Circular Luminous Gold Gauge -->
       <div
         class="relative flex h-34 w-34 items-center justify-center"
         role="progressbar"
@@ -129,7 +215,6 @@ const milestones = [25, 50, 75]
         graduation goal
       </p>
 
-      <!-- Two Translucent Dark-Glass Stat Wells -->
       <dl class="mt-6 grid w-full grid-cols-2 gap-3 text-left">
         <div class="rounded-2xl border border-on-primary/15 bg-ink-dark/45 px-4 py-3">
           <dt class="text-[11px] font-bold tracking-wider text-dark-subtle uppercase">

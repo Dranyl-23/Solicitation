@@ -86,5 +86,23 @@ describe('useGsapMotion & Hero Glass ProgressBar', () => {
     expect(wrapper.text()).toContain('Only owner-verified transfers count')
 
     wrapper.unmount()
+
+    const bentoWrapper = mount(ProgressBar, {
+      props: {
+        variant: 'bento-ring',
+        totalRaised: '14842.00',
+        goalAmount: '30000.00',
+        remainingGoal: '15158.00',
+        progressPercent: 49,
+        verifiedCount: 6,
+      },
+    })
+
+    expect(bentoWrapper.text()).toContain('49%')
+    expect(bentoWrapper.text()).toContain('14,842.00')
+    expect(bentoWrapper.text()).toContain('30,000.00')
+    expect(bentoWrapper.text()).toContain('15,158.00')
+    expect(bentoWrapper.text()).toContain('6 verified')
+    bentoWrapper.unmount()
   })
 })

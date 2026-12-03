@@ -98,4 +98,82 @@ describe('DonatePage privacy defaults and error resilience', () => {
     expect((wrapper.find('#donate-reference').element as HTMLInputElement).value).toBe('GCASH-12345')
     expect((wrapper.find('#donate-name').element as HTMLInputElement).value).toBe('Maria Santos')
   })
+
+  it('switches fintech channel card themes and supports one-tap copy for number and holder name', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+
+    vi.mocked(publicApi.getPaymentMethods).mockResolvedValue([
+      {
+        id: 1,
+        name: 'GCash',
+        channel_type: 'gcash',
+        account_name: 'Alfie Lynard S Polacas',
+        account_number: '09171234567',
+        bank_name: null,
+        instructions: 'Send via GCash Express Send.',
+        qr_image_url: null,
+      },
+      {
+        id: 2,
+        name: 'Maya',
+        channel_type: 'maya',
+        account_name: 'Alfie Lynard S Polacas',
+        account_number: '09189876543',
+        bank_name: null,
+        instructions: null,
+        qr_image_url: null,
+      },
+      {
+        id: 3,
+        name: 'Bank Account',
+        channel_type: 'bank_transfer',
+        account_name: 'ALFIE LYNARD S POLACAS',
+        account_number: '0336518083',
+        bank_name: 'Landbank',
+        instructions: 'Use InstaPay or PESONet.',
+        qr_image_url: null,
+      },
+    ])
+
+    const router = makeRouter()
+    await router.push('/donate')
+    await router.isReady()
+
+    const wrapper = mount(DonatePage, {
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+
+    // Initial channel: GCash electric blue card
+    expect(wrapper.find('.fintech-card-gcash').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Manual Transfer')
+
+    // Switch to Maya card
+    const radios = wrapper.findAll('[role="radio"]')
+    expect(radios).toHaveLength(3)
+    await radios[1].trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.fintech-card-maya').exists()).toBe(true)
+    expect(wrapper.text()).toContain('09189876543')
+
+    // Switch to Bank Transfer card (Landbank)
+    await radios[2].trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.fintech-card-bank').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Landbank')
+    expect(wrapper.text()).toContain('0336518083')
+
+    // One-tap copy account number & account holder name
+    await wrapper.find('button[aria-label="Copy account number"]').trigger('click')
+    await flushPromises()
+    expect(writeText).toHaveBeenCalledWith('0336518083')
+
+    await wrapper.find('button[aria-label="Copy account holder name"]').trigger('click')
+    await flushPromises()
+    expect(writeText).toHaveBeenCalledWith('ALFIE LYNARD S POLACAS')
+  })
 })

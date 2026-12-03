@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import gsap from 'gsap'
 import {
   ClipboardDocumentIcon,
   ClipboardDocumentCheckIcon,
@@ -8,6 +9,7 @@ import {
   DocumentArrowUpIcon,
   DocumentTextIcon,
   MagnifyingGlassPlusIcon,
+  QrCodeIcon,
   TrashIcon,
   XMarkIcon,
   DevicePhoneMobileIcon,
@@ -20,11 +22,12 @@ import { ApiError, type FieldErrors } from '@/api/http'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
-import { animateHeroEntrance, useGsapScope } from '@/composables/useGsapMotion'
+import { animateHeroEntrance, prefersReducedMotion, useGsapScope } from '@/composables/useGsapMotion'
 import type { PaymentChannelType, PublicPaymentMethod } from '@/types/domain'
 
 const router = useRouter()
 const donateRootRef = ref<HTMLElement | null>(null)
+const channelCardRef = ref<HTMLElement | null>(null)
 
 useGsapScope(donateRootRef, ({ root, reducedMotion }) => {
   animateHeroEntrance(root, reducedMotion)
@@ -36,6 +39,9 @@ const methodsError = ref<string | null>(null)
 const selectedMethodId = ref<number | null>(null)
 
 const copiedAccount = ref(false)
+const copiedName = ref(false)
+let copiedAccountTimer: number | null = null
+let copiedNameTimer: number | null = null
 const qrModalOpen = ref(false)
 const isDraggingFile = ref(false)
 
@@ -74,9 +80,67 @@ const channelLabels: Record<PaymentChannelType, string> = {
   bank_transfer: 'Bank Transfer',
 }
 
+const channelTaglines: Record<PaymentChannelType, string> = {
+  gcash: 'GCash E-Wallet',
+  maya: 'Maya Wallet',
+  bank_transfer: 'Direct Bank Transfer',
+}
+
+const channelNumberLabels: Record<PaymentChannelType, string> = {
+  gcash: 'Mobile Number',
+  maya: 'Mobile Number',
+  bank_transfer: 'Account Number',
+}
+
+const channelCardClass: Record<PaymentChannelType, string> = {
+  gcash: 'fintech-card fintech-card-gcash',
+  maya: 'fintech-card fintech-card-maya',
+  bank_transfer: 'fintech-card fintech-card-bank',
+}
+
+const channelAccentTextClass: Record<PaymentChannelType, string> = {
+  gcash: 'text-channel-gcash-soft',
+  maya: 'text-channel-maya-accent',
+  bank_transfer: 'text-luminous-gold',
+}
+
+const channelMutedTextClass: Record<PaymentChannelType, string> = {
+  gcash: 'text-channel-gcash-soft',
+  maya: 'text-channel-maya-soft',
+  bank_transfer: 'text-dark-muted',
+}
+
+const channelActiveDotClass: Record<PaymentChannelType, string> = {
+  gcash: 'bg-channel-gcash-soft',
+  maya: 'bg-channel-maya-accent',
+  bank_transfer: 'bg-luminous-gold',
+}
+
+const channelIdleDotClass: Record<PaymentChannelType, string> = {
+  gcash: 'bg-channel-gcash',
+  maya: 'bg-channel-maya',
+  bank_transfer: 'bg-ink-dark',
+}
+
+const channelBadgeClass: Record<PaymentChannelType, string> = {
+  gcash: 'border-channel-gcash-soft/35 bg-channel-gcash-deep/70 text-on-primary',
+  maya: 'border-channel-maya-accent/35 bg-channel-maya/85 text-channel-maya-accent',
+  bank_transfer: 'border-luminous-gold/30 bg-ink-dark/70 text-luminous-gold',
+}
+
 const selectedMethod = computed(
   () => paymentMethods.value.find((m) => m.id === selectedMethodId.value) ?? null,
 )
+
+const selectedCardSubtitle = computed(() => {
+  const method = selectedMethod.value
+  if (!method) return ''
+  const tagline = channelTaglines[method.channel_type]
+  if (method.bank_name && method.bank_name.trim().toLowerCase() !== method.name.trim().toLowerCase()) {
+    return `${method.name} · ${tagline}`
+  }
+  return tagline
+})
 
 const canOptIntoSupportersWall = computed(
   () => !isAnonymous.value && donorName.value.trim().length > 0,
@@ -85,6 +149,30 @@ const canOptIntoSupportersWall = computed(
 watch([isAnonymous, donorName], () => {
   if (!canOptIntoSupportersWall.value) {
     publicDisplayConsent.value = false
+  }
+})
+
+watch(selectedMethodId, async (newId, oldId) => {
+  copiedAccount.value = false
+  copiedName.value = false
+  if (newId === null || oldId === null || newId === oldId || prefersReducedMotion()) {
+    return
+  }
+  await nextTick()
+  if (channelCardRef.value) {
+    gsap.fromTo(
+      channelCardRef.value,
+      { opacity: 0.78, y: 8, scale: 0.99 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.28,
+        ease: 'power2.out',
+        overwrite: 'auto',
+        clearProps: 'transform,opacity',
+      },
+    )
   }
 })
 
@@ -111,11 +199,32 @@ async function copyAccountNumber(): Promise<void> {
   try {
     await navigator.clipboard.writeText(selectedMethod.value.account_number)
     copiedAccount.value = true
-    window.setTimeout(() => {
+    if (copiedAccountTimer !== null) {
+      window.clearTimeout(copiedAccountTimer)
+    }
+    copiedAccountTimer = window.setTimeout(() => {
       copiedAccount.value = false
+      copiedAccountTimer = null
     }, 2500)
   } catch {
     copiedAccount.value = false
+  }
+}
+
+async function copyAccountName(): Promise<void> {
+  if (!selectedMethod.value) return
+  try {
+    await navigator.clipboard.writeText(selectedMethod.value.account_name)
+    copiedName.value = true
+    if (copiedNameTimer !== null) {
+      window.clearTimeout(copiedNameTimer)
+    }
+    copiedNameTimer = window.setTimeout(() => {
+      copiedName.value = false
+      copiedNameTimer = null
+    }, 2500)
+  } catch {
+    copiedName.value = false
   }
 }
 
@@ -289,6 +398,15 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearReceiptPreview()
+  if (copiedAccountTimer !== null) {
+    window.clearTimeout(copiedAccountTimer)
+  }
+  if (copiedNameTimer !== null) {
+    window.clearTimeout(copiedNameTimer)
+  }
+  if (channelCardRef.value) {
+    gsap.killTweensOf(channelCardRef.value)
+  }
 })
 </script>
 
@@ -373,26 +491,32 @@ onBeforeUnmount(() => {
     />
 
     <div v-else class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-      <!-- STEP 1: Elevated Sticky Frosted Transfer Panel -->
+      <!-- STEP 1: Modern Fintech Channel Transfer Panel -->
       <section
         aria-labelledby="transfer-instructions-heading"
         class="glass-elevated overflow-hidden rounded-3xl lg:sticky lg:top-24 lg:col-span-5"
       >
         <div class="p-6">
-          <p class="font-mono text-xs font-medium text-accent uppercase">Step 01 · Receiving Account</p>
-          <h2 id="transfer-instructions-heading" class="mt-1 font-editorial text-2xl font-semibold text-foreground">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-mono text-xs font-medium text-accent uppercase">Step 01 · Receiving Account</p>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-subtle px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+              <ShieldCheckIcon class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              Direct Transfer
+            </span>
+          </div>
+          <h2 id="transfer-instructions-heading" class="mt-1.5 font-editorial text-2xl font-semibold text-foreground">
             Send Your Transfer Externally
           </h2>
           <p class="mt-1 text-sm text-muted-foreground">
-            Select a receiving channel below and copy the account details or scan the QR code.
+            Choose a receiving channel below to view the account card, copy details, or scan the QR pass.
           </p>
 
-          <!-- Glass Channel Selector Cards -->
+          <!-- Compact Fintech Channel Switcher Pills -->
           <div
             id="payment-channel-group"
             role="radiogroup"
             aria-label="Select payment channel"
-            class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1"
+            class="mt-5 flex flex-wrap gap-2"
           >
             <button
               v-for="method in paymentMethods"
@@ -400,102 +524,243 @@ onBeforeUnmount(() => {
               type="button"
               role="radio"
               :aria-checked="selectedMethodId === method.id"
-              class="flex min-h-14 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              class="inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:text-sm"
               :class="
                 selectedMethodId === method.id
-                  ? 'btn-glass-primary'
+                  ? 'bg-ink-dark text-on-primary shadow-sm'
                   : 'glass-pill text-foreground'
               "
               @click="selectedMethodId = method.id"
             >
-              <span class="flex items-center gap-3">
-                <span
-                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                  :class="
-                    selectedMethodId === method.id
-                      ? 'bg-card/12 text-brand-gold-light'
-                      : 'bg-card/90 text-accent border border-border/70'
-                  "
-                >
-                  <BuildingLibraryIcon
-                    v-if="method.channel_type === 'bank_transfer'"
-                    class="h-5 w-5"
-                    aria-hidden="true"
-                  />
-                  <DevicePhoneMobileIcon v-else class="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span>
-                  <span class="block text-sm font-bold">{{ method.name }}</span>
-                  <span
-                    class="block text-xs"
-                    :class="selectedMethodId === method.id ? 'text-brand-gold-light' : 'text-muted-foreground'"
-                  >
-                    {{ channelLabels[method.channel_type] }}
-                  </span>
-                </span>
-              </span>
+              <span
+                class="h-2.5 w-2.5 shrink-0 rounded-full"
+                :class="
+                  selectedMethodId === method.id
+                    ? channelActiveDotClass[method.channel_type]
+                    : channelIdleDotClass[method.channel_type]
+                "
+                aria-hidden="true"
+              />
+              <BuildingLibraryIcon
+                v-if="method.channel_type === 'bank_transfer'"
+                class="h-4 w-4 shrink-0 opacity-85"
+                aria-hidden="true"
+              />
+              <DevicePhoneMobileIcon v-else class="h-4 w-4 shrink-0 opacity-85" aria-hidden="true" />
+              <span>{{ method.name }}</span>
               <CheckIcon
                 v-if="selectedMethodId === method.id"
-                class="h-5 w-5 shrink-0 text-brand-gold-light"
+                class="h-4 w-4 shrink-0"
+                :class="channelAccentTextClass[method.channel_type]"
                 aria-hidden="true"
               />
             </button>
           </div>
 
-          <!-- Selected Channel Account Details -->
+          <!-- Loading Skeleton while channels fetch -->
           <div
-            v-if="selectedMethod"
-            class="glass-subtle mt-5 space-y-4 rounded-2xl p-4.5"
+            v-if="loadingMethods"
+            class="mt-5 h-56 animate-pulse rounded-[24px] bg-surface-subtle"
+            aria-label="Loading payment channels"
+          />
+
+          <!-- Selected Channel Virtual Fintech Account Card + QR Pass -->
+          <div
+            v-else-if="selectedMethod"
+            class="mt-5 space-y-4"
           >
-            <div>
-              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                Account Name
-              </p>
-              <p class="mt-0.5 text-base font-bold text-foreground">
-                {{ selectedMethod.account_name }}
-              </p>
+            <!-- Interactive Channel-Themed Virtual Account Card -->
+            <div
+              ref="channelCardRef"
+              :class="channelCardClass[selectedMethod.channel_type]"
+              class="p-5 sm:p-6"
+            >
+              <div class="relative z-10 space-y-5">
+                <!-- Card Header: Brand Emblem + Institution Title + Manual Transfer Badge / EMV Chip -->
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex min-w-0 items-center gap-3">
+                    <span
+                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-on-primary/20 bg-on-primary/12 shadow-xs"
+                      aria-hidden="true"
+                    >
+                      <BuildingLibraryIcon
+                        v-if="selectedMethod.channel_type === 'bank_transfer'"
+                        class="h-5 w-5"
+                        :class="channelAccentTextClass[selectedMethod.channel_type]"
+                      />
+                      <span
+                        v-else-if="selectedMethod.channel_type === 'gcash'"
+                        class="font-sans text-lg font-extrabold tracking-tight text-on-primary"
+                      >
+                        G
+                      </span>
+                      <span
+                        v-else
+                        class="font-sans text-lg font-extrabold tracking-tight text-channel-maya-accent"
+                      >
+                        m
+                      </span>
+                    </span>
+
+                    <div class="min-w-0">
+                      <p class="truncate text-base font-bold tracking-tight text-on-primary sm:text-lg">
+                        {{ selectedMethod.bank_name || selectedMethod.name }}
+                      </p>
+                      <p
+                        class="truncate text-[11px] font-bold tracking-[0.12em] uppercase"
+                        :class="channelMutedTextClass[selectedMethod.channel_type]"
+                      >
+                        {{ selectedCardSubtitle }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex shrink-0 flex-col items-end gap-1.5">
+                    <span
+                      class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-[0.1em] uppercase"
+                      :class="channelBadgeClass[selectedMethod.channel_type]"
+                    >
+                      Manual Transfer
+                    </span>
+                    <div
+                      v-if="selectedMethod.channel_type === 'bank_transfer'"
+                      class="fintech-chip mt-1 flex items-center justify-center"
+                      aria-hidden="true"
+                    >
+                      <svg class="h-5 w-7 text-ink-dark/45" viewBox="0 0 28 20" fill="none">
+                        <rect x="1" y="1" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1" />
+                        <path d="M10 1V19M18 1V19M1 10H10M18 10H27" stroke="currentColor" stroke-width="1" />
+                      </svg>
+                    </div>
+                    <svg
+                      v-else
+                      class="mt-1 h-5 w-5 opacity-80"
+                      :class="channelAccentTextClass[selectedMethod.channel_type]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path d="M8.5 14.5C9.7 13.1 9.7 10.9 8.5 9.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                      <path d="M12 16.5C14.1 14 14.1 10 12 7.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                      <path d="M15.5 18.5C18.5 14.9 18.5 9.1 15.5 5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Card Center Well: Embossed Monospace Account / Mobile Number + One-Tap Copy -->
+                <div class="fintech-num-well rounded-2xl px-4 py-3.5">
+                  <p
+                    class="text-[10px] font-bold tracking-[0.16em] uppercase"
+                    :class="channelMutedTextClass[selectedMethod.channel_type]"
+                  >
+                    {{ channelNumberLabels[selectedMethod.channel_type] }}
+                  </p>
+                  <div class="mt-1.5 flex items-center justify-between gap-3">
+                    <span class="font-mono text-lg font-medium tracking-[0.12em] text-on-primary tabular-nums select-all break-all sm:text-xl">
+                      {{ selectedMethod.account_number }}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Copy account number"
+                      class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-luminous-gold focus-visible:outline-none"
+                      :class="
+                        copiedAccount
+                          ? 'border border-status-verified-fg/30 bg-status-verified-bg text-status-verified-fg shadow-xs'
+                          : 'fintech-copy-btn'
+                      "
+                      @click="copyAccountNumber"
+                    >
+                      <ClipboardDocumentCheckIcon v-if="copiedAccount" class="h-4 w-4" aria-hidden="true" />
+                      <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
+                      <span>{{ copiedAccount ? 'Copied' : 'Copy' }}</span>
+                    </button>
+                  </div>
+                  <span class="sr-only" aria-live="polite">
+                    {{ copiedAccount ? 'Account number copied to clipboard.' : '' }}
+                  </span>
+                </div>
+
+                <!-- Card Footer: Account Holder + One-Tap Copy Name -->
+                <div class="flex flex-wrap items-end justify-between gap-3 pt-0.5">
+                  <div class="min-w-0">
+                    <p
+                      class="text-[10px] font-bold tracking-[0.16em] uppercase"
+                      :class="channelMutedTextClass[selectedMethod.channel_type]"
+                    >
+                      Account Holder
+                    </p>
+                    <p class="mt-1 text-sm font-bold tracking-[0.04em] text-on-primary uppercase sm:text-[15px]">
+                      {{ selectedMethod.account_name }}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Copy account holder name"
+                    class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-luminous-gold focus-visible:outline-none"
+                    :class="
+                      copiedName
+                        ? 'border border-status-verified-fg/30 bg-status-verified-bg text-status-verified-fg shadow-xs'
+                        : 'fintech-copy-btn'
+                    "
+                    @click="copyAccountName"
+                  >
+                    <ClipboardDocumentCheckIcon v-if="copiedName" class="h-4 w-4" aria-hidden="true" />
+                    <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
+                    <span>{{ copiedName ? 'Copied' : 'Copy Name' }}</span>
+                  </button>
+                  <span class="sr-only" aria-live="polite">
+                    {{ copiedName ? 'Account holder name copied to clipboard.' : '' }}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <div v-if="selectedMethod.bank_name">
-              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                Bank Name
-              </p>
-              <p class="mt-0.5 text-sm font-medium text-foreground">
-                {{ selectedMethod.bank_name }}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                Account / Mobile Number
-              </p>
-              <div class="glass-surface mt-1.5 flex items-center justify-between gap-2 rounded-xl px-3.5 py-2">
-                <span class="font-mono text-base font-medium text-foreground break-all">
-                  {{ selectedMethod.account_number }}
-                </span>
+            <!-- Sleek QR Scan Pass Card (when owner uploaded QR) -->
+            <div
+              v-if="selectedMethod.qr_image_url"
+              class="rounded-[22px] border border-border/80 bg-card p-4 shadow-xs"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-subtle text-accent">
+                    <QrCodeIcon class="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p class="text-xs font-bold text-foreground">QR Scan Pass</p>
+                    <p class="text-[11px] text-muted-foreground">Scan via QR Ph or your app</p>
+                  </div>
+                </div>
                 <button
                   type="button"
-                  aria-label="Copy account number"
-                  class="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  :class="
-                    copiedAccount
-                      ? 'border-status-verified-fg/30 bg-status-verified-bg text-status-verified-fg'
-                      : 'glass-pill text-foreground'
-                  "
-                  @click="copyAccountNumber"
+                  class="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  @click="qrModalOpen = true"
                 >
-                  <ClipboardDocumentCheckIcon v-if="copiedAccount" class="h-4 w-4" aria-hidden="true" />
-                  <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
-                  <span>{{ copiedAccount ? 'Copied' : 'Copy' }}</span>
+                  <MagnifyingGlassPlusIcon class="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span>Enlarge QR</span>
                 </button>
               </div>
-              <span class="sr-only" aria-live="polite">
-                {{ copiedAccount ? 'Account number copied to clipboard.' : '' }}
-              </span>
+
+              <div class="mt-3.5 flex justify-center">
+                <div class="relative rounded-2xl border border-border/75 bg-card p-3">
+                  <span class="pointer-events-none absolute top-1.5 left-1.5 h-3.5 w-3.5 rounded-tl-md border-t-2 border-l-2 border-brand-gold" aria-hidden="true" />
+                  <span class="pointer-events-none absolute top-1.5 right-1.5 h-3.5 w-3.5 rounded-tr-md border-t-2 border-r-2 border-brand-gold" aria-hidden="true" />
+                  <span class="pointer-events-none absolute bottom-1.5 left-1.5 h-3.5 w-3.5 rounded-bl-md border-b-2 border-l-2 border-brand-gold" aria-hidden="true" />
+                  <span class="pointer-events-none absolute right-1.5 bottom-1.5 h-3.5 w-3.5 rounded-br-md border-r-2 border-b-2 border-brand-gold" aria-hidden="true" />
+                  <img
+                    :src="selectedMethod.qr_image_url"
+                    :alt="`${selectedMethod.name} payment QR code`"
+                    class="h-44 w-44 rounded-lg object-contain"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div v-if="selectedMethod.instructions">
-              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+            <!-- Owner Transfer Notes -->
+            <div
+              v-if="selectedMethod.instructions"
+              class="rounded-2xl border border-border/75 bg-surface-subtle/75 p-4"
+            >
+              <p class="text-[11px] font-bold tracking-wider text-accent uppercase">
                 Transfer Notes
               </p>
               <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
@@ -503,27 +768,12 @@ onBeforeUnmount(() => {
               </p>
             </div>
 
-            <div v-if="selectedMethod.qr_image_url" class="border-t border-border/70 pt-4">
-              <p class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                Scan QR Code
-              </p>
-              <div class="mt-2.5 flex flex-col items-start gap-2.5">
-                <div class="glass-elevated rounded-2xl p-3">
-                  <img
-                    :src="selectedMethod.qr_image_url"
-                    :alt="`${selectedMethod.name} payment QR code`"
-                    class="h-44 w-44 rounded-lg object-contain"
-                  />
-                </div>
-                <button
-                  type="button"
-                  class="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  @click="qrModalOpen = true"
-                >
-                  <MagnifyingGlassPlusIcon class="h-4 w-4 text-accent" aria-hidden="true" />
-                  <span>Enlarge QR Code</span>
-                </button>
-              </div>
+            <!-- Manual Transfer Honesty & Safety Cue -->
+            <div class="flex items-start gap-2.5 rounded-2xl border border-border/65 bg-card/80 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
+              <ShieldCheckIcon class="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <span>
+                Send your transfer directly inside your own GCash, Maya, or banking app. This site never collects bank passwords, PINs, or OTPs.
+              </span>
             </div>
           </div>
         </div>
@@ -534,8 +784,21 @@ onBeforeUnmount(() => {
         aria-labelledby="proof-submission-heading"
         class="glass-surface rounded-3xl p-6 sm:p-8 lg:col-span-7"
       >
-        <p class="font-mono text-xs font-medium text-accent uppercase">Step 02 · Evidence Submission</p>
-        <h2 id="proof-submission-heading" class="mt-1 font-editorial text-2xl font-semibold text-foreground sm:text-3xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="font-mono text-xs font-medium text-accent uppercase">Step 02 · Evidence Submission</p>
+          <span
+            v-if="selectedMethod"
+            class="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-xs font-bold text-foreground shadow-2xs"
+          >
+            <span
+              class="h-2 w-2 rounded-full"
+              :class="channelIdleDotClass[selectedMethod.channel_type]"
+              aria-hidden="true"
+            />
+            <span>{{ selectedMethod.bank_name || selectedMethod.name }}</span>
+          </span>
+        </div>
+        <h2 id="proof-submission-heading" class="mt-1.5 font-editorial text-2xl font-semibold text-foreground sm:text-3xl">
           Submit Payment Proof
         </h2>
         <p class="mt-1 text-sm text-muted-foreground">
@@ -562,20 +825,20 @@ onBeforeUnmount(() => {
             />
           </div>
 
-          <!-- Amount Selection -->
+          <!-- Fintech Amount Selection -->
           <div>
             <label for="donate-amount" class="block text-sm font-bold text-foreground">
               Amount Transferred (PHP) <span class="text-destructive" aria-hidden="true">*</span>
             </label>
-            <div class="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-5">
+            <div class="mt-2.5 flex flex-wrap gap-2">
               <button
                 v-for="preset in quickAmounts"
                 :key="preset"
                 type="button"
-                class="inline-flex min-h-11 items-center justify-center rounded-xl px-2 font-mono text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3.5 font-mono text-sm font-medium tabular-nums transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-none"
                 :class="
                   submittedAmount === preset
-                    ? 'btn-glass-primary'
+                    ? 'border border-ink-dark bg-ink-dark text-luminous-gold shadow-xs'
                     : 'glass-pill text-foreground'
                 "
                 @click="submittedAmount = preset"
@@ -583,12 +846,13 @@ onBeforeUnmount(() => {
                 ₱{{ Number(preset).toLocaleString('en-PH') }}
               </button>
             </div>
-            <div class="relative mt-3">
+            <div class="relative mt-3 flex items-center">
               <span
-                class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-base font-medium text-muted-foreground"
+                class="pointer-events-none absolute left-3 inline-flex items-center gap-1 rounded-xl bg-surface-subtle px-2.5 py-1 font-mono text-xs font-bold text-foreground"
                 aria-hidden="true"
               >
-                ₱
+                <span>PHP</span>
+                <span class="text-accent">₱</span>
               </span>
               <input
                 id="donate-amount"
@@ -599,7 +863,7 @@ onBeforeUnmount(() => {
                 placeholder="500.00"
                 :aria-invalid="Boolean(fieldErrors.submitted_amount)"
                 aria-describedby="donate-amount-help donate-amount-error"
-                class="glass-input block min-h-12 w-full rounded-xl pr-4 pl-9 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-input block min-h-14 w-full rounded-2xl pr-4 pl-22 font-mono text-xl font-medium tracking-tight text-foreground tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
             <p id="donate-amount-help" class="mt-1.5 text-xs text-muted-foreground">
@@ -888,28 +1152,58 @@ onBeforeUnmount(() => {
         />
         <div class="glass-elevated relative z-10 w-full max-w-sm overflow-hidden rounded-3xl">
           <div class="p-6 text-center">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-editorial text-2xl font-semibold text-foreground">
-                {{ selectedMethod.name }} QR
-              </h3>
+            <div class="flex items-start justify-between gap-2 text-left">
+              <div>
+                <p class="font-mono text-[11px] font-bold tracking-[0.14em] text-accent uppercase">
+                  {{ channelLabels[selectedMethod.channel_type] }} · QR Pass
+                </p>
+                <h3 class="mt-0.5 font-editorial text-2xl font-semibold text-foreground">
+                  {{ selectedMethod.bank_name || selectedMethod.name }}
+                </h3>
+              </div>
               <button
                 type="button"
                 aria-label="Close QR dialog"
-                class="glass-pill inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-pill inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 @click="qrModalOpen = false"
               >
                 <XMarkIcon class="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
-            <div class="mt-4 rounded-2xl border border-brand-gold/50 bg-card p-3 shadow-xs">
+            <div class="relative mt-4 rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
+              <span class="pointer-events-none absolute top-2 left-2 h-4 w-4 rounded-tl-md border-t-2 border-l-2 border-brand-gold" aria-hidden="true" />
+              <span class="pointer-events-none absolute top-2 right-2 h-4 w-4 rounded-tr-md border-t-2 border-r-2 border-brand-gold" aria-hidden="true" />
+              <span class="pointer-events-none absolute bottom-2 left-2 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-brand-gold" aria-hidden="true" />
+              <span class="pointer-events-none absolute right-2 bottom-2 h-4 w-4 rounded-br-md border-r-2 border-b-2 border-brand-gold" aria-hidden="true" />
               <img
                 :src="selectedMethod.qr_image_url"
                 :alt="`${selectedMethod.name} enlarged QR code`"
                 class="mx-auto max-h-76 w-full object-contain"
               />
             </div>
-            <p class="mt-4 text-sm font-bold text-foreground">{{ selectedMethod.account_name }}</p>
-            <p class="font-mono text-sm text-muted-foreground">{{ selectedMethod.account_number }}</p>
+            <div class="mt-4 rounded-2xl bg-surface-subtle px-4 py-3 text-left">
+              <p class="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                Account Holder
+              </p>
+              <p class="mt-0.5 text-sm font-bold text-foreground uppercase">
+                {{ selectedMethod.account_name }}
+              </p>
+              <div class="mt-2 flex items-center justify-between gap-2 border-t border-border/70 pt-2">
+                <span class="font-mono text-sm font-medium tracking-wider text-foreground tabular-nums break-all">
+                  {{ selectedMethod.account_number }}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Copy account number from QR dialog"
+                  class="glass-pill inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl px-3 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  @click="copyAccountNumber"
+                >
+                  <ClipboardDocumentCheckIcon v-if="copiedAccount" class="h-4 w-4 text-status-verified-fg" aria-hidden="true" />
+                  <ClipboardDocumentIcon v-else class="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span>{{ copiedAccount ? 'Copied' : 'Copy' }}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

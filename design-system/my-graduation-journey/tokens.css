@@ -87,6 +87,14 @@
   --color-status-refunded-bg: var(--palette-slate-100);
   --color-status-refunded-fg: var(--palette-stone-700);
 
+  /* Fintech Manual Channel Card Tokens (WCAG 2.1 AA/AAA Verified) */
+  --color-channel-gcash: #0057D9;
+  --color-channel-gcash-deep: #003F9E;
+  --color-channel-gcash-soft: #DBEAFE;
+  --color-channel-maya: #112622;
+  --color-channel-maya-accent: #5EEAD4;
+  --color-channel-maya-soft: #CCFBF1;
+
   /* Typography */
   --font-heading: "Crimson Pro", Georgia, serif;
   --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
