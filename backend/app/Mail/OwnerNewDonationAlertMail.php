@@ -29,6 +29,7 @@ class OwnerNewDonationAlertMail extends Mailable
     public function content(): Content
     {
         return new Content(
+            view: 'emails.owner-new-donation-alert-html',
             text: 'emails.owner-new-donation-alert',
         );
     }

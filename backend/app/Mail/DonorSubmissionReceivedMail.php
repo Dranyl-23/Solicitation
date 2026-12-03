@@ -29,6 +29,7 @@ class DonorSubmissionReceivedMail extends Mailable
     public function content(): Content
     {
         return new Content(
+            view: 'emails.donor-submission-received-html',
             text: 'emails.donor-submission-received',
         );
     }

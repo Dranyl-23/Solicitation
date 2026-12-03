@@ -35,6 +35,7 @@ class DonorStatusUpdatedMail extends Mailable
     public function content(): Content
     {
         return new Content(
+            view: 'emails.donor-status-updated-html',
             text: 'emails.donor-status-updated',
         );
     }
