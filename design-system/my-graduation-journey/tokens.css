@@ -1,0 +1,106 @@
+/* ==========================================================================
+ * Design Tokens — My Graduation Journey (Light Mode, WCAG 2.1 AA Verified)
+ * Generated via UI UX Pro Max + brand palette refinement (#F7F5F0, #172B45, #C6A76A, #FFFFFF).
+ * Designed for direct import into Tailwind CSS v4 (@theme) in frontend/src/styles/.
+ * ========================================================================== */
+
+:root {
+  /* Primitives */
+  --palette-ivory-50: #FFFFFF;
+  --palette-ivory-100: #F7F5F0;
+  --palette-ivory-200: #EDE9E0;
+  --palette-ivory-300: #D9D3C7;
+  --palette-ivory-500: #8C8577;
+  --palette-navy-900: #172B45;
+  --palette-navy-800: #1E3A5F;
+  --palette-slate-700: #334155;
+  --palette-slate-600: #4A5568;
+  --palette-slate-100: #F1F5F9;
+  --palette-gold-100: #FAF5EA;
+  --palette-gold-400: #C6A76A;
+  --palette-gold-700: #8A651F;
+  --palette-green-50: #ECFDF5;
+  --palette-green-800: #166534;
+  --palette-amber-100: #FEF3C7;
+  --palette-amber-800: #92400E;
+  --palette-red-50: #FEF2F2;
+  --palette-red-700: #B91C1C;
+  --palette-red-800: #991B1B;
+
+  /* Semantic Colors */
+  --color-primary: var(--palette-navy-900);
+  --color-primary-hover: var(--palette-navy-800);
+  --color-on-primary: var(--palette-ivory-50);
+  --color-secondary: var(--palette-slate-700);
+  --color-on-secondary: var(--palette-ivory-50);
+
+  /* Gold Roles: --color-brand-gold on navy/hairlines only; --color-accent passes AA on light bg */
+  --color-brand-gold: var(--palette-gold-400);
+  --color-brand-gold-soft: var(--palette-gold-100);
+  --color-accent: var(--palette-gold-700);
+  --color-on-accent: var(--palette-ivory-50);
+
+  --color-background: var(--palette-ivory-100);
+  --color-foreground: var(--palette-navy-900);
+  --color-card: var(--palette-ivory-50);
+  --color-card-foreground: var(--palette-navy-900);
+  --color-muted: var(--palette-ivory-200);
+  --color-muted-foreground: var(--palette-slate-600);
+  --color-border: var(--palette-ivory-300);
+  --color-border-strong: var(--palette-ivory-500);
+  --color-destructive: var(--palette-red-700);
+  --color-on-destructive: var(--palette-ivory-50);
+  --color-ring: var(--palette-navy-900);
+
+  /* Financial / Workflow Status Colors (Always pair with text + SVG icon) */
+  --color-status-verified-bg: var(--palette-green-50);
+  --color-status-verified-fg: var(--palette-green-800);
+  --color-status-processing-bg: var(--palette-amber-100);
+  --color-status-processing-fg: var(--palette-amber-800);
+  --color-status-rejected-bg: var(--palette-red-50);
+  --color-status-rejected-fg: var(--palette-red-800);
+  --color-status-refunded-bg: var(--palette-slate-100);
+  --color-status-refunded-fg: var(--palette-slate-700);
+
+  /* Typography */
+  --font-heading: "Crimson Pro", Georgia, serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Spacing Scale (Public Default — Density 4/10) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --shadow-card: 0 1px 2px rgba(23, 43, 69, 0.06), 0 4px 12px rgba(23, 43, 69, 0.04);
+  --shadow-modal: 0 16px 40px rgba(23, 43, 69, 0.16);
+
+  /* Z-Index Scale */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-dropdown: 30;
+  --z-modal-backdrop: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+/* Reduced Motion Baseline */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
