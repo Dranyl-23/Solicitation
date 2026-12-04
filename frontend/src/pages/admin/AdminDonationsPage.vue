@@ -104,7 +104,7 @@ onMounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Overtake Header Strip -->
-    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+    <header class="overtake-shell-light rounded-lg px-5 py-6 sm:px-7">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div class="relative z-10 space-y-2">
         <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
@@ -122,7 +122,7 @@ onMounted(() => {
     </header>
 
     <!-- Filter Pills, Category Select & Search -->
-    <div class="flex flex-col gap-3 rounded-[24px] bg-surface-subtle p-4 xl:flex-row xl:items-center xl:justify-between">
+    <div class="flex flex-col gap-3 rounded-3xl bg-surface-subtle p-4 xl:flex-row xl:items-center xl:justify-between">
       <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by donation status">
         <button
           v-for="tab in statusTabs"
@@ -186,7 +186,7 @@ onMounted(() => {
       {{ error }}
     </div>
 
-    <div v-if="loading" class="rounded-[24px] bg-surface-subtle p-8 text-center text-sm text-muted-foreground">
+    <div v-if="loading" class="rounded-3xl bg-surface-subtle p-8 text-center text-sm text-muted-foreground">
       Loading donation submissions…
     </div>
 
@@ -198,7 +198,7 @@ onMounted(() => {
 
     <template v-else>
       <!-- Desktop Table -->
-      <div class="hidden overflow-x-auto rounded-[24px] border border-border bg-card md:block">
+      <div class="hidden overflow-x-auto rounded-3xl border border-border bg-card md:block">
         <table class="w-full border-collapse text-left text-sm">
           <thead class="border-b border-border bg-surface-subtle text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             <tr>

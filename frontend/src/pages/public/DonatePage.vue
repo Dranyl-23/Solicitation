@@ -592,10 +592,10 @@ onBeforeUnmount(() => {
 <template>
   <div ref="donateRootRef" class="mx-auto max-w-[1840px] space-y-6 px-3 pt-2 pb-12 sm:space-y-8 sm:px-5 sm:pt-3 sm:pb-16 lg:px-6">
     <!-- Overtake-Style Architectural Header Container & 3-Step Strip -->
-    <header class="overtake-shell-light rounded-[24px] px-4 py-7 sm:rounded-[30px] sm:px-8 sm:py-12 lg:px-12">
+    <header class="overtake-shell-light rounded-3xl px-4 py-7 sm:rounded-xl sm:px-8 sm:py-12 lg:px-12">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <div class="relative z-10 mx-auto max-w-[1520px] space-y-6 sm:space-y-7">
+      <div class="relative z-10 mx-auto max-w-380 space-y-6 sm:space-y-7">
         <div data-gsap="hero-item" class="max-w-3xl space-y-3.5 sm:space-y-4">
           <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs sm:px-4">
             <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
@@ -618,7 +618,7 @@ onBeforeUnmount(() => {
         <ol
           data-gsap="hero-item"
           aria-label="How manual donation works"
-          class="grid grid-cols-1 gap-3 rounded-[20px] bg-card p-4 sm:grid-cols-3 sm:rounded-[24px] sm:p-5"
+          class="grid grid-cols-1 gap-3 rounded-md bg-card p-4 sm:grid-cols-3 sm:rounded-3xl sm:p-5"
         >
           <li class="flex items-start gap-3">
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-overtake-teal font-mono text-xs font-bold text-overtake-lime">
@@ -654,7 +654,7 @@ onBeforeUnmount(() => {
     <!-- Mobile Quick-Jump Bar (1-tap jump to Guide, Account/QR, or Upload Receipt) -->
     <nav
       aria-label="Quick section jump"
-      class="mx-auto grid max-w-[1520px] grid-cols-3 gap-2 rounded-2xl bg-surface-subtle p-1.5 lg:hidden"
+      class="mx-auto grid max-w-380 grid-cols-3 gap-2 rounded-2xl bg-surface-subtle p-1.5 lg:hidden"
     >
       <a
         href="#how-to-donate"
@@ -676,7 +676,7 @@ onBeforeUnmount(() => {
       </a>
     </nav>
 
-    <div class="mx-auto max-w-[1520px] space-y-6 sm:space-y-8">
+    <div class="mx-auto max-w-380 space-y-6 sm:space-y-8">
       <!-- Dedicated Interactive 6-Route How to Donate Guide -->
       <HowToDonateGuide
         v-if="!methodsError"
@@ -712,7 +712,7 @@ onBeforeUnmount(() => {
       <section
         id="receiving-account"
         aria-labelledby="transfer-instructions-heading"
-        class="glass-elevated scroll-mt-24 overflow-hidden rounded-[24px] sm:rounded-3xl lg:sticky lg:top-24 lg:col-span-5"
+        class="glass-elevated scroll-mt-24 overflow-hidden rounded-3xl sm:rounded-3xl lg:sticky lg:top-24 lg:col-span-5"
       >
         <div class="p-4.5 sm:p-6">
           <div class="flex items-center justify-between gap-2">
@@ -770,7 +770,7 @@ onBeforeUnmount(() => {
           <!-- Loading Skeleton while channels fetch -->
           <div
             v-if="loadingMethods"
-            class="mt-5 h-56 animate-pulse rounded-[24px] bg-surface-subtle"
+            class="mt-5 h-56 animate-pulse rounded-3xl bg-surface-subtle"
             aria-label="Loading payment channels"
           />
 
@@ -810,7 +810,7 @@ onBeforeUnmount(() => {
 
                   <div class="flex shrink-0 flex-col items-end gap-1.5">
                     <span
-                      class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-[0.1em] uppercase"
+                      class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-widest uppercase"
                       :class="channelBadgeClass[selectedMethod.channel_type]"
                     >
                       Manual Transfer
@@ -849,7 +849,7 @@ onBeforeUnmount(() => {
                     {{ channelNumberLabels[selectedMethod.channel_type] }}
                   </p>
                   <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-                    <span class="font-mono text-base font-medium tracking-[0.1em] text-on-primary tabular-nums select-all break-all sm:text-xl sm:tracking-[0.12em]">
+                    <span class="font-mono text-base font-medium tracking-widest text-on-primary tabular-nums select-all break-all sm:text-xl sm:tracking-[0.12em]">
                       {{ selectedMethod.account_number }}
                     </span>
                     <button
@@ -977,7 +977,7 @@ onBeforeUnmount(() => {
         id="proof-submission-form"
         ref="proofFormSectionRef"
         aria-labelledby="proof-submission-heading"
-        class="glass-surface scroll-mt-24 rounded-[24px] p-4.5 sm:rounded-3xl sm:p-8 lg:col-span-7"
+        class="glass-surface scroll-mt-24 rounded-3xl p-4.5 sm:rounded-3xl sm:p-8 lg:col-span-7"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="font-mono text-xs font-medium text-accent uppercase">Step 2 &middot; Send Your Receipt</p>

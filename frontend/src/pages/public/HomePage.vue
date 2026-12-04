@@ -286,7 +286,7 @@ onUnmounted(() => {
       aria-label="Graduation fundraiser overview"
       class="px-3 pt-2 pb-5 sm:px-5 sm:pt-3 sm:pb-7 lg:px-6"
     >
-      <div class="overtake-shell-light mx-auto max-w-[1840px] rounded-[24px] px-2.5 pt-9 pb-5 sm:rounded-[30px] sm:px-3.5 sm:pt-16 sm:pb-6 lg:px-4 lg:pt-20 lg:pb-7">
+      <div class="overtake-shell-light mx-auto max-w-[1840px] rounded-3xl px-2.5 pt-9 pb-5 sm:rounded-xl sm:px-3.5 sm:pt-16 sm:pb-6 lg:px-4 lg:pt-20 lg:pb-7">
         <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div class="relative z-10">
@@ -385,10 +385,10 @@ onUnmounted(() => {
           <!-- Overtake 2-Column Split Media (~72.2%) + Dark Teal Dot-Matrix Metric Card (~27.8%) -->
           <div
             data-gsap="hero-card"
-            class="mt-12 grid grid-cols-1 items-stretch gap-4 sm:mt-16 sm:gap-5 lg:mt-20 lg:grid-cols-[minmax(0,2.58fr)_minmax(310px,1fr)] xl:mt-[84px] xl:gap-6"
+            class="mt-12 grid grid-cols-1 items-stretch gap-4 sm:mt-16 sm:gap-5 lg:mt-20 lg:grid-cols-[minmax(0,2.58fr)_minmax(310px,1fr)] xl:mt-21 xl:gap-6"
           >
             <!-- Left (~72.2%): Designated Portrait Showcase (Overtake 1.88:1 wide proportion, portrait-safe framing) -->
-            <div class="relative h-[320px] overflow-hidden rounded-[22px] bg-ink-dark sm:h-[400px] sm:rounded-[26px] lg:h-[460px] xl:h-[505px] 2xl:h-[560px]">
+            <div class="relative h-80 overflow-hidden rounded-[22px] bg-ink-dark sm:h-100 sm:rounded-lg lg:h-115 xl:h-126.25 2xl:h-140">
               <template v-if="siteStore.settings?.portrait_url">
                 <img
                   v-if="isPortraitPhoto"
@@ -433,7 +433,7 @@ onUnmounted(() => {
             </div>
 
             <!-- Right (~27.8%): Overtake Compact Dark Teal Metric Card (0.725:1 vertical ratio) -->
-            <div class="flex flex-col justify-between rounded-[22px] bg-overtake-teal p-5 text-on-primary sm:rounded-[26px] sm:p-7 lg:h-[460px] xl:h-[505px] xl:p-8 2xl:h-[560px]">
+            <div class="flex flex-col justify-between rounded-[22px] bg-overtake-teal p-5 text-on-primary sm:rounded-lg sm:p-7 lg:h-115 xl:h-126.25 xl:p-8 2xl:h-140">
               <!-- 7x3 Live Completion Dot Matrix -->
               <div>
                 <div
@@ -521,8 +521,8 @@ onUnmounted(() => {
       class="px-3 py-3 sm:px-5 sm:py-4 lg:px-6"
     >
       <!-- Outer Lavender Wrapper creates Overtake's exact tucked bottom marquee band -->
-      <div class="mx-auto max-w-[1840px] overflow-hidden rounded-[24px] bg-overtake-lavender sm:rounded-[30px]">
-        <div class="overtake-shell-dark overtake-shell-dark-flat-bottom rounded-t-[24px] rounded-b-none px-5 py-10 sm:rounded-t-[30px] sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
+      <div class="mx-auto max-w-[1840px] overflow-hidden rounded-3xl bg-overtake-lavender sm:rounded-xl">
+        <div class="overtake-shell-dark overtake-shell-dark-flat-bottom rounded-t-3xl rounded-b-none px-5 py-10 sm:rounded-t-xl sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
           <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
           <div class="relative z-10 space-y-10 sm:space-y-18 lg:space-y-24">
@@ -536,7 +536,7 @@ onUnmounted(() => {
 
               <h2
                 id="story-heading"
-                class="text-2xl leading-[1.22] font-medium tracking-[-0.025em] text-on-primary sm:text-4xl lg:text-[2.75rem]"
+                class="text-2xl leading-[1.22] font-medium tracking-tight text-on-primary sm:text-4xl lg:text-[2.75rem]"
               >
                 {{ siteStore.settings?.story_title || 'A sincere personal effort toward graduation.' }}
                 <span class="text-overtake-lime">
@@ -622,7 +622,7 @@ onUnmounted(() => {
               <div class="lg:col-span-6">
                 <div
                   role="tabpanel"
-                  class="flex flex-col justify-between rounded-[22px] border border-on-primary/10 bg-dark-surface p-5 sm:min-h-[380px] sm:rounded-[26px] sm:p-9"
+                  class="flex flex-col justify-between rounded-[22px] border border-on-primary/10 bg-dark-surface p-5 sm:min-h-95 sm:rounded-lg sm:p-9"
                 >
                   <div class="space-y-4 sm:space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -634,7 +634,7 @@ onUnmounted(() => {
                       </span>
                     </div>
 
-                    <h4 class="text-xl leading-snug font-medium tracking-[-0.025em] text-on-primary sm:text-3xl">
+                    <h4 class="text-xl leading-snug font-medium tracking-tight text-on-primary sm:text-3xl">
                       {{ currentDiscipline.headline }}
                     </h4>
 
@@ -704,7 +704,7 @@ onUnmounted(() => {
         <!-- Card 1: Warm Butter-Yellow Verified Raised Card -->
         <article
           data-gsap="stagger-item"
-          class="flex min-h-[190px] flex-col justify-between rounded-[24px] bg-overtake-butter p-5 text-ink-dark sm:min-h-[260px] sm:rounded-[26px] sm:p-7 lg:p-8"
+          class="flex min-h-47.5 flex-col justify-between rounded-3xl bg-overtake-butter p-5 text-ink-dark sm:min-h-65 sm:rounded-lg sm:p-7 lg:p-8"
         >
           <div>
             <span class="inline-flex items-center rounded-full bg-ink-dark/85 px-3.5 py-1 text-xs font-semibold text-on-primary">
@@ -724,7 +724,7 @@ onUnmounted(() => {
         <!-- Card 2: Soft Neutral Stone Goal Card with 9-Bar Lavender Indicator -->
         <article
           data-gsap="stagger-item"
-          class="flex min-h-[190px] flex-col justify-between rounded-[24px] bg-surface-subtle p-5 text-foreground sm:min-h-[260px] sm:rounded-[26px] sm:p-7 lg:p-8"
+          class="flex min-h-47.5 flex-col justify-between rounded-3xl bg-surface-subtle p-5 text-foreground sm:min-h-65 sm:rounded-lg sm:p-7 lg:p-8"
         >
           <div class="flex items-start justify-between gap-3">
             <p class="text-xs font-medium text-muted-foreground sm:text-sm">
@@ -753,10 +753,10 @@ onUnmounted(() => {
         <!-- Card 3: Full-Width Dark Teal Card with Oval-Framed Visual & Lime Budget Stat -->
         <article
           data-gsap="stagger-item"
-          class="grid grid-cols-1 items-center gap-5 rounded-[24px] bg-overtake-teal p-5 text-center text-on-primary sm:gap-6 sm:rounded-[26px] sm:p-8 md:col-span-2 md:grid-cols-12 md:gap-8 md:text-left lg:p-10"
+          class="grid grid-cols-1 items-center gap-5 rounded-3xl bg-overtake-teal p-5 text-center text-on-primary sm:gap-6 sm:rounded-lg sm:p-8 md:col-span-2 md:grid-cols-12 md:gap-8 md:text-left lg:p-10"
         >
           <div class="md:col-span-5">
-            <div class="relative mx-auto aspect-16/10 max-w-[260px] overflow-hidden rounded-full bg-luminous-gold-soft sm:max-w-sm lg:max-w-[380px]">
+            <div class="relative mx-auto aspect-16/10 max-w-65 overflow-hidden rounded-full bg-luminous-gold-soft sm:max-w-sm lg:max-w-95">
               <img
                 :src="capIllustrationUrl"
                 alt="Graduation cap and rolled diploma"
@@ -764,7 +764,7 @@ onUnmounted(() => {
                 decoding="async"
                 class="h-full w-full scale-105 object-cover object-center"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-overtake-teal/90 via-overtake-teal/20 to-transparent" aria-hidden="true" />
+              <div class="absolute inset-0 bg-linear-to-t from-overtake-teal/90 via-overtake-teal/20 to-transparent" aria-hidden="true" />
               <span class="absolute inset-x-0 bottom-2.5 text-center text-[11px] font-semibold tracking-wide text-on-primary sm:bottom-3 sm:text-xs">
                 Documented Budget
               </span>
@@ -863,7 +863,7 @@ onUnmounted(() => {
     >
       <!-- Top Overtake Asymmetric Split: Stone Left Summary Card + Responsive 3-Step Dark Teal Container -->
       <div data-gsap="reveal" class="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-10">
-        <div class="flex flex-col justify-between rounded-[24px] bg-surface-subtle p-5 sm:min-h-[400px] sm:rounded-[30px] sm:p-9 lg:col-span-6 lg:p-10">
+        <div class="flex flex-col justify-between rounded-3xl bg-surface-subtle p-5 sm:min-h-100 sm:rounded-xl sm:p-9 lg:col-span-6 lg:p-10">
           <div class="flex flex-col items-start justify-between gap-2.5 sm:flex-row sm:gap-4">
             <h2
               id="expenses-heading"
@@ -877,8 +877,8 @@ onUnmounted(() => {
           </div>
 
           <!-- Clean Side-by-Side Row on Mobile & Desktop (Zero awkward wrap or box seam) -->
-          <div class="mt-6 flex items-center gap-4 rounded-[20px] bg-card p-3.5 sm:mt-8 sm:items-end sm:justify-between sm:bg-transparent sm:p-0">
-            <div class="h-24 w-24 shrink-0 overflow-hidden rounded-[16px] bg-luminous-gold-soft sm:h-44 sm:w-44 sm:rounded-[22px]">
+          <div class="mt-6 flex items-center gap-4 rounded-md bg-card p-3.5 sm:mt-8 sm:items-end sm:justify-between sm:bg-transparent sm:p-0">
+            <div class="h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-luminous-gold-soft sm:h-44 sm:w-44 sm:rounded-[22px]">
               <img
                 :src="capIllustrationUrl"
                 alt="Graduation cap and diploma"
@@ -901,16 +901,16 @@ onUnmounted(() => {
 
         <!-- Overtake 3-Step Dark Container (Clean squircle card on phones, full circular wheel on sm+) -->
         <div class="flex justify-center lg:col-span-6">
-          <div class="flex w-full flex-col items-center justify-between gap-5 rounded-[28px] bg-overtake-teal p-6 text-center text-on-primary sm:aspect-square sm:max-w-[440px] sm:gap-4 sm:rounded-full sm:p-11 lg:max-w-[470px] lg:p-12">
+          <div class="flex w-full flex-col items-center justify-between gap-5 rounded-[28px] bg-overtake-teal p-6 text-center text-on-primary sm:aspect-square sm:max-w-110 sm:gap-4 sm:rounded-full sm:p-11 lg:max-w-117.5 lg:p-12">
             <p class="text-xs font-semibold tracking-wider text-dark-muted uppercase">
               3 Simple Steps
             </p>
 
-            <div class="w-full rounded-[22px] bg-overtake-lime px-5 py-5 text-ink-dark shadow-md sm:max-w-[290px] sm:rounded-[24px] sm:px-6 sm:py-6 lg:max-w-[310px]">
+            <div class="w-full rounded-[22px] bg-overtake-lime px-5 py-5 text-ink-dark shadow-md sm:max-w-72.5 sm:rounded-3xl sm:px-6 sm:py-6 lg:max-w-77.5">
               <span class="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-card font-mono text-xs font-bold text-ink-dark sm:h-10 sm:w-10">
                 {{ currentWheelStep.number }}
               </span>
-              <h3 class="mt-2.5 text-xl font-semibold tracking-[-0.025em] text-ink-dark sm:mt-3 sm:text-2xl">
+              <h3 class="mt-2.5 text-xl font-semibold tracking-tight text-ink-dark sm:mt-3 sm:text-2xl">
                 {{ currentWheelStep.title }}
               </h3>
               <p class="mt-1.5 text-sm leading-relaxed text-ink-dark/85 sm:mt-2">
@@ -920,7 +920,7 @@ onUnmounted(() => {
 
             <!-- Interactive 3-Segment Step Controls -->
             <div
-              class="flex w-full max-w-[230px] items-center gap-2.5"
+              class="flex w-full max-w-57.5 items-center gap-2.5"
               role="tablist"
               aria-label="Three simple donation steps"
             >
@@ -949,7 +949,7 @@ onUnmounted(() => {
         <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p class="text-xs font-semibold tracking-wider text-accent uppercase">Where Your Help Goes</p>
-            <h3 class="mt-1 text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
+            <h3 class="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               My Graduation Expenses
             </h3>
           </div>
@@ -996,7 +996,7 @@ onUnmounted(() => {
 
         <div v-else-if="filteredExpenses.length > 0">
           <!-- Desktop Ledger Table -->
-          <div class="hidden overflow-hidden rounded-[26px] border border-border bg-card md:block">
+          <div class="hidden overflow-hidden rounded-lg border border-border bg-card md:block">
             <table class="w-full border-collapse text-left text-sm">
               <thead class="border-b border-border bg-surface-subtle text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 <tr>
@@ -1159,10 +1159,10 @@ onUnmounted(() => {
       aria-labelledby="compare-heading"
       class="px-3 py-3 sm:px-5 sm:py-4 lg:px-6"
     >
-      <div class="overtake-shell-dark mx-auto max-w-[1840px] rounded-[24px] px-5 py-10 sm:rounded-[30px] sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
+      <div class="overtake-shell-dark mx-auto max-w-[1840px] rounded-3xl px-5 py-10 sm:rounded-xl sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        <div data-gsap="reveal" class="relative z-10 mx-auto max-w-[1440px]">
+        <div data-gsap="reveal" class="relative z-10 mx-auto max-w-360">
           <div class="text-center">
             <span class="inline-flex items-center gap-2 rounded-full border border-on-primary/14 bg-dark-surface px-3.5 py-1.5 text-xs font-medium text-on-primary sm:px-4">
               <span class="h-1.5 w-1.5 rounded-full bg-overtake-lime" aria-hidden="true" />
@@ -1235,8 +1235,8 @@ onUnmounted(() => {
           </div>
 
           <!-- Centered Owner Quote Card (Overtake Founder Quote Motif) -->
-          <div class="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-5 rounded-[22px] border border-on-primary/10 bg-dark-surface p-5 sm:mt-14 sm:flex-row sm:gap-6 sm:rounded-[24px] sm:p-7">
-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-[16px] bg-overtake-teal text-overtake-lime sm:h-24 sm:w-24 sm:rounded-[18px]">
+          <div class="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-5 rounded-[22px] border border-on-primary/10 bg-dark-surface p-5 sm:mt-14 sm:flex-row sm:gap-6 sm:rounded-3xl sm:p-7">
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-overtake-teal text-overtake-lime sm:h-24 sm:w-24 sm:rounded-[18px]">
               <AcademicCapIcon class="h-8 w-8 sm:h-10 sm:w-10" aria-hidden="true" />
             </div>
             <div class="text-center sm:text-left">

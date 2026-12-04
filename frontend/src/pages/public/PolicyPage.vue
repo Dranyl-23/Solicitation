@@ -64,7 +64,7 @@ onMounted(() => {
           </h1>
         </header>
 
-        <div class="mt-8 rounded-[24px] bg-card p-6 sm:p-9">
+        <div class="mt-8 rounded-3xl bg-card p-6 sm:p-9">
           <div
             v-if="customContent && customContent.trim() !== ''"
             class="max-w-[65ch] whitespace-pre-line text-base leading-[1.75] text-foreground/90"

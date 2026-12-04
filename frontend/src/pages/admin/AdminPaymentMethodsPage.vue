@@ -152,7 +152,7 @@ onMounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Overtake Header Strip -->
-    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+    <header class="overtake-shell-light rounded-lg px-5 py-6 sm:px-7">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div class="relative z-10 space-y-2">
         <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
@@ -180,12 +180,12 @@ onMounted(() => {
     <FormErrorSummary :summary-message="error" :field-errors="fieldErrors" />
 
     <!-- Form Card -->
-    <section class="rounded-[26px] bg-surface-subtle p-5 sm:p-6">
+    <section class="rounded-lg bg-surface-subtle p-5 sm:p-6">
       <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
         {{ editingId ? 'Edit Payment Method' : 'Add Payment Method' }}
       </h2>
 
-      <form class="mt-4 grid grid-cols-1 gap-4 rounded-[20px] bg-card p-5 sm:grid-cols-2" @submit.prevent="saveMethod">
+      <form class="mt-4 grid grid-cols-1 gap-4 rounded-md bg-card p-5 sm:grid-cols-2" @submit.prevent="saveMethod">
         <div>
           <label for="pm-name" class="block text-xs font-bold text-foreground">Display Label *</label>
           <input
@@ -313,7 +313,7 @@ onMounted(() => {
       <article
         v-for="item in methods"
         :key="item.id"
-        class="flex flex-col justify-between gap-4 rounded-[24px] border border-border bg-card p-5"
+        class="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5"
       >
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-1.5">

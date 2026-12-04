@@ -144,7 +144,7 @@ async function copyReferenceCode(): Promise<void> {
 
         <div
           v-if="referenceCode"
-          class="mt-6 rounded-[24px] bg-overtake-teal p-5 text-on-primary sm:mt-7 sm:p-7"
+          class="mt-6 rounded-3xl bg-overtake-teal p-5 text-on-primary sm:mt-7 sm:p-7"
         >
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>

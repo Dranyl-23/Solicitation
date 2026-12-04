@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
   <section
     id="how-to-donate"
     aria-labelledby="how-to-donate-heading"
-    class="scroll-mt-24 rounded-[24px] border border-border bg-card p-4 sm:rounded-[28px] sm:p-8"
+    class="scroll-mt-24 rounded-3xl border border-border bg-card p-4 sm:rounded-[28px] sm:p-8"
   >
     <!-- Section Header -->
     <div class="flex flex-col gap-3 border-b border-border/80 pb-5 sm:pb-6 lg:flex-row lg:items-end lg:justify-between">
@@ -191,7 +191,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 2-Step Interactive Transfer Route Selector -->
-    <div class="mt-5 grid grid-cols-1 gap-4 rounded-[20px] bg-surface-subtle p-3.5 sm:mt-6 sm:rounded-[22px] sm:p-5 lg:grid-cols-12">
+    <div class="mt-5 grid grid-cols-1 gap-4 rounded-md bg-surface-subtle p-3.5 sm:mt-6 sm:rounded-[22px] sm:p-5 lg:grid-cols-12">
       <!-- Selector 1: Sending From -->
       <div class="lg:col-span-5">
         <p class="font-mono text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
@@ -298,7 +298,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Active Route Visual Schematic + Menu Trail -->
-    <div class="mt-4 overflow-hidden rounded-[22px] bg-overtake-teal p-4 text-on-primary sm:mt-5 sm:rounded-[24px] sm:p-6">
+    <div class="mt-4 overflow-hidden rounded-[22px] bg-overtake-teal p-4 text-on-primary sm:mt-5 sm:rounded-3xl sm:p-6">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
@@ -402,7 +402,7 @@ onBeforeUnmount(() => {
     <!-- Dedicated Maya Wallet vs. Maya Savings / Bank Distinction Callout -->
     <div
       v-if="activeGuide.showMayaDistinction"
-      class="mt-4 rounded-[20px] border border-border bg-surface-subtle p-4 sm:mt-5 sm:rounded-[22px] sm:p-5"
+      class="mt-4 rounded-md border border-border bg-surface-subtle p-4 sm:mt-5 sm:rounded-[22px] sm:p-5"
     >
       <div class="flex items-start gap-3">
         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-overtake-teal text-overtake-lime">

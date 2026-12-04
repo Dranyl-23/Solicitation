@@ -343,7 +343,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="space-y-6">
     <!-- Overtake Header Strip -->
-    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+    <header class="overtake-shell-light rounded-lg px-5 py-6 sm:px-7">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div class="relative z-10 space-y-2">
         <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
@@ -373,7 +373,7 @@ onBeforeUnmount(() => {
     <!-- Two-Column Management Grid -->
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <!-- Categories Panel -->
-      <section class="space-y-4 rounded-[26px] bg-surface-subtle p-5 sm:p-6 xl:col-span-4">
+      <section class="space-y-4 rounded-lg bg-surface-subtle p-5 sm:p-6 xl:col-span-4">
         <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
           {{ editingCategoryId ? 'Edit Category' : 'Add Expense Category' }}
         </h2>
@@ -459,11 +459,11 @@ onBeforeUnmount(() => {
 
       <!-- Expense Item Form + List -->
       <section class="space-y-5 xl:col-span-8">
-        <div class="rounded-[26px] bg-surface-subtle p-5 sm:p-6">
+        <div class="rounded-lg bg-surface-subtle p-5 sm:p-6">
           <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
             {{ editingExpenseId ? 'Edit Expense Item' : 'Add Expense Item' }}
           </h2>
-          <form class="mt-4 grid grid-cols-1 gap-4 rounded-[20px] bg-card p-5 sm:grid-cols-2" @submit.prevent="saveExpense">
+          <form class="mt-4 grid grid-cols-1 gap-4 rounded-md bg-card p-5 sm:grid-cols-2" @submit.prevent="saveExpense">
             <div>
               <label for="exp-category" class="block text-xs font-bold text-foreground">Category *</label>
               <div class="mt-1">
@@ -723,7 +723,7 @@ onBeforeUnmount(() => {
 
         <div
           v-else-if="expenses.length > 0"
-          class="overflow-x-auto rounded-[24px] border border-border bg-card"
+          class="overflow-x-auto rounded-3xl border border-border bg-card"
         >
           <table class="w-full min-w-170 border-collapse text-left text-sm">
             <thead class="border-b border-border bg-surface-subtle text-xs font-semibold tracking-wider text-muted-foreground uppercase">

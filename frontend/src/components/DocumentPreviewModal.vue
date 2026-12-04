@@ -169,7 +169,7 @@ onUnmounted(() => {
 
       <div
         ref="dialogRef"
-        class="relative z-10 flex h-[90dvh] max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden overscroll-contain rounded-t-[26px] border-t border-border bg-card shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:rounded-[26px] sm:border"
+        class="relative z-10 flex h-[90dvh] max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden overscroll-contain rounded-t-lg border-t border-border bg-card shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:rounded-lg sm:border"
       >
         <!-- Mobile Sheet Grabber -->
         <div
@@ -235,7 +235,7 @@ onUnmounted(() => {
           <div
             v-else-if="imageFailed"
             role="alert"
-            class="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-6 text-center"
+            class="flex h-full min-h-60 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-6 text-center"
           >
             <ExclamationCircleIcon class="h-8 w-8 text-muted-foreground" aria-hidden="true" />
             <p class="text-sm font-semibold text-foreground">

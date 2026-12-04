@@ -58,7 +58,7 @@ async function confirmSignOut(): Promise<void> {
   <div class="min-h-screen bg-background text-foreground">
     <!-- Desktop Fixed Overtake Rounded Dark Teal Sidebar -->
     <aside class="hidden p-3 pr-0 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-72">
-      <div class="overtake-shell-teal flex h-full w-full flex-col rounded-[26px]">
+      <div class="overtake-shell-teal flex h-full w-full flex-col rounded-lg">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div class="relative z-10 flex h-full min-h-0 flex-col">

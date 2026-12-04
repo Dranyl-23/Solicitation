@@ -69,7 +69,7 @@ const milestones = [25, 50, 75]
   <!-- Compact Light Bento Ring Card (3-Card Dashboard Strip) -->
   <div
     v-if="variant === 'bento-ring'"
-    class="bento-card flex h-full flex-col justify-between rounded-[24px] p-6"
+    class="bento-card flex h-full flex-col justify-between rounded-3xl p-6"
   >
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -256,7 +256,7 @@ const milestones = [25, 50, 75]
   </div>
 
   <!-- Crisp Bento Card Variant -->
-  <div v-else class="bento-card overflow-hidden rounded-[24px] p-6 sm:p-7">
+  <div v-else class="bento-card overflow-hidden rounded-3xl p-6 sm:p-7">
     <div class="flex items-start justify-between gap-3">
       <div>
         <p class="eyebrow text-accent">Verified Funds Raised</p>

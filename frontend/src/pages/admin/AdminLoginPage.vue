@@ -54,7 +54,7 @@ async function handleSubmit() {
       class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 lg:grid-cols-12"
     >
       <!-- Left Overtake Dark Teal Architectural Panel -->
-      <aside class="overtake-shell-teal flex flex-col justify-between gap-8 rounded-[26px] p-7 sm:rounded-[30px] sm:p-10 lg:col-span-5">
+      <aside class="overtake-shell-teal flex flex-col justify-between gap-8 rounded-lg p-7 sm:rounded-xl sm:p-10 lg:col-span-5">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div class="relative z-10 space-y-6">
@@ -99,7 +99,7 @@ async function handleSubmit() {
       </aside>
 
       <!-- Right Overtake Stone Sign-In Panel -->
-      <section class="overtake-shell-light rounded-[26px] p-6 sm:rounded-[30px] sm:p-10 lg:col-span-7">
+      <section class="overtake-shell-light rounded-lg p-6 sm:rounded-xl sm:p-10 lg:col-span-7">
         <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div class="relative z-10">

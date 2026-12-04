@@ -50,7 +50,7 @@ onMounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Overtake Header Strip -->
-    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+    <header class="overtake-shell-light rounded-lg px-5 py-6 sm:px-7">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div class="relative z-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div class="space-y-2">
@@ -89,7 +89,7 @@ onMounted(() => {
       {{ error }}
     </div>
 
-    <div v-if="loading" class="rounded-[24px] bg-surface-subtle p-8 text-center text-sm text-muted-foreground">
+    <div v-if="loading" class="rounded-3xl bg-surface-subtle p-8 text-center text-sm text-muted-foreground">
       Loading audit history…
     </div>
 
@@ -100,7 +100,7 @@ onMounted(() => {
     />
 
     <template v-else>
-      <div class="overflow-x-auto rounded-[24px] border border-border bg-card">
+      <div class="overflow-x-auto rounded-3xl border border-border bg-card">
         <table class="w-full min-w-170 border-collapse text-left text-xs">
           <thead class="border-b border-border bg-surface-subtle font-semibold tracking-wider text-muted-foreground uppercase">
             <tr>

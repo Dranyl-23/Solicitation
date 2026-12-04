@@ -169,7 +169,7 @@ onUnmounted(() => {
         class="border-t border-border/70 bg-background px-4 py-4 lg:hidden"
         aria-label="Mobile navigation"
       >
-        <div class="mx-auto flex max-w-[1440px] flex-col gap-1">
+        <div class="mx-auto flex max-w-360 flex-col gap-1">
           <RouterLink
             v-for="link in navLinks"
             :key="link.to"
@@ -211,7 +211,7 @@ onUnmounted(() => {
 
     <!-- Overtake Signature Rounded Dark Teal-Obsidian Footer -->
     <footer class="bg-background px-3 pt-4 pb-3 sm:px-5 sm:pt-8 sm:pb-5 lg:px-6 lg:pb-6">
-      <div class="overtake-shell-teal mx-auto max-w-[1840px] rounded-[24px] sm:rounded-[30px]">
+      <div class="overtake-shell-teal mx-auto max-w-[1840px] rounded-3xl sm:rounded-xl">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div class="relative z-10 px-5 pt-12 pb-8 sm:px-10 sm:pt-20 sm:pb-12 lg:px-12 lg:pt-24 xl:px-14">
@@ -242,7 +242,7 @@ onUnmounted(() => {
           <div class="mt-14 grid grid-cols-1 gap-8 border-t border-on-primary/10 pt-10 sm:mt-20 sm:gap-10 sm:pt-14 md:grid-cols-12 lg:mt-24">
             <!-- Col 1: Personal Mission & Owner Contact -->
             <div class="space-y-4 md:col-span-5">
-              <h3 class="text-2xl font-medium tracking-[-0.025em] text-on-primary sm:text-3xl">
+              <h3 class="text-2xl font-medium tracking-tight text-on-primary sm:text-3xl">
                 Stay connected
               </h3>
               <p class="max-w-sm text-sm leading-relaxed text-dark-muted">

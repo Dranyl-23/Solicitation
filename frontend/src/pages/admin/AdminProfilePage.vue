@@ -98,7 +98,7 @@ onMounted(() => {
 <template>
   <div class="max-w-3xl space-y-6">
     <!-- Overtake Header Strip -->
-    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+    <header class="overtake-shell-light rounded-lg px-5 py-6 sm:px-7">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div class="relative z-10 space-y-2">
         <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
@@ -116,7 +116,7 @@ onMounted(() => {
     </header>
 
     <!-- Owner Profile -->
-    <section class="space-y-4 rounded-[26px] bg-surface-subtle p-5 sm:p-6">
+    <section class="space-y-4 rounded-lg bg-surface-subtle p-5 sm:p-6">
       <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">Account Details</h2>
 
       <div
@@ -136,7 +136,7 @@ onMounted(() => {
         }"
       />
 
-      <form class="space-y-4 rounded-[20px] bg-card p-5" @submit.prevent="saveProfile">
+      <form class="space-y-4 rounded-md bg-card p-5" @submit.prevent="saveProfile">
         <div>
           <label for="prof-name" class="block text-xs font-bold text-foreground">Owner Name *</label>
           <input
@@ -198,7 +198,7 @@ onMounted(() => {
     </section>
 
     <!-- Change Password -->
-    <section class="space-y-4 rounded-[26px] bg-surface-subtle p-5 sm:p-6">
+    <section class="space-y-4 rounded-lg bg-surface-subtle p-5 sm:p-6">
       <div>
         <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">Change Password</h2>
         <p class="mt-1 text-xs text-muted-foreground">
@@ -215,7 +215,7 @@ onMounted(() => {
       </div>
       <FormErrorSummary :summary-message="passwordError" :field-errors="passwordFieldErrors" />
 
-      <form class="space-y-4 rounded-[20px] bg-card p-5" @submit.prevent="savePassword">
+      <form class="space-y-4 rounded-md bg-card p-5" @submit.prevent="savePassword">
         <div>
           <label for="pwd-current" class="block text-xs font-bold text-foreground">Current Password *</label>
           <div class="mt-1">

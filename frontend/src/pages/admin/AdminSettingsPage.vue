@@ -99,7 +99,7 @@ onMounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Overtake Header Strip -->
-    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7">
+    <header class="overtake-shell-light rounded-lg px-5 py-6 sm:px-7">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div class="relative z-10 space-y-2">
         <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
@@ -126,16 +126,16 @@ onMounted(() => {
 
     <FormErrorSummary :summary-message="error" :field-errors="fieldErrors" />
 
-    <div v-if="loading" class="rounded-[24px] bg-surface-subtle p-8 text-center text-sm text-muted-foreground">
+    <div v-if="loading" class="rounded-3xl bg-surface-subtle p-8 text-center text-sm text-muted-foreground">
       Loading settings…
     </div>
 
     <form
       v-else
-      class="space-y-6 rounded-[26px] bg-surface-subtle p-5 sm:p-7"
+      class="space-y-6 rounded-lg bg-surface-subtle p-5 sm:p-7"
       @submit.prevent="saveSettings"
     >
-      <div class="grid grid-cols-1 gap-4 rounded-[20px] bg-card p-5 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 rounded-md bg-card p-5 sm:grid-cols-2">
         <div>
           <label for="set-title" class="block text-xs font-bold text-foreground">Site Title *</label>
           <input
@@ -192,7 +192,7 @@ onMounted(() => {
       </div>
 
       <!-- Optional Portrait -->
-      <div class="rounded-[20px] bg-card p-5">
+      <div class="rounded-md bg-card p-5">
         <label for="set-portrait" class="block text-xs font-bold text-foreground">
           Optional Portrait Photo (JPG/PNG/WebP, max 2 MB)
         </label>
@@ -221,7 +221,7 @@ onMounted(() => {
       </div>
 
       <!-- Story & Solicitation Letter -->
-      <div class="space-y-4 rounded-[20px] bg-card p-5">
+      <div class="space-y-4 rounded-md bg-card p-5">
         <div>
           <label for="set-story-title" class="block text-xs font-bold text-foreground">Story Heading</label>
           <input
@@ -256,7 +256,7 @@ onMounted(() => {
       </div>
 
       <!-- Policies -->
-      <div class="space-y-4 rounded-[20px] bg-card p-5">
+      <div class="space-y-4 rounded-md bg-card p-5">
         <div>
           <label for="set-privacy" class="block text-xs font-bold text-foreground">
             Custom Privacy Policy (leave blank to use default disclosure)

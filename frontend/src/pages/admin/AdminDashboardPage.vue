@@ -61,7 +61,7 @@ onUnmounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Overtake Rounded Header Banner -->
-    <header class="overtake-shell-light rounded-[26px] px-5 py-6 sm:px-7 sm:py-7">
+    <header class="overtake-shell-light rounded-lg px-5 py-6 sm:px-7 sm:py-7">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div class="relative z-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div class="space-y-2">
@@ -111,7 +111,7 @@ onUnmounted(() => {
       aria-label="Financial summary"
     >
       <!-- Card 1: Warm Butter Yellow — Verified Net Raised -->
-      <article data-gsap="kpi-card" class="flex flex-col justify-between rounded-[24px] bg-overtake-butter p-5 text-ink-dark">
+      <article data-gsap="kpi-card" class="flex flex-col justify-between rounded-3xl bg-overtake-butter p-5 text-ink-dark">
         <div>
           <span class="inline-flex rounded-full bg-ink-dark px-3 py-1 text-[11px] font-bold text-on-primary">
             Verified Net Raised
@@ -135,7 +135,7 @@ onUnmounted(() => {
       </article>
 
       <!-- Card 2: Deep Teal — Awaiting Verification Queue -->
-      <article data-gsap="kpi-card" class="flex flex-col justify-between rounded-[24px] bg-overtake-teal p-5 text-on-primary">
+      <article data-gsap="kpi-card" class="flex flex-col justify-between rounded-3xl bg-overtake-teal p-5 text-on-primary">
         <div>
           <span class="inline-flex rounded-full bg-overtake-lime px-3 py-1 text-[11px] font-bold text-ink-dark">
             Awaiting Verification
@@ -155,7 +155,7 @@ onUnmounted(() => {
       </article>
 
       <!-- Card 3: Light Stone — Refunded & Rejected -->
-      <article data-gsap="kpi-card" class="flex flex-col justify-between rounded-[24px] bg-surface-subtle p-5 text-foreground">
+      <article data-gsap="kpi-card" class="flex flex-col justify-between rounded-3xl bg-surface-subtle p-5 text-foreground">
         <div>
           <span class="inline-flex rounded-full bg-card px-3 py-1 text-[11px] font-bold text-muted-foreground">
             Refunded &amp; Rejected
@@ -175,7 +175,7 @@ onUnmounted(() => {
       </article>
 
       <!-- Card 4: Crisp White Bordered — Recorded Expenses -->
-      <article data-gsap="kpi-card" class="flex flex-col justify-between rounded-[24px] border border-border bg-card p-5 text-foreground">
+      <article data-gsap="kpi-card" class="flex flex-col justify-between rounded-3xl border border-border bg-card p-5 text-foreground">
         <div>
           <span class="inline-flex rounded-full bg-surface-subtle px-3 py-1 text-[11px] font-bold text-accent">
             Recorded Expenses
@@ -207,7 +207,7 @@ onUnmounted(() => {
     >
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="category-breakdown-heading" class="text-2xl font-semibold tracking-[-0.025em] text-foreground">
+          <h2 id="category-breakdown-heading" class="text-2xl font-semibold tracking-tight text-foreground">
             Verified Support by Category
           </h2>
           <p class="mt-1 text-xs text-muted-foreground sm:text-sm">
@@ -217,7 +217,7 @@ onUnmounted(() => {
       </div>
 
       <!-- Desktop Category Ledger -->
-      <div class="hidden overflow-x-auto rounded-[24px] border border-border bg-card md:block">
+      <div class="hidden overflow-x-auto rounded-3xl border border-border bg-card md:block">
         <table class="w-full min-w-170 border-collapse text-left text-sm">
           <thead class="border-b border-border bg-surface-subtle text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             <tr>
@@ -354,7 +354,7 @@ onUnmounted(() => {
     <section v-if="dashboard" aria-labelledby="recent-queue-heading" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="recent-queue-heading" class="text-2xl font-semibold tracking-[-0.025em] text-foreground">
+          <h2 id="recent-queue-heading" class="text-2xl font-semibold tracking-tight text-foreground">
             Recent Submissions Awaiting Verification
           </h2>
         </div>
@@ -375,7 +375,7 @@ onUnmounted(() => {
 
       <template v-else>
         <!-- Desktop Table -->
-        <div class="hidden overflow-x-auto rounded-[24px] border border-border bg-card md:block">
+        <div class="hidden overflow-x-auto rounded-3xl border border-border bg-card md:block">
           <table class="w-full min-w-160 border-collapse text-left text-sm">
             <thead class="border-b border-border bg-surface-subtle text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               <tr>

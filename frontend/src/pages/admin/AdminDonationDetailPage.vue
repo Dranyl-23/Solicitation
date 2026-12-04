@@ -264,13 +264,13 @@ onMounted(() => {
       {{ loadError }}
     </div>
 
-    <div v-else-if="loading" class="rounded-[24px] bg-surface-subtle p-8 text-center text-sm text-muted-foreground">
+    <div v-else-if="loading" class="rounded-3xl bg-surface-subtle p-8 text-center text-sm text-muted-foreground">
       Loading donation details…
     </div>
 
     <template v-else-if="donation">
       <!-- Overtake Dark Teal Reference Header -->
-      <header class="overtake-shell-teal flex flex-wrap items-center justify-between gap-4 rounded-[26px] px-6 py-6 sm:px-7">
+      <header class="overtake-shell-teal flex flex-wrap items-center justify-between gap-4 rounded-lg px-6 py-6 sm:px-7">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
         <div class="relative z-10">
           <p class="font-mono text-xs font-semibold tracking-wider text-overtake-lime uppercase">
@@ -348,7 +348,7 @@ onMounted(() => {
         <!-- LEFT: Private Receipt Preview (Authorized Stream Only) -->
         <section
           aria-labelledby="receipt-preview-heading"
-          class="rounded-[26px] bg-surface-subtle p-5 sm:p-6 lg:col-span-6"
+          class="rounded-lg bg-surface-subtle p-5 sm:p-6 lg:col-span-6"
         >
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4">
             <h2 id="receipt-preview-heading" class="text-xl font-semibold tracking-[-0.02em] text-foreground">
@@ -375,7 +375,7 @@ onMounted(() => {
             </div>
           </div>
 
-          <div v-if="!donation.submission" class="rounded-[20px] bg-card py-10 text-center text-sm text-muted-foreground">
+          <div v-if="!donation.submission" class="rounded-md bg-card py-10 text-center text-sm text-muted-foreground">
             No receipt submission attached.
           </div>
 
@@ -384,7 +384,7 @@ onMounted(() => {
               <iframe
                 :src="buildApiUrl(donation.submission.receipt_stream_url)"
                 title="Private PDF payment receipt preview"
-                class="h-120 w-full rounded-[20px] border border-border bg-card"
+                class="h-120 w-full rounded-md border border-border bg-card"
               />
               <p class="text-xs text-muted-foreground">
                 If your browser does not display embedded PDFs, use the Download button above.
@@ -393,7 +393,7 @@ onMounted(() => {
 
             <div
               v-else-if="!receiptImageFailed"
-              class="overflow-auto rounded-[20px] border border-border bg-card p-2.5"
+              class="overflow-auto rounded-md border border-border bg-card p-2.5"
             >
               <img
                 :src="buildApiUrl(donation.submission.receipt_stream_url)"
@@ -422,7 +422,7 @@ onMounted(() => {
         <div class="space-y-6 lg:col-span-6">
           <section
             aria-labelledby="submission-meta-heading"
-            class="rounded-[26px] border border-border bg-card p-5 sm:p-6"
+            class="rounded-lg border border-border bg-card p-5 sm:p-6"
           >
             <h2 id="submission-meta-heading" class="text-xl font-semibold tracking-[-0.02em] text-foreground">
               Submission Details
@@ -537,14 +537,14 @@ onMounted(() => {
           <section
             v-if="donation.status === 'processing' || donation.status === 'pending'"
             aria-labelledby="decision-heading"
-            class="space-y-5 rounded-[26px] bg-surface-subtle p-5 sm:p-6"
+            class="space-y-5 rounded-lg bg-surface-subtle p-5 sm:p-6"
           >
             <h2 id="decision-heading" class="text-xl font-semibold tracking-[-0.02em] text-foreground">
               Owner Verification Decision
             </h2>
 
             <!-- Verify Form -->
-            <div class="space-y-3.5 rounded-[20px] bg-card p-5">
+            <div class="space-y-3.5 rounded-md bg-card p-5">
               <h3 class="text-sm font-bold text-foreground">Approve &amp; Verify Transfer</h3>
               <div>
                 <label for="verify-amount" class="block text-xs font-bold text-foreground">
@@ -590,7 +590,7 @@ onMounted(() => {
             </div>
 
             <!-- Reject Form -->
-            <div class="space-y-3.5 rounded-[20px] border border-status-rejected-fg/20 bg-status-rejected-bg/55 p-5">
+            <div class="space-y-3.5 rounded-md border border-status-rejected-fg/20 bg-status-rejected-bg/55 p-5">
               <h3 class="text-sm font-bold text-status-rejected-fg">Reject Submission</h3>
               <div>
                 <label for="reject-reason" class="block text-xs font-bold text-foreground">
@@ -631,7 +631,7 @@ onMounted(() => {
           <section
             v-else-if="donation.status === 'verified'"
             aria-labelledby="refund-heading"
-            class="space-y-4 rounded-[26px] border border-border bg-card p-5 sm:p-6"
+            class="space-y-4 rounded-lg border border-border bg-card p-5 sm:p-6"
           >
             <h2 id="refund-heading" class="text-xl font-semibold tracking-[-0.02em] text-foreground">
               Verified Record &amp; Full Refund
@@ -665,7 +665,7 @@ onMounted(() => {
           <!-- Terminal States (Rejected or Refunded) -->
           <section
             v-else
-            class="rounded-[26px] bg-surface-subtle p-5 sm:p-6"
+            class="rounded-lg bg-surface-subtle p-5 sm:p-6"
           >
             <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
               Audit Record

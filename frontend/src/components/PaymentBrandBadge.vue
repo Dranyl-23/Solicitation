@@ -43,19 +43,19 @@ const containerToneClass = computed(() => {
 
 const imageSizeClass = computed(() => {
   if (props.brand === 'landbank') {
-    if (props.size === 'sm') return 'h-[18px]'
+    if (props.size === 'sm') return 'h-4.5'
     if (props.size === 'lg') return 'h-8'
     return 'h-6'
   }
   if (props.brand === 'maya') {
     if (props.size === 'sm') return 'h-3.5'
-    if (props.size === 'lg') return 'h-[22px]'
-    return 'h-[17px]'
+    if (props.size === 'lg') return 'h-5.5'
+    return 'h-4.25'
   }
   // gcash
   if (props.size === 'sm') return 'h-3.5'
   if (props.size === 'lg') return 'h-6'
-  return 'h-[18px]'
+  return 'h-4.5'
 })
 
 const bankIconClass = computed(() => {
