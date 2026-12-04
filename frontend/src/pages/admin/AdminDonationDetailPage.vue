@@ -18,7 +18,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import type { AdminDonation, AdminExpenseCategory } from '@/types/domain'
-import { formatManilaDateTime, formatPhp } from '@/utils/format'
+import { formatManilaDate, formatManilaDateTime, formatPhp } from '@/utils/format'
 
 const route = useRoute()
 const donationId = computed(() => Number(route.params.id))
@@ -450,6 +450,12 @@ onMounted(() => {
                 <dt class="text-xs font-bold text-muted-foreground uppercase">Submitted At</dt>
                 <dd class="mt-0.5 text-foreground">
                   {{ formatManilaDateTime(donation.submission?.submitted_at || donation.created_at) }}
+                </dd>
+              </div>
+              <div v-if="donation.submission?.transaction_date">
+                <dt class="text-xs font-bold text-muted-foreground uppercase">Transfer Date (Donor-Reported)</dt>
+                <dd class="mt-0.5 text-foreground">
+                  {{ formatManilaDate(donation.submission.transaction_date) }}
                 </dd>
               </div>
             </dl>

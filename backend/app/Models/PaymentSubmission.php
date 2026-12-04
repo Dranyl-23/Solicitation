@@ -14,6 +14,7 @@ class PaymentSubmission extends Model
         'method_name_snapshot',
         'method_type_snapshot',
         'donor_reference_number',
+        'transaction_date',
         'receipt_disk',
         'receipt_path',
         'receipt_mime_type',
@@ -27,6 +28,7 @@ class PaymentSubmission extends Model
     {
         return [
             'method_type_snapshot' => PaymentChannelType::class,
+            'transaction_date' => 'date',
             'receipt_size_bytes' => 'integer',
             'submitted_at' => 'datetime',
         ];

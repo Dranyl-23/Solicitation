@@ -248,7 +248,7 @@ onUnmounted(() => {
               <p class="max-w-sm text-sm leading-relaxed text-dark-muted">
                 {{
                   siteStore.settings?.contact_note ||
-                  'A personal, single-owner graduation solicitation website built on itemized expenses, private receipt handling, and manual verification.'
+                  'A personal graduation fundraiser showing real expenses, private receipts, and personal confirmation.'
                 }}
               </p>
 
@@ -270,32 +270,32 @@ onUnmounted(() => {
             </div>
 
             <!-- Col 2: Pages -->
-            <div class="grid grid-cols-2 gap-8 md:col-span-4">
+            <div class="grid grid-cols-2 gap-6 sm:gap-8 md:col-span-4">
               <div class="space-y-3">
                 <p class="text-xs font-semibold tracking-wider text-dark-subtle uppercase">Pages</p>
-                <ul class="space-y-2 text-sm">
+                <ul class="space-y-1 text-sm">
                   <li>
-                    <RouterLink to="/" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                    <RouterLink to="/" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
                       Home
                     </RouterLink>
                   </li>
                   <li>
-                    <RouterLink to="/#story" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                    <RouterLink to="/#story" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
                       My Story
                     </RouterLink>
                   </li>
                   <li>
-                    <RouterLink to="/#progress" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
-                      Live Progress
+                    <RouterLink to="/#progress" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                      Progress
                     </RouterLink>
                   </li>
                   <li>
-                    <RouterLink to="/#expenses" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
-                      Expense Ledger
+                    <RouterLink to="/#expenses" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                      Graduation Expenses
                     </RouterLink>
                   </li>
                   <li>
-                    <RouterLink to="/#supporters" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                    <RouterLink to="/#supporters" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
                       Supporters
                     </RouterLink>
                   </li>
@@ -305,34 +305,39 @@ onUnmounted(() => {
               <!-- Col 3: Support & Policies -->
               <div class="space-y-3">
                 <p class="text-xs font-semibold tracking-wider text-dark-subtle uppercase">Support</p>
-                <ul class="space-y-2 text-sm">
+                <ul class="space-y-1 text-sm">
                   <li>
-                    <RouterLink to="/donate" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
-                      Donate Instructions
+                    <RouterLink to="/donate#how-to-donate" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                      How to Donate
                     </RouterLink>
                   </li>
                   <li>
-                    <RouterLink to="/#faq" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
-                      FAQ
+                    <RouterLink to="/donate" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                      Send Your Receipt
                     </RouterLink>
                   </li>
                   <li>
-                    <RouterLink to="/privacy-policy" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                    <RouterLink to="/#faq" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                      Questions (FAQ)
+                    </RouterLink>
+                  </li>
+                  <li>
+                    <RouterLink to="/privacy-policy" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
                       Privacy Policy
                     </RouterLink>
                   </li>
                   <li>
-                    <RouterLink to="/donation-policy" class="inline-flex min-h-9 items-center text-dark-muted transition-colors hover:text-overtake-lime">
-                      Donation &amp; Refund Policy
+                    <RouterLink to="/donation-policy" class="inline-flex min-h-11 items-center text-dark-muted transition-colors hover:text-overtake-lime">
+                      Donation Policy
                     </RouterLink>
                   </li>
                 </ul>
               </div>
             </div>
 
-            <!-- Col 4: Direct Manual Channels -->
+            <!-- Col 4: Ways to Send -->
             <div class="space-y-4 md:col-span-3">
-              <p class="text-xs font-semibold tracking-wider text-dark-subtle uppercase">Direct Channels</p>
+              <p class="text-xs font-semibold tracking-wider text-dark-subtle uppercase">Ways to Send</p>
               <div class="flex flex-wrap gap-2">
                 <span class="rounded-full border border-on-primary/14 bg-overtake-teal-soft px-3.5 py-1.5 text-xs font-semibold text-on-primary">
                   GCash
@@ -345,12 +350,12 @@ onUnmounted(() => {
                 </span>
               </div>
               <p class="text-xs leading-relaxed text-dark-subtle">
-                Transfers happen directly in your own app. Only owner-verified receipts count publicly.
+                Send directly from your own app. Only gifts I personally confirm are counted publicly.
               </p>
               <div>
                 <button
                   type="button"
-                  class="inline-flex min-h-10 items-center gap-2 rounded-full border border-on-primary/16 bg-overtake-teal-soft px-4 text-xs font-semibold text-on-primary transition-colors hover:border-overtake-lime/60 hover:text-overtake-lime focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
+                  class="inline-flex min-h-11 items-center gap-2 rounded-full border border-on-primary/16 bg-overtake-teal-soft px-4 text-xs font-semibold text-on-primary transition-colors hover:border-overtake-lime/60 hover:text-overtake-lime focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
                   @click="scrollToTop"
                 >
                   <span>Back to top</span>
@@ -369,10 +374,10 @@ onUnmounted(() => {
           </div>
 
           <!-- Bottom Fine-Print Honesty Bar -->
-          <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-on-primary/10 pt-6 text-xs text-dark-subtle sm:flex-row sm:items-center">
+          <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-on-primary/10 pt-6 pb-[env(safe-area-inset-bottom)] text-xs text-dark-subtle sm:flex-row sm:items-center">
             <p class="inline-flex items-center gap-2">
               <ShieldCheckIcon class="h-4 w-4 shrink-0 text-overtake-lime" aria-hidden="true" />
-              <span>Voluntary personal contributions only · Receipts are treated as evidence and stored privately.</span>
+              <span>Voluntary personal gifts only · Your receipts are checked personally and kept strictly private.</span>
             </p>
             <p class="shrink-0">
               &copy; {{ new Date().getFullYear() }} {{ siteStore.settings?.site_title || 'My Graduation Journey' }}

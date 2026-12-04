@@ -100,38 +100,38 @@ const activeSystemIndex = ref(0)
 const verificationDisciplines = [
   {
     number: '01',
-    label: 'Direct Transfer',
-    badge: 'Zero Platform Fees',
-    headline: 'Send directly via GCash, Maya, or Bank Transfer.',
+    label: 'Send Directly',
+    badge: 'No Extra Fees',
+    headline: 'Send straight to my GCash, Maya, or bank account.',
     description:
-      'Copy verified account details or scan the owner QR code directly inside your own banking or e-wallet app. No third-party payment processor takes a cut.',
+      'Copy my account details or scan the QR code inside your own app. No middleman or website takes a cut from your gift.',
     icon: ShieldCheckIcon,
   },
   {
     number: '02',
-    label: 'Private Proof',
+    label: 'Share Receipt',
     badge: 'Awaiting Verification',
-    headline: 'Upload your transfer receipt without creating an account.',
+    headline: 'Upload your receipt — no account needed.',
     description:
-      'Enter the exact PHP amount and reference number, then upload your screenshot or PDF. Files are stored privately outside the public web root and generate an instant MGJ tracking code.',
+      'Type the amount you sent and your receipt reference number, then upload a screenshot or PDF. Your receipt stays strictly private, and you get a tracking code right away.',
     icon: LockClosedIcon,
   },
   {
     number: '03',
-    label: 'Account Match',
+    label: 'Personal Check',
     badge: 'Manual Owner Check',
-    headline: 'Every submission is matched against the actual receiving account.',
+    headline: 'I check every transfer against my actual account.',
     description:
-      'A receipt image is treated strictly as supporting evidence—never automatic proof. The site owner confirms settled funds before approving any gift.',
+      'Your receipt photo helps me find your transfer quickly, and I always check my real wallet or bank balance before confirming any gift.',
     icon: DocumentCheckIcon,
   },
   {
     number: '04',
-    label: 'Public Ledger',
+    label: 'Live Updates',
     badge: 'Payment Verified',
-    headline: 'Verified gifts update live totals alongside itemized expenses.',
+    headline: 'Confirmed gifts update the live progress and expense list.',
     description:
-      'Only owner-confirmed donations count toward the PHP 30,000 graduation goal, and public supporter recognition remains strictly opt-in by default.',
+      'Only transfers I personally confirm count toward the PHP 30,000 goal, and your name is only shown publicly if you choose to share it.',
     icon: EyeSlashIcon,
   },
 ]
@@ -145,21 +145,21 @@ const activeWheelIndex = ref(0)
 const simpleSteps = [
   {
     number: '01',
-    title: 'Transfer',
+    title: 'Send',
     detail:
-      'Pick GCash, Maya, or Bank Transfer on the Donate page and send any voluntary amount directly from your own app.',
+      'Pick GCash, Maya, or Bank on the Donate page and send any amount straight from your own app.',
   },
   {
     number: '02',
     title: 'Submit Proof',
     detail:
-      'Record your amount, reference number, and private receipt screenshot to receive an MGJ confirmation code.',
+      'Enter how much you sent, your reference number, and upload your receipt photo to get a tracking code.',
   },
   {
     number: '03',
-    title: 'Verified Live',
+    title: 'Confirmed Live',
     detail:
-      'Once matched against the receiving account, your contribution updates the public goal and itemized progress.',
+      'Once I confirm your transfer in my account, your gift updates the live progress bar.',
   },
 ]
 
@@ -170,11 +170,11 @@ const marqueeTags = [
   'GCash',
   'Maya',
   'Bank Transfer',
-  'Manual Verification',
+  'Personally Checked',
   'Private Receipts',
-  'Zero Platform Fees',
-  'Itemized Expenses',
-  'Consent-First Recognition',
+  'No Extra Fees',
+  'Real Expense List',
+  'Privacy First',
 ]
 
 // Expense Ledger Filter
@@ -195,45 +195,45 @@ const storyParagraphs = computed(() => {
 
 // Overtake VS Comparison rows (100% factual scope differentiation)
 const typicalPlatformPoints = [
-  'Platform fees & gateway cuts shrink every contribution',
-  'Mandatory donor account sign-up and third-party tracking',
-  'Unverified pledges can inflate public fundraising bars',
-  'Opaque spending with no planned vs. actual breakdown',
+  'Website fees take a cut from every donation',
+  'Forces you to sign up and make an account first',
+  'Unconfirmed promises can make totals look misleading',
+  'No clear list showing where the money actually goes',
 ]
 
 const graduationFundPoints = [
-  '100% direct transfer via GCash, Maya, or bank account',
-  'Donate with zero registration — private receipt upload',
-  'Only owner-confirmed transfers count toward public totals',
-  'Public itemized graduation ledger with full refund audit trail',
+  '100% direct to my GCash, Maya, or bank account',
+  'No sign-up needed — just upload your receipt privately',
+  'Only transfers I personally confirm count toward the goal',
+  'Clear list of real graduation costs and paid receipts',
 ]
 
 // FAQ Accordion Items
 const faqItems = [
   {
-    question: 'How are donations verified before counting toward the goal?',
+    question: 'How do you confirm my donation before counting it?',
     answer:
-      'After you transfer via GCash, Maya, or bank transfer and submit your receipt on the Donate page, your contribution starts as "Awaiting Verification". The site owner checks the actual receiving account before marking it "Payment Verified". Only verified gifts are added to the public fundraising total.',
+      'After you send via GCash, Maya, or bank transfer and upload your receipt on the Donate page, your gift starts as "Awaiting Verification". I personally check my account first before marking it "Payment Verified" and adding it to the public total.',
   },
   {
-    question: 'Do I need to create an account to contribute?',
+    question: 'Do I need to create an account to help?',
     answer:
-      'No. Visitors can read the graduation story, inspect itemized expenses, and submit voluntary contributions with zero sign-up or login required.',
+      'No! You can read my graduation story, check my expenses, and send a donation without signing up or logging in.',
   },
   {
-    question: 'Are my payment receipt and email address kept private?',
+    question: 'Are my receipt, email, and details kept private?',
     answer:
-      'Yes. Uploaded receipt files, transfer reference numbers, private messages, and optional email addresses are stored privately outside the public web root and are accessible only to the site owner for verification.',
+      'Yes. Your receipt photo, reference number, personal message, and optional email are kept strictly private and are only visible to me so I can confirm your transfer.',
   },
   {
-    question: 'Can I stay anonymous or stay off the Supporters list?',
+    question: 'Can I stay anonymous?',
     answer:
-      'Absolutely. Public supporter recognition is off by default. Your name and verified amount only appear on the Supporters list if you explicitly check the opt-in consent box and your transfer is verified.',
+      'Of course! Your name stays hidden by default. It only appears on the Supporters list if you check the permission box yourself and once I confirm your transfer.',
   },
   {
-    question: 'What happens if a duplicate transfer needs to be refunded?',
+    question: 'What if I accidentally sent a transfer twice?',
     answer:
-      'If a verified contribution is returned in full, the owner records a full refund with a documented reason. The record moves to "Refunded", deducts from the public net total, and stays permanently in the audit trail.',
+      'Just message or email me with your tracking code. If a duplicate transfer is returned, I mark it as "Refunded" and deduct it from the public total so the numbers stay honest.',
   },
 ]
 
@@ -414,11 +414,11 @@ onUnmounted(() => {
                     {{ siteStore.settings?.owner_display_name || siteStore.settings?.site_title || 'My Graduation Journey' }}
                   </p>
                   <p class="truncate text-[11px] text-dark-muted sm:text-xs">
-                    Single-owner personal graduation fund
+                    My personal graduation fund
                   </p>
                 </div>
                 <span class="shrink-0 rounded-full bg-overtake-lime px-2.5 py-1 text-[10px] font-bold text-ink-dark sm:px-3 sm:text-[11px]">
-                  Verified Ledger
+                  Verified Progress
                 </span>
               </div>
             </div>
@@ -446,7 +446,7 @@ onUnmounted(() => {
                     {{ displayPercent.toFixed(displayPercent % 1 === 0 ? 0 : 1) }}%
                   </p>
                   <div class="text-right">
-                    <p class="text-xs font-medium text-dark-muted">Verified Progress</p>
+                    <p class="text-xs font-medium text-dark-muted">Confirmed So Far</p>
                     <p class="mt-0.5 font-mono text-xs font-semibold text-overtake-lime tabular-nums">
                       {{ formatPhp(siteStore.progress?.total_raised ?? '0.00') }} / {{ formatPhp(siteStore.progress?.goal_amount ?? '30000.00') }}
                     </p>
@@ -457,12 +457,12 @@ onUnmounted(() => {
               <!-- Hairline Divider + Bottom Metric & 12-Bar Lavender Histogram -->
               <div class="mt-6 border-t border-on-primary/12 pt-5 xl:mt-7 xl:pt-6">
                 <p class="max-w-[26ch] text-base leading-snug font-medium text-on-primary sm:text-lg xl:text-[1.2rem]">
-                  Built for clarity, privacy, and 100% owner verification
+                  Clear expenses, private receipts, and personal confirmation
                 </p>
 
                 <div class="mt-4 flex items-baseline justify-between gap-3">
                   <span class="text-xs font-medium text-dark-muted">
-                    Verified contributions
+                    Confirmed gifts
                   </span>
                   <span class="font-mono text-xl font-bold text-overtake-lavender tabular-nums sm:text-2xl">
                     {{ siteStore.progress?.verified_count ?? 0 }}
@@ -489,15 +489,15 @@ onUnmounted(() => {
           </div>
 
           <!-- Quiet Trust Strip at Bottom of Hero Container -->
-          <div class="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-foreground/8 pt-5 text-center text-xs font-medium text-muted-foreground sm:mt-9 sm:gap-x-6 sm:pt-6 sm:text-sm">
-            <span>Direct manual transfers:</span>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-foreground/8 pt-5 text-center text-xs font-medium text-muted-foreground sm:mt-9 sm:gap-x-6 sm:pt-6 sm:text-sm">
+            <span>Send directly via:</span>
             <span class="font-semibold text-foreground">GCash</span>
             <span aria-hidden="true">&middot;</span>
             <span class="font-semibold text-foreground">Maya</span>
             <span aria-hidden="true">&middot;</span>
             <span class="font-semibold text-foreground">Bank Transfer</span>
             <span class="hidden sm:inline" aria-hidden="true">&middot;</span>
-            <span class="w-full sm:w-auto">No donor account required</span>
+            <span class="w-full sm:w-auto">No account or sign-up needed</span>
           </div>
         </div>
       </div>
@@ -513,10 +513,10 @@ onUnmounted(() => {
     >
       <!-- Outer Lavender Wrapper creates Overtake's exact tucked bottom marquee band -->
       <div class="mx-auto max-w-[1840px] overflow-hidden rounded-[24px] bg-overtake-lavender sm:rounded-[30px]">
-        <div class="overtake-shell-dark overtake-shell-dark-flat-bottom rounded-t-[24px] rounded-b-none px-5 py-12 sm:rounded-t-[30px] sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
+        <div class="overtake-shell-dark overtake-shell-dark-flat-bottom rounded-t-[24px] rounded-b-none px-5 py-10 sm:rounded-t-[30px] sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
           <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
-          <div class="relative z-10 space-y-12 sm:space-y-18 lg:space-y-24">
+          <div class="relative z-10 space-y-10 sm:space-y-18 lg:space-y-24">
             <!-- Top Half: Personal Graduation Story Editorial Statement -->
             <div data-gsap="reveal" class="max-w-5xl space-y-5 sm:space-y-7">
               <span class="inline-flex items-center gap-2 rounded-full border border-on-primary/14 bg-dark-surface px-3.5 py-1.5 text-xs font-medium text-on-primary sm:px-4">
@@ -531,7 +531,7 @@ onUnmounted(() => {
               >
                 {{ siteStore.settings?.story_title || 'A sincere personal effort toward graduation.' }}
                 <span class="text-overtake-lime">
-                  Every contribution has a verified receipt attached,
+                  Every gift is checked personally,
                 </span>
                 <span> and every graduation expense is shared openly from start to finish.</span>
               </h2>
@@ -549,7 +549,7 @@ onUnmounted(() => {
                 </p>
               </div>
               <p v-else class="max-w-3xl text-sm leading-relaxed text-dark-muted sm:text-lg">
-                Reaching graduation is a milestone built on years of study, perseverance, and the encouragement of family, mentors, and friends. Voluntary transfers via GCash, Maya, or bank transfer go directly toward documented graduation costs with zero platform cuts.
+                Reaching graduation is a milestone built on years of study, hard work, and the encouragement of family, mentors, and friends. Gifts sent via GCash, Maya, or bank transfer go straight toward real graduation costs with zero website fees.
               </p>
 
               <!-- Owner Attribution Row -->
@@ -561,7 +561,7 @@ onUnmounted(() => {
                   <p class="truncate font-semibold text-on-primary">
                     {{ siteStore.settings?.owner_display_name || 'The Graduating Student' }}
                   </p>
-                  <p>One owner account. No middlemen, no inflated totals, no hidden fees.</p>
+                  <p>Direct to me — no middlemen, no hidden fees, and every receipt checked personally.</p>
                 </div>
               </div>
             </div>
@@ -570,18 +570,18 @@ onUnmounted(() => {
             <div
               id="how-it-works"
               data-gsap="reveal"
-              class="grid grid-cols-1 items-center gap-8 border-t border-on-primary/10 pt-10 sm:gap-10 sm:pt-14 lg:grid-cols-12 lg:gap-14 lg:pt-18"
+              class="grid grid-cols-1 items-center gap-7 border-t border-on-primary/10 pt-9 sm:gap-10 sm:pt-14 lg:grid-cols-12 lg:gap-14 lg:pt-18"
             >
               <!-- Left Column: Heading + Numbered 01-04 Vertical Interactive Tabs -->
-              <div class="space-y-5 sm:space-y-6 lg:col-span-6">
+              <div class="space-y-4 sm:space-y-6 lg:col-span-6">
                 <span class="inline-flex items-center gap-2 rounded-full border border-on-primary/14 bg-dark-surface px-3.5 py-1.5 text-xs font-medium text-on-primary sm:px-4">
                   <span class="h-1.5 w-1.5 rounded-full bg-overtake-lime" aria-hidden="true" />
-                  <span>Four steps, one transparent loop</span>
+                  <span>Simple &amp; clear from start to finish</span>
                   <span class="h-1.5 w-1.5 rounded-full bg-overtake-lime" aria-hidden="true" />
                 </span>
 
                 <h3 class="text-2xl leading-[1.12] font-medium tracking-[-0.03em] text-on-primary sm:text-4xl lg:text-[2.75rem]">
-                  How every verified gift works.
+                  How your gift works.
                 </h3>
 
                 <div role="tablist" aria-label="Manual donation verification steps" class="space-y-1.5 pt-1 sm:space-y-2 sm:pt-2">
@@ -636,7 +636,7 @@ onUnmounted(() => {
 
                   <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-on-primary/10 pt-5 sm:mt-8 sm:pt-6">
                     <span class="text-xs font-medium text-dark-subtle">
-                      Receipt is evidence only — owner confirms actual transfer
+                      Every receipt is personally checked before being counted
                     </span>
                     <RouterLink
                       to="/donate"
@@ -676,38 +676,38 @@ onUnmounted(() => {
     <section
       id="progress"
       aria-labelledby="progress-heading"
-      class="mx-auto max-w-[1560px] px-4 py-14 sm:px-6 sm:py-24 lg:px-10"
+      class="mx-auto max-w-[1560px] px-4 py-12 sm:px-6 sm:py-24 lg:px-10"
     >
       <div data-gsap="reveal" class="mx-auto max-w-2xl text-center">
         <h2
           id="progress-heading"
           class="text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[3.5rem]"
         >
-          Progress you can verify.
+          Progress you can trust.
         </h2>
         <p class="mx-auto mt-3 max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
-          Every donation starts as Awaiting Verification and only updates the public totals below after direct owner confirmation.
+          Every donation starts as Awaiting Verification and is only added to the totals below after I personally confirm it.
         </p>
       </div>
 
       <!-- Exact Overtake 3-Card Asymmetric Bento Grid -->
-      <div data-gsap="stagger-group" class="mt-9 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-5 md:grid-cols-2 lg:gap-6">
+      <div data-gsap="stagger-group" class="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-5 md:grid-cols-2 lg:gap-6">
         <!-- Card 1: Warm Butter-Yellow Verified Raised Card -->
         <article
           data-gsap="stagger-item"
-          class="flex min-h-[200px] flex-col justify-between rounded-[24px] bg-overtake-butter p-5 text-ink-dark sm:min-h-[260px] sm:rounded-[26px] sm:p-7 lg:p-8"
+          class="flex min-h-[190px] flex-col justify-between rounded-[24px] bg-overtake-butter p-5 text-ink-dark sm:min-h-[260px] sm:rounded-[26px] sm:p-7 lg:p-8"
         >
           <div>
             <span class="inline-flex items-center rounded-full bg-ink-dark/85 px-3.5 py-1 text-xs font-semibold text-on-primary">
-              Verified Raised
+              Confirmed Raised
             </span>
           </div>
-          <div class="mt-7 sm:mt-10">
+          <div class="mt-6 sm:mt-10">
             <p class="font-mono text-3xl font-bold tracking-[-0.03em] text-ink-dark tabular-nums sm:text-5xl">
               {{ formatPhp(siteStore.progress?.total_raised ?? '0.00') }}
             </p>
-            <p class="mt-2 max-w-[34ch] text-xs leading-relaxed text-ink-dark/80 sm:mt-2.5 sm:text-sm">
-              Total owner-confirmed gifts currently supporting documented graduation costs.
+            <p class="mt-2 max-w-[34ch] text-sm leading-relaxed text-ink-dark/80 sm:mt-2.5">
+              Total confirmed gifts currently helping cover my graduation costs.
             </p>
           </div>
         </article>
@@ -715,14 +715,14 @@ onUnmounted(() => {
         <!-- Card 2: Soft Neutral Stone Goal Card with 9-Bar Lavender Indicator -->
         <article
           data-gsap="stagger-item"
-          class="flex min-h-[200px] flex-col justify-between rounded-[24px] bg-surface-subtle p-5 text-foreground sm:min-h-[260px] sm:rounded-[26px] sm:p-7 lg:p-8"
+          class="flex min-h-[190px] flex-col justify-between rounded-[24px] bg-surface-subtle p-5 text-foreground sm:min-h-[260px] sm:rounded-[26px] sm:p-7 lg:p-8"
         >
           <div class="flex items-start justify-between gap-3">
             <p class="text-xs font-medium text-muted-foreground sm:text-sm">
-              Fundraising<span class="block">target</span>
+              Graduation<span class="block">goal</span>
             </p>
             <span class="rounded-full bg-card px-3 py-1 font-mono text-xs font-semibold text-foreground tabular-nums sm:px-3.5">
-              {{ clampedProgressPercent.toFixed(0) }}% funded
+              {{ clampedProgressPercent.toFixed(0) }}% reached
             </span>
           </div>
 
@@ -744,13 +744,15 @@ onUnmounted(() => {
         <!-- Card 3: Full-Width Dark Teal Card with Oval-Framed Visual & Lime Budget Stat -->
         <article
           data-gsap="stagger-item"
-          class="grid grid-cols-1 items-center gap-6 rounded-[24px] bg-overtake-teal p-5 text-center text-on-primary sm:rounded-[26px] sm:p-8 md:col-span-2 md:grid-cols-12 md:gap-8 md:text-left lg:p-10"
+          class="grid grid-cols-1 items-center gap-5 rounded-[24px] bg-overtake-teal p-5 text-center text-on-primary sm:gap-6 sm:rounded-[26px] sm:p-8 md:col-span-2 md:grid-cols-12 md:gap-8 md:text-left lg:p-10"
         >
           <div class="md:col-span-5">
             <div class="relative mx-auto aspect-16/10 max-w-[260px] overflow-hidden rounded-full bg-luminous-gold-soft sm:max-w-sm lg:max-w-[380px]">
               <img
                 :src="capIllustrationUrl"
                 alt="Graduation cap and rolled diploma"
+                loading="lazy"
+                decoding="async"
                 class="h-full w-full scale-105 object-cover object-center"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-overtake-teal/90 via-overtake-teal/20 to-transparent" aria-hidden="true" />
@@ -762,18 +764,18 @@ onUnmounted(() => {
 
           <div class="space-y-3 sm:space-y-4 md:col-span-7">
             <p class="text-xs font-medium text-dark-muted sm:text-sm">
-              Planned graduation expense total
+              Total planned graduation expenses
             </p>
             <p class="font-mono text-3xl font-bold tracking-[-0.03em] text-overtake-lime tabular-nums sm:text-5xl">
               {{ formatPhp(siteStore.expenseSummary.planned_total) }}
             </p>
             <p class="text-xs leading-relaxed text-dark-subtle sm:text-sm">
-              Actual paid so far:
+              Paid so far:
               <strong class="font-mono font-semibold text-on-primary tabular-nums">
                 {{ formatPhp(siteStore.expenseSummary.actual_paid_total) }}
               </strong>
               <span class="mx-1.5">&middot;</span>
-              Remaining:
+              Still needed:
               <strong class="font-mono font-semibold text-on-primary tabular-nums">
                 {{ formatPhp(siteStore.progress?.remaining_goal ?? '30000.00') }}
               </strong>
@@ -783,7 +785,7 @@ onUnmounted(() => {
                 to="/donate"
                 class="btn-overtake-white group inline-flex min-h-12 items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none sm:text-sm"
               >
-                <span>Contribute toward an item</span>
+                <span>Help with an expense</span>
                 <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink-dark text-on-primary" aria-hidden="true">
                   <ArrowUpRightIcon class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
@@ -811,32 +813,32 @@ onUnmounted(() => {
 
       <dl
         data-gsap="stagger-group"
-        class="mt-8 grid grid-cols-1 gap-6 divide-y divide-border/70 text-center sm:mt-12 sm:grid-cols-3 sm:gap-10 sm:divide-y-0"
+        class="mt-7 grid grid-cols-3 gap-2.5 text-center sm:mt-12 sm:gap-10"
       >
-        <div data-gsap="stagger-item" class="pt-6 first:pt-0 sm:pt-0">
-          <dd class="font-mono text-4xl font-bold tracking-[-0.04em] text-foreground tabular-nums sm:text-5xl lg:text-6xl">
+        <div data-gsap="stagger-item" class="rounded-2xl bg-surface-subtle/60 px-2 py-4 sm:bg-transparent sm:p-0">
+          <dd class="font-mono text-2xl font-bold tracking-[-0.04em] text-foreground tabular-nums sm:text-5xl lg:text-6xl">
             {{ siteStore.progress?.verified_count ?? 0 }}<span class="text-overtake-lavender">+</span>
           </dd>
-          <dt class="mt-2 text-xs text-muted-foreground sm:mt-2.5 sm:text-sm">
-            Owner-verified contributions counted publicly
+          <dt class="mt-1.5 text-[11px] leading-snug text-muted-foreground sm:mt-2.5 sm:text-sm">
+            Confirmed gifts so far
           </dt>
         </div>
 
-        <div data-gsap="stagger-item" class="pt-6 sm:pt-0">
-          <dd class="font-mono text-4xl font-bold tracking-[-0.04em] text-foreground tabular-nums sm:text-5xl lg:text-6xl">
+        <div data-gsap="stagger-item" class="rounded-2xl bg-surface-subtle/60 px-2 py-4 sm:bg-transparent sm:p-0">
+          <dd class="font-mono text-2xl font-bold tracking-[-0.04em] text-foreground tabular-nums sm:text-5xl lg:text-6xl">
             {{ siteStore.expenses.length }}<span class="text-overtake-lavender">+</span>
           </dd>
-          <dt class="mt-2 text-xs text-muted-foreground sm:mt-2.5 sm:text-sm">
-            Itemized graduation expenses published openly
+          <dt class="mt-1.5 text-[11px] leading-snug text-muted-foreground sm:mt-2.5 sm:text-sm">
+            Listed graduation costs
           </dt>
         </div>
 
-        <div data-gsap="stagger-item" class="pt-6 sm:pt-0">
-          <dd class="font-mono text-4xl font-bold tracking-[-0.04em] text-foreground tabular-nums sm:text-5xl lg:text-6xl">
+        <div data-gsap="stagger-item" class="rounded-2xl bg-surface-subtle/60 px-2 py-4 sm:bg-transparent sm:p-0">
+          <dd class="font-mono text-2xl font-bold tracking-[-0.04em] text-foreground tabular-nums sm:text-5xl lg:text-6xl">
             100<span class="text-overtake-lavender">%</span>
           </dd>
-          <dt class="mt-2 text-xs text-muted-foreground sm:mt-2.5 sm:text-sm">
-            Direct to graduation with zero platform fees
+          <dt class="mt-1.5 text-[11px] leading-snug text-muted-foreground sm:mt-2.5 sm:text-sm">
+            Direct — no website fees
           </dt>
         </div>
       </dl>
@@ -848,7 +850,7 @@ onUnmounted(() => {
     <section
       id="expenses"
       aria-labelledby="expenses-heading"
-      class="mx-auto max-w-[1680px] space-y-12 px-4 py-12 sm:space-y-16 sm:px-6 sm:py-22 lg:px-10"
+      class="mx-auto max-w-[1680px] space-y-10 px-4 py-10 sm:space-y-16 sm:px-6 sm:py-22 lg:px-10"
     >
       <!-- Top Overtake Asymmetric Split: Stone Left Summary Card + Responsive 3-Step Dark Teal Container -->
       <div data-gsap="reveal" class="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-10">
@@ -860,8 +862,8 @@ onUnmounted(() => {
             >
               Where every peso goes.
             </h2>
-            <p class="max-w-[30ch] text-xs leading-relaxed text-muted-foreground sm:max-w-[26ch] sm:text-sm">
-              Planned graduation estimates compared transparently against actual expenses paid.
+            <p class="max-w-[30ch] text-sm leading-relaxed text-muted-foreground sm:max-w-[26ch]">
+              Estimated costs compared side-by-side with what has already been paid.
             </p>
           </div>
 
@@ -871,6 +873,8 @@ onUnmounted(() => {
               <img
                 :src="capIllustrationUrl"
                 alt="Graduation cap and diploma"
+                loading="lazy"
+                decoding="async"
                 class="h-full w-full scale-105 object-cover"
               />
             </div>
@@ -879,8 +883,8 @@ onUnmounted(() => {
               <p class="font-mono text-4xl leading-none font-bold tracking-[-0.04em] text-foreground tabular-nums sm:text-6xl">
                 {{ siteStore.expenses.length }}
               </p>
-              <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:ml-auto sm:max-w-[22ch]">
-                Published expense items in the live graduation budget.
+              <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:ml-auto sm:max-w-[22ch] sm:text-sm">
+                Graduation expenses listed openly below.
               </p>
             </div>
           </div>
@@ -900,7 +904,7 @@ onUnmounted(() => {
               <h3 class="mt-2.5 text-xl font-semibold tracking-[-0.025em] text-ink-dark sm:mt-3 sm:text-2xl">
                 {{ currentWheelStep.title }}
               </h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-ink-dark/85 sm:mt-2 sm:text-sm">
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-dark/85 sm:mt-2">
                 {{ currentWheelStep.detail }}
               </p>
             </div>
@@ -935,9 +939,9 @@ onUnmounted(() => {
       <div data-gsap="reveal" class="space-y-5 sm:space-y-6">
         <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <p class="text-xs font-semibold tracking-wider text-accent uppercase">Itemized Ledger</p>
+            <p class="text-xs font-semibold tracking-wider text-accent uppercase">Where Your Help Goes</p>
             <h3 class="mt-1 text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
-              Graduation Expense Breakdown
+              My Graduation Expenses
             </h3>
           </div>
 
@@ -954,7 +958,7 @@ onUnmounted(() => {
               ] as const)"
               :key="tab.id"
               type="button"
-              class="min-h-10 rounded-full px-3 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-5 sm:text-sm"
+              class="min-h-11 rounded-full px-3 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-10 sm:px-5 sm:text-sm"
               :class="
                 expenseFilter === tab.id
                   ? 'bg-ink-dark text-on-primary'
@@ -971,13 +975,13 @@ onUnmounted(() => {
           v-if="!siteStore.loading && filteredExpenses.length === 0"
           :title="
             siteStore.expenses.length === 0
-              ? 'Expense breakdown coming soon'
+              ? 'Expense list coming soon'
               : `No ${expenseFilter} expenses yet`
           "
           :description="
             siteStore.expenses.length === 0
-              ? 'Itemized graduation expenses will appear here once published from the owner portal.'
-              : 'Switch back to All Items to view the complete graduation budget.'
+              ? 'My graduation expenses will show up here soon.'
+              : 'Tap All Items to see the full list of graduation expenses.'
           "
         />
 
@@ -989,7 +993,7 @@ onUnmounted(() => {
                 <tr>
                   <th scope="col" class="px-6 py-4">Expense Item</th>
                   <th scope="col" class="px-5 py-4 text-right">Planned</th>
-                  <th scope="col" class="px-5 py-4 text-right">Actual Paid</th>
+                  <th scope="col" class="px-5 py-4 text-right">Paid So Far</th>
                   <th scope="col" class="px-6 py-4">Status</th>
                 </tr>
               </thead>
@@ -1018,13 +1022,13 @@ onUnmounted(() => {
                         />
                       </div>
                       <span class="font-mono text-[11px] text-muted-foreground tabular-nums">
-                        {{ expenseCompletionPercent(item.planned_amount, item.actual_amount) }}% of plan
+                        {{ expenseCompletionPercent(item.planned_amount, item.actual_amount) }}% of budget
                       </span>
                     </div>
                     <div v-if="item.has_public_proof && item.proof_url" class="mt-2.5">
                       <button
                         type="button"
-                        class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-ink-dark hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-ink-dark hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         @click="activeProofExpense = item"
                       >
                         <DocumentTextIcon class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
@@ -1065,7 +1069,7 @@ onUnmounted(() => {
             <article
               v-for="item in filteredExpenses"
               :key="item.id"
-              class="rounded-[22px] bg-surface-subtle p-5"
+              class="rounded-[22px] bg-surface-subtle p-4.5"
             >
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
@@ -1092,7 +1096,7 @@ onUnmounted(() => {
                   </p>
                 </div>
               </div>
-              <p v-if="item.description" class="mt-2 text-xs leading-relaxed text-muted-foreground">
+              <p v-if="item.description" class="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {{ item.description }}
               </p>
               <div
@@ -1105,20 +1109,20 @@ onUnmounted(() => {
                     :style="{ width: `${expenseCompletionPercent(item.planned_amount, item.actual_amount)}%` }"
                   />
                 </div>
-                <span class="font-mono text-[11px] text-muted-foreground tabular-nums">
-                  {{ expenseCompletionPercent(item.planned_amount, item.actual_amount) }}% of plan
+                <span class="font-mono text-xs text-muted-foreground tabular-nums">
+                  {{ expenseCompletionPercent(item.planned_amount, item.actual_amount) }}% of budget
                 </span>
               </div>
-              <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
+              <dl class="mt-3.5 grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
                 <div>
                   <dt class="text-muted-foreground">Planned</dt>
-                  <dd class="mt-0.5 font-mono font-semibold text-foreground tabular-nums">
+                  <dd class="mt-0.5 font-mono text-sm font-semibold text-foreground tabular-nums">
                     {{ formatPhp(item.planned_amount) }}
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-muted-foreground">Actual Paid</dt>
-                  <dd class="mt-0.5 font-mono font-semibold text-foreground tabular-nums">
+                  <dt class="text-muted-foreground">Paid So Far</dt>
+                  <dd class="mt-0.5 font-mono text-sm font-semibold text-foreground tabular-nums">
                     {{ item.actual_amount !== null ? formatPhp(item.actual_amount) : '—' }}
                   </dd>
                 </div>
@@ -1126,7 +1130,7 @@ onUnmounted(() => {
               <div v-if="item.has_public_proof && item.proof_url" class="mt-3.5 border-t border-border/70 pt-3">
                 <button
                   type="button"
-                  class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:border-ink-dark hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:border-ink-dark hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="activeProofExpense = item"
                 >
                   <DocumentTextIcon class="h-4 w-4 text-accent" aria-hidden="true" />
@@ -1146,7 +1150,7 @@ onUnmounted(() => {
       aria-labelledby="compare-heading"
       class="px-3 py-3 sm:px-5 sm:py-4 lg:px-6"
     >
-      <div class="overtake-shell-dark mx-auto max-w-[1840px] rounded-[24px] px-5 py-12 sm:rounded-[30px] sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
+      <div class="overtake-shell-dark mx-auto max-w-[1840px] rounded-[24px] px-5 py-10 sm:rounded-[30px] sm:px-10 sm:py-20 lg:px-12 lg:py-24 xl:px-14">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div data-gsap="reveal" class="relative z-10 mx-auto max-w-[1440px]">
@@ -1162,16 +1166,16 @@ onUnmounted(() => {
               class="mt-5 text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-on-primary sm:mt-6 sm:text-6xl lg:text-[4.75rem]"
             >
               Same generosity.
-              <span class="block">Different clarity.</span>
+              <span class="block">Zero guesswork.</span>
             </h2>
           </div>
 
           <!-- 2-Column VS Comparison with Centered Circular VS Badge -->
-          <div class="relative mt-9 grid grid-cols-1 gap-5 sm:mt-12 md:grid-cols-2 md:gap-8">
+          <div class="relative mt-8 grid grid-cols-1 gap-5 sm:mt-12 md:grid-cols-2 md:gap-8">
             <!-- Left Column: Typical Crowdfunding -->
             <div class="space-y-3.5 sm:space-y-4">
               <div class="flex min-h-13 items-center justify-center rounded-2xl bg-dark-surface px-5 text-center text-sm font-medium text-dark-muted sm:min-h-15 sm:px-6 sm:text-base">
-                Typical Crowdfunding Platforms
+                Other Fundraising Sites
               </div>
               <ul class="space-y-3 px-2 pt-1 text-sm text-dark-subtle sm:space-y-4 sm:px-4 sm:pt-2 sm:text-base">
                 <li
@@ -1223,18 +1227,18 @@ onUnmounted(() => {
 
           <!-- Centered Owner Quote Card (Overtake Founder Quote Motif) -->
           <div class="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-5 rounded-[22px] border border-on-primary/10 bg-dark-surface p-5 sm:mt-14 sm:flex-row sm:gap-6 sm:rounded-[24px] sm:p-7">
-            <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-[16px] bg-overtake-teal text-overtake-lime sm:h-24 sm:w-24 sm:rounded-[18px]">
-              <AcademicCapIcon class="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true" />
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-[16px] bg-overtake-teal text-overtake-lime sm:h-24 sm:w-24 sm:rounded-[18px]">
+              <AcademicCapIcon class="h-8 w-8 sm:h-10 sm:w-10" aria-hidden="true" />
             </div>
             <div class="text-center sm:text-left">
               <blockquote class="text-sm leading-relaxed font-medium text-on-primary sm:text-lg">
-                “Every contribution—whether large or small—is verified personally, appreciated deeply, and put strictly toward graduation essentials.”
+                “Every gift — big or small — is personally checked, deeply appreciated, and used strictly for my graduation needs.”
               </blockquote>
               <p class="mt-3 text-xs font-medium text-dark-subtle sm:text-sm">
                 <strong class="font-semibold text-on-primary">
                   {{ siteStore.settings?.owner_display_name || 'The Graduating Student' }}
                 </strong>
-                &nbsp;&bull;&nbsp;Personal Fund Owner
+                &nbsp;&bull;&nbsp;Graduating Student
               </p>
             </div>
           </div>
@@ -1247,19 +1251,19 @@ onUnmounted(() => {
          ==================================================================== -->
     <section
       aria-label="Frequently asked questions and verified supporters"
-      class="mx-auto max-w-[1680px] px-4 py-14 sm:px-6 sm:py-22 lg:px-10"
+      class="mx-auto max-w-[1680px] px-4 py-12 sm:px-6 sm:py-22 lg:px-10"
     >
       <div class="grid grid-cols-1 items-start gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-14">
         <!-- Left: FAQ Accordion -->
-        <div id="faq" data-gsap="reveal" class="space-y-6 lg:col-span-7">
+        <div id="faq" data-gsap="reveal" class="space-y-5 sm:space-y-6 lg:col-span-7">
           <div class="space-y-3">
             <span class="inline-flex items-center gap-2 rounded-full bg-surface-subtle px-4 py-1.5 text-xs font-medium text-foreground">
               <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
-              <span>Frequently asked questions</span>
+              <span>Common questions</span>
               <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
             </span>
             <h2 class="text-3xl leading-[1.1] font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
-              Honest answers before you give.
+              Quick answers before you give.
             </h2>
           </div>
 
@@ -1270,14 +1274,14 @@ onUnmounted(() => {
               class="faq-item group"
             >
               <summary
-                class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-[22px] px-6 py-4 text-left text-sm font-semibold text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-base"
+                class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-[22px] px-5 py-4 text-left text-sm font-semibold text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-6 sm:text-base"
               >
                 <span>{{ item.question }}</span>
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-foreground transition-transform duration-200 group-open:rotate-180">
                   <ChevronDownIcon class="h-4 w-4" aria-hidden="true" />
                 </span>
               </summary>
-              <div class="px-6 pt-0 pb-5 text-sm leading-relaxed text-muted-foreground">
+              <div class="px-5 pt-0 pb-5 text-sm leading-relaxed text-muted-foreground sm:px-6">
                 {{ item.answer }}
               </div>
             </details>
@@ -1285,34 +1289,34 @@ onUnmounted(() => {
         </div>
 
         <!-- Right: Consent-Aware Verified Supporters Wall -->
-        <div id="supporters" data-gsap="reveal" class="space-y-6 lg:col-span-5">
+        <div id="supporters" data-gsap="reveal" class="space-y-5 sm:space-y-6 lg:col-span-5">
           <div class="space-y-3">
             <span class="inline-flex items-center gap-2 rounded-full bg-surface-subtle px-4 py-1.5 text-xs font-medium text-foreground">
               <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
-              <span>Verified supporters</span>
+              <span>Supporters wall</span>
               <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
             </span>
             <h2 class="text-3xl leading-[1.1] font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
               Grateful for your support.
             </h2>
             <p class="text-sm text-muted-foreground">
-              Only verified donations whose donors explicitly opted into public recognition appear below.
+              Thank you to everyone below who chose to share their name after their gift was confirmed.
             </p>
           </div>
 
           <EmptyState
             v-if="!siteStore.loading && siteStore.supporters.length === 0"
             title="No public supporter listings yet"
-            description="Verified supporters who opt into public recognition will appear here with heartfelt gratitude."
+            description="Supporters who choose to display their name will appear here with heartfelt gratitude once confirmed."
           />
 
           <ul v-else-if="siteStore.supporters.length > 0" class="space-y-3">
             <li
               v-for="supporter in siteStore.supporters"
               :key="supporter.reference_code"
-              class="flex items-center justify-between gap-3.5 rounded-[22px] bg-surface-subtle p-4.5"
+              class="flex items-center justify-between gap-3.5 rounded-[22px] bg-surface-subtle p-4"
             >
-              <div class="flex min-w-0 items-center gap-3.5">
+              <div class="flex min-w-0 items-center gap-3">
                 <span
                   class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-overtake-teal text-xs font-bold text-overtake-lime"
                   aria-hidden="true"
@@ -1335,7 +1339,7 @@ onUnmounted(() => {
                       {{ supporter.category_name || 'General Fund' }}
                     </span>
                     <span class="text-xs whitespace-nowrap text-muted-foreground">
-                      Verified {{ formatManilaDate(supporter.verified_at) }}
+                      Confirmed {{ formatManilaDate(supporter.verified_at) }}
                     </span>
                   </div>
                 </div>
@@ -1349,11 +1353,11 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- Public Expense Supporting Proof / Receipt Preview Modal -->
+    <!-- Public Expense Supporting Proof / Receipt Preview Modal (Bottom sheet on phones) -->
     <Teleport to="body">
       <div
         v-if="activeProofExpense && activeProofExpense.proof_url"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
         role="dialog"
         aria-modal="true"
         :aria-label="`Supporting document for ${activeProofExpense.title}`"
@@ -1363,19 +1367,20 @@ onUnmounted(() => {
           aria-hidden="true"
           @click="activeProofExpense = null"
         />
-        <div class="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[26px] border border-border bg-card shadow-2xl">
-          <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+        <div class="relative z-10 flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden overscroll-contain rounded-t-[26px] border border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-[26px] sm:pb-0">
+          <div class="mx-auto mt-3 h-1.5 w-11 rounded-full bg-border sm:hidden" aria-hidden="true" />
+          <div class="flex items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4">
             <div class="min-w-0">
               <p class="text-[11px] font-bold tracking-wider text-accent uppercase">
-                {{ activeProofExpense.category_name }} &middot; {{ activeProofExpense.status === 'paid' ? 'Official Receipt' : 'Price Proof / Estimate' }}
+                {{ activeProofExpense.category_name }} &middot; {{ activeProofExpense.status === 'paid' ? 'Official Receipt' : 'Price Proof' }}
               </p>
-              <h3 class="mt-0.5 truncate text-lg font-semibold text-foreground">
+              <h3 class="mt-0.5 truncate text-base font-semibold text-foreground sm:text-lg">
                 {{ activeProofExpense.title }}
               </h3>
               <p class="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
                 Planned: {{ formatPhp(activeProofExpense.planned_amount) }}
                 <template v-if="activeProofExpense.actual_amount !== null">
-                  &middot; Actual Paid: {{ formatPhp(activeProofExpense.actual_amount) }}
+                  &middot; Paid: {{ formatPhp(activeProofExpense.actual_amount) }}
                 </template>
                 <template v-if="activeProofExpense.incurred_at">
                   &middot; {{ formatManilaDate(activeProofExpense.incurred_at) }}
@@ -1387,7 +1392,7 @@ onUnmounted(() => {
                 :href="activeProofExpense.proof_url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-overtake-outline inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-foreground"
+                class="btn-overtake-outline inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-foreground"
               >
                 <span>Open Full</span>
                 <ArrowUpRightIcon class="h-3.5 w-3.5" aria-hidden="true" />
@@ -1395,7 +1400,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 aria-label="Close supporting proof preview"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-subtle text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 @click="activeProofExpense = null"
               >
                 <XMarkIcon class="h-5 w-5" aria-hidden="true" />
@@ -1403,18 +1408,18 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div class="flex-1 overflow-auto bg-surface-subtle p-4 sm:p-6">
+          <div class="flex-1 overflow-auto overscroll-contain bg-surface-subtle p-4 sm:p-6">
             <iframe
               v-if="activeProofExpense.proof_mime_type === 'application/pdf'"
               :src="activeProofExpense.proof_url"
               :title="`Supporting PDF for ${activeProofExpense.title}`"
-              class="h-[68vh] w-full rounded-2xl border border-border bg-card"
+              class="h-[65dvh] w-full rounded-2xl border border-border bg-card"
             />
             <img
               v-else
               :src="activeProofExpense.proof_url"
               :alt="`Supporting document for ${activeProofExpense.title}`"
-              class="mx-auto max-h-[68vh] w-auto rounded-2xl border border-border bg-card object-contain"
+              class="mx-auto max-h-[65dvh] w-auto rounded-2xl border border-border bg-card object-contain"
             />
           </div>
         </div>

@@ -83,7 +83,7 @@ describe('useGsapMotion & Hero Glass ProgressBar', () => {
     expect(wrapper.text()).toContain('12,500.00')
     expect(wrapper.text()).toContain('30,000.00')
     expect(wrapper.text()).toContain('5')
-    expect(wrapper.text()).toContain('Only owner-verified transfers count')
+    expect(wrapper.text()).toContain('Only confirmed transfers count')
 
     wrapper.unmount()
 

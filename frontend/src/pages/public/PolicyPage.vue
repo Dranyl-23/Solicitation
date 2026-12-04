@@ -75,28 +75,28 @@ onMounted(() => {
           <div v-else-if="policyType === 'privacy'" class="max-w-[65ch] space-y-6 text-base leading-[1.75] text-foreground/85">
             <section class="space-y-1.5">
               <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
-                1. Minimal Information Collected
+                1. Only What Is Needed
               </h2>
               <p class="text-muted-foreground">
-                We collect only the information needed to record and manually verify voluntary graduation contributions. Donor names, email addresses, and personal messages are optional, and no visitor account is required.
+                We only ask for what is needed to confirm your gift. Your name, email address, and personal note are all optional, and you never need to create an account.
               </p>
             </section>
 
             <section class="space-y-1.5">
               <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
-                2. Consent-First Public Recognition
+                2. Your Name Is Private by Default
               </h2>
               <p class="text-muted-foreground">
-                Public supporter recognition is <strong class="text-foreground">off by default</strong> and displays your chosen name and verified contribution amount only when you explicitly consent and your transfer has been verified.
+                Showing your name on the Supporters wall is <strong class="text-foreground">off by default</strong>. Your name and confirmed gift amount only appear publicly if you check the permission box yourself and once your transfer is confirmed.
               </p>
             </section>
 
             <section class="space-y-1.5">
               <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
-                3. Private Receipt &amp; Data Protection
+                3. Private Receipts &amp; Personal Details
               </h2>
               <p class="text-muted-foreground">
-                Email addresses, transfer reference numbers, private notes, and uploaded payment receipts are stored privately outside the public web root and are accessible solely to the site owner for verification and record-keeping.
+                Your email address, reference number, personal message, and uploaded receipt photo or PDF are kept strictly private and can only be viewed by me to confirm your transfer.
               </p>
             </section>
           </div>
@@ -104,28 +104,28 @@ onMounted(() => {
           <div v-else class="max-w-[65ch] space-y-6 text-base leading-[1.75] text-foreground/85">
             <section class="space-y-1.5">
               <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
-                1. Voluntary Personal Contributions
+                1. Voluntary Personal Gifts
               </h2>
               <p class="text-muted-foreground">
-                Contributions made through My Graduation Journey are voluntary personal gifts supporting graduation-related expenses. Transfers are sent manually via GCash, Maya, or bank transfer outside this website.
+                Donations sent through My Graduation Journey are voluntary personal gifts helping with my graduation expenses. All transfers happen directly in your own GCash, Maya, or bank app.
               </p>
             </section>
 
             <section class="space-y-1.5">
               <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
-                2. Manual Account Verification
+                2. Personal Confirmation First
               </h2>
               <p class="text-muted-foreground">
-                An uploaded screenshot or receipt PDF is treated as supporting evidence only. Only transfers independently verified against the actual receiving account are counted toward the public fundraising progress.
+                Your uploaded receipt helps me match your transfer quickly, and I always check my actual receiving account before adding any gift to the public progress total.
               </p>
             </section>
 
             <section class="space-y-1.5">
               <h2 class="text-xl font-semibold tracking-[-0.02em] text-foreground">
-                3. Full Refunds &amp; Immutable Audit Trail
+                3. Refunds &amp; Clear Records
               </h2>
               <p class="text-muted-foreground">
-                If a verified transfer is later refunded in full (for example, due to an accidental duplicate transfer), the donation status is updated to <strong class="text-foreground">Refunded</strong> with a recorded reason and removed from the net fundraising total while retaining an immutable audit history.
+                If a confirmed gift is ever returned in full (for example, an accidental duplicate transfer), I mark it as <strong class="text-foreground">Refunded</strong> with a note and remove it from the public total so the numbers stay completely accurate.
               </p>
             </section>
           </div>
@@ -135,7 +135,7 @@ onMounted(() => {
               to="/donate"
               class="btn-overtake-dark group inline-flex min-h-12 items-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <span>Continue to Donation Instructions</span>
+              <span>Go to How to Donate</span>
               <span class="flex h-8 w-8 items-center justify-center rounded-full bg-card text-ink-dark group-hover:bg-overtake-lime" aria-hidden="true">
                 <ArrowUpRightIcon class="h-4 w-4" />
               </span>

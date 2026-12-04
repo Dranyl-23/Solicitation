@@ -241,7 +241,7 @@ const milestones = [25, 50, 75]
         href="#expenses"
         class="btn-bobbin-ghost-dark group mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-luminous-gold focus-visible:outline-none"
       >
-        <span>Inspect expense ledger</span>
+        <span>See graduation expenses</span>
         <ArrowRightIcon
           class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
           aria-hidden="true"
@@ -250,7 +250,7 @@ const milestones = [25, 50, 75]
 
       <p class="mt-4 flex items-center justify-center gap-1.5 text-xs text-dark-subtle">
         <ShieldCheckIcon class="h-4 w-4 shrink-0 text-luminous-gold" aria-hidden="true" />
-        <span>Only owner-verified transfers count</span>
+        <span>Only confirmed transfers count</span>
       </p>
     </div>
   </div>

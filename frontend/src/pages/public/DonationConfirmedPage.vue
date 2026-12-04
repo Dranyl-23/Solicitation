@@ -1,21 +1,44 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import {
   ClipboardDocumentIcon,
   ClipboardDocumentCheckIcon,
   ArrowUpRightIcon,
 } from '@heroicons/vue/24/outline'
+import { publicApi } from '@/api/publicApi'
+import GratitudeSeal from '@/components/GratitudeSeal.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
-import { animateHeroEntrance, useGsapScope } from '@/composables/useGsapMotion'
-import { formatManilaDateTime, formatPhp } from '@/utils/format'
+import {
+  animateGratitudeSeal,
+  animateHeroEntrance,
+  useGsapScope,
+} from '@/composables/useGsapMotion'
+import { formatManilaDate, formatManilaDateTime, formatPhp } from '@/utils/format'
 
 const route = useRoute()
 const copied = ref(false)
 const confirmRef = ref<HTMLElement | null>(null)
+const ownerDisplayName = ref<string | null>(null)
 
 useGsapScope(confirmRef, ({ root, reducedMotion }) => {
   animateHeroEntrance(root, reducedMotion)
+  animateGratitudeSeal(root, reducedMotion)
+})
+
+const ownerSignature = computed(
+  () => ownerDisplayName.value?.trim() || 'My Graduation Journey',
+)
+
+onMounted(async () => {
+  try {
+    const settings = await publicApi.getSettings?.()
+    if (settings?.owner_display_name) {
+      ownerDisplayName.value = settings.owner_display_name
+    }
+  } catch {
+    // Keep graceful fallback signature when settings cannot be fetched.
+  }
 })
 
 const referenceCode = computed(() =>
@@ -36,6 +59,11 @@ const channelName = computed(() =>
 const categoryName = computed(() =>
   typeof route.query.category === 'string' && route.query.category.trim() !== ''
     ? route.query.category.trim()
+    : null,
+)
+const transactionDate = computed(() =>
+  typeof route.query.txDate === 'string' && route.query.txDate.trim() !== ''
+    ? route.query.txDate.trim()
     : null,
 )
 const submittedAt = computed(() =>
@@ -67,23 +95,57 @@ async function copyReferenceCode(): Promise<void> {
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
       <div class="relative z-10">
-        <StatusBadge status="processing" />
+        <div class="flex flex-wrap items-center gap-4">
+          <GratitudeSeal size="lg" />
+          <div data-gsap="gratitude-item" class="space-y-1.5">
+            <StatusBadge status="processing" />
+            <p class="font-mono text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              Receipt Received
+            </p>
+          </div>
+        </div>
 
-        <h1 class="mt-5 text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">
-          Thank you — payment proof received.
+        <h1
+          data-gsap="gratitude-item"
+          class="mt-5 text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-foreground sm:text-5xl"
+        >
+          Thank you — your receipt is in!
         </h1>
-        <p class="mt-3 max-w-[60ch] text-base leading-relaxed text-muted-foreground">
-          Your submission has been recorded and is currently <strong class="text-foreground">awaiting manual verification</strong> against the receiving account. It will be added to the public fundraising total only after verification is complete.
+        <p
+          data-gsap="gratitude-item"
+          class="mt-3 max-w-[60ch] text-base leading-relaxed text-muted-foreground"
+        >
+          I've received your receipt and will personally check it against my account. Once confirmed, your gift will be added to the public total.
         </p>
 
         <div
+          data-gsap="gratitude-item"
+          class="mt-5 rounded-2xl border border-brand-gold/30 bg-card p-4.5 sm:p-5"
+        >
+          <div class="border-l-2 border-brand-gold pl-3.5">
+            <p class="text-sm leading-relaxed text-foreground">
+              <template v-if="categoryName">
+                Your thoughtful support toward my <strong class="font-semibold">{{ categoryName }}</strong> brings me one meaningful step closer to graduation day. Every bit of encouragement truly means the world.
+              </template>
+              <template v-else>
+                Your thoughtful support brings me one meaningful step closer to graduation day. Every bit of kindness and encouragement truly means the world.
+              </template>
+            </p>
+            <p class="mt-2.5 text-xs font-medium text-muted-foreground">
+              <span class="italic">With gratitude,</span>
+              <span class="ml-1.5 font-semibold text-foreground not-italic">{{ ownerSignature }}</span>
+            </p>
+          </div>
+        </div>
+
+        <div
           v-if="referenceCode"
-          class="mt-7 rounded-[24px] bg-overtake-teal p-6 text-on-primary sm:p-7"
+          class="mt-6 rounded-[24px] bg-overtake-teal p-5 text-on-primary sm:mt-7 sm:p-7"
         >
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p class="font-mono text-xs font-semibold tracking-wider text-overtake-lime uppercase">
-                Confirmation Reference Code
+                Your Tracking Code
               </p>
               <p class="mt-1.5 font-mono text-2xl font-bold tracking-wide text-on-primary sm:text-3xl">
                 {{ referenceCode }}
@@ -106,21 +168,20 @@ async function copyReferenceCode(): Promise<void> {
             </button>
           </div>
           <p class="mt-3 text-xs text-dark-muted">
-            Save this code for your records in case you would like to follow up on your contribution.
+            Save this code in case you ever want to follow up on your gift.
           </p>
           <span class="sr-only" aria-live="polite">
-            {{ copied ? 'Reference code copied to clipboard.' : '' }}
+            {{ copied ? 'Tracking code copied to clipboard.' : '' }}
           </span>
         </div>
 
         <dl
           v-if="submittedAmount || channelName || categoryName || submittedAt"
-          class="mt-5 grid grid-cols-1 gap-4 rounded-[22px] bg-card p-5 text-sm sm:grid-cols-2"
-          :class="categoryName ? 'lg:grid-cols-4' : 'sm:grid-cols-3'"
+          class="mt-5 grid grid-cols-2 gap-4 rounded-[22px] bg-card p-5 text-sm lg:grid-cols-4"
         >
           <div v-if="submittedAmount">
             <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-              Submitted Amount
+              Amount Sent
             </dt>
             <dd class="mt-1 font-mono font-semibold text-foreground tabular-nums">
               {{ formatPhp(submittedAmount) }}
@@ -128,43 +189,49 @@ async function copyReferenceCode(): Promise<void> {
           </div>
           <div v-if="channelName">
             <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-              Channel
+              Sent Via
             </dt>
             <dd class="mt-1 font-semibold text-foreground">{{ channelName }}</dd>
           </div>
           <div v-if="categoryName">
             <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-              Preferred Category
+              Chosen Category
             </dt>
             <dd class="mt-1 font-semibold text-foreground">{{ categoryName }}</dd>
           </div>
-          <div v-if="submittedAt">
+          <div v-if="transactionDate">
             <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-              Submitted At
+              Date Sent
+            </dt>
+            <dd class="mt-1 font-semibold text-foreground">{{ formatManilaDate(transactionDate) }}</dd>
+          </div>
+          <div v-if="submittedAt" class="col-span-2 sm:col-span-1">
+            <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              Uploaded On
             </dt>
             <dd class="mt-1 text-foreground">{{ formatManilaDateTime(submittedAt) }}</dd>
           </div>
         </dl>
 
         <p class="mt-6 text-sm leading-relaxed text-muted-foreground">
-          If you provided an optional email address, you will receive an update once your transfer has been reviewed.
+          If you added your email address, I'll send you an update once your gift is confirmed.
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
+        <div class="mt-8 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center">
           <RouterLink
             to="/"
-            class="btn-overtake-dark group inline-flex min-h-12 items-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            class="btn-overtake-dark group inline-flex min-h-12 items-center justify-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
           >
-            <span>Return to Overview</span>
+            <span>Back to Home</span>
             <span class="flex h-8 w-8 items-center justify-center rounded-full bg-card text-ink-dark group-hover:bg-overtake-lime" aria-hidden="true">
               <ArrowUpRightIcon class="h-4 w-4" />
             </span>
           </RouterLink>
           <RouterLink
             to="/donate"
-            class="btn-overtake-outline inline-flex min-h-12 items-center rounded-full px-6 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="btn-overtake-outline inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            Submit Another Proof
+            Send Another Donation
           </RouterLink>
         </div>
       </div>

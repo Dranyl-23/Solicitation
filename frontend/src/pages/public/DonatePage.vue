@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import gsap from 'gsap'
 import {
@@ -12,28 +12,49 @@ import {
   QrCodeIcon,
   TrashIcon,
   XMarkIcon,
-  DevicePhoneMobileIcon,
-  BuildingLibraryIcon,
   CheckIcon,
   ShieldCheckIcon,
 } from '@heroicons/vue/24/outline'
 import { publicApi } from '@/api/publicApi'
 import { ApiError, type FieldErrors } from '@/api/http'
+import BaseDatePicker from '@/components/BaseDatePicker.vue'
 import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
+import HowToDonateGuide from '@/components/HowToDonateGuide.vue'
+import PaymentBrandBadge from '@/components/PaymentBrandBadge.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
-import { animateHeroEntrance, prefersReducedMotion, useGsapScope } from '@/composables/useGsapMotion'
+import {
+  animateHeroEntrance,
+  animateReceiptAttached,
+  prefersReducedMotion,
+  useGsapScope,
+} from '@/composables/useGsapMotion'
+import { isRedundantBrandLabel, resolvePaymentBrand, type PaymentBrandKey } from '@/utils/paymentBrands'
 import type {
+  DonationThankYouPayload,
   PaymentChannelType,
   PublicExpenseCategory,
   PublicPaymentMethod,
 } from '@/types/domain'
 
+const DonationThankYouModal = defineAsyncComponent(
+  () => import('@/components/DonationThankYouModal.vue'),
+)
+
+function todayManilaIsoDate(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date())
+  } catch {
+    return new Date().toISOString().slice(0, 10)
+  }
+}
+
 const route = useRoute()
 const router = useRouter()
 const donateRootRef = ref<HTMLElement | null>(null)
 const channelCardRef = ref<HTMLElement | null>(null)
+const proofFormSectionRef = ref<HTMLElement | null>(null)
 
 useGsapScope(donateRootRef, ({ root, reducedMotion }) => {
   animateHeroEntrance(root, reducedMotion)
@@ -41,9 +62,11 @@ useGsapScope(donateRootRef, ({ root, reducedMotion }) => {
 
 const paymentMethods = ref<PublicPaymentMethod[]>([])
 const expenseCategories = ref<PublicExpenseCategory[]>([])
+const ownerDisplayName = ref<string | null>(null)
 const loadingMethods = ref(true)
 const methodsError = ref<string | null>(null)
 const selectedMethodId = ref<number | null>(null)
+const guideDestination = ref<PaymentChannelType>('bank_transfer')
 const selectedCategoryValue = ref<string>('general')
 
 const copiedAccount = ref(false)
@@ -52,10 +75,14 @@ let copiedAccountTimer: number | null = null
 let copiedNameTimer: number | null = null
 const qrModalOpen = ref(false)
 const isDraggingFile = ref(false)
+const thankYouModalOpen = ref(false)
+const thankYouPayload = ref<DonationThankYouPayload | null>(null)
+const lastSubmittedRecord = ref<DonationThankYouPayload | null>(null)
 
 // Atomic Proof Submission Form State (never reset on error!)
 const submittedAmount = ref('')
 const donorReferenceNumber = ref('')
+const transactionDate = ref(todayManilaIsoDate())
 const receiptFile = ref<File | null>(null)
 const receiptPreviewUrl = ref<string | null>(null)
 const donorName = ref('')
@@ -69,6 +96,8 @@ const submitting = ref(false)
 const submitErrorSummary = ref<string | null>(null)
 const fieldErrors = ref<FieldErrors>({})
 const fileInputRef = ref<HTMLInputElement | null>(null)
+const receiptPreviewCardRef = ref<HTMLElement | null>(null)
+const receiptAttachedCheckRef = ref<SVGPathElement | null>(null)
 
 const quickAmounts = ['100', '250', '500', '1000', '2000']
 
@@ -77,6 +106,7 @@ const fieldIdMap: Record<string, string> = {
   payment_method_id: 'payment-channel-group',
   expense_category_id: 'donate-category',
   donor_reference_number: 'donate-reference',
+  transaction_date: 'donate-transaction-date',
   receipt: 'donate-receipt',
   donor_name: 'donate-name',
   donor_email: 'donate-email',
@@ -119,22 +149,18 @@ const channelMutedTextClass: Record<PaymentChannelType, string> = {
   bank_transfer: 'text-dark-muted',
 }
 
-const channelActiveDotClass: Record<PaymentChannelType, string> = {
-  gcash: 'bg-channel-gcash-soft',
-  maya: 'bg-channel-maya-accent',
-  bank_transfer: 'bg-luminous-gold',
-}
-
-const channelIdleDotClass: Record<PaymentChannelType, string> = {
-  gcash: 'bg-channel-gcash',
-  maya: 'bg-channel-maya',
-  bank_transfer: 'bg-ink-dark',
-}
-
 const channelBadgeClass: Record<PaymentChannelType, string> = {
   gcash: 'border-channel-gcash-soft/35 bg-channel-gcash-deep/70 text-on-primary',
   maya: 'border-channel-maya-accent/35 bg-channel-maya/85 text-channel-maya-accent',
   bank_transfer: 'border-luminous-gold/30 bg-ink-dark/70 text-luminous-gold',
+}
+
+function methodBrand(method: PublicPaymentMethod): PaymentBrandKey {
+  return resolvePaymentBrand(method.channel_type, method.bank_name, method.name)
+}
+
+function shouldHideDuplicateLabel(method: PublicPaymentMethod, label: string): boolean {
+  return isRedundantBrandLabel(methodBrand(method), label)
 }
 
 const selectedMethod = computed(
@@ -177,6 +203,10 @@ watch([isAnonymous, donorName], () => {
 watch(selectedMethodId, async (newId, oldId) => {
   copiedAccount.value = false
   copiedName.value = false
+  const method = paymentMethods.value.find((m) => m.id === newId)
+  if (method) {
+    guideDestination.value = method.channel_type
+  }
   if (newId === null || oldId === null || newId === oldId || prefersReducedMotion()) {
     return
   }
@@ -198,6 +228,30 @@ watch(selectedMethodId, async (newId, oldId) => {
   }
 })
 
+function handleGuideDestinationChange(channel: PaymentChannelType): void {
+  guideDestination.value = channel
+  const matching = paymentMethods.value.find((m) => m.channel_type === channel)
+  if (matching) {
+    selectedMethodId.value = matching.id
+  }
+}
+
+function scrollToProofForm(): void {
+  const target = proofFormSectionRef.value
+  if (target && typeof target.scrollIntoView === 'function') {
+    target.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    })
+  }
+  const amountEl = document.getElementById('donate-amount') as HTMLInputElement | null
+  if (amountEl) {
+    window.setTimeout(() => {
+      amountEl.focus({ preventScroll: true })
+    }, prefersReducedMotion() ? 0 : 320)
+  }
+}
+
 async function loadMethods(): Promise<void> {
   loadingMethods.value = true
   methodsError.value = null
@@ -205,6 +259,7 @@ async function loadMethods(): Promise<void> {
     paymentMethods.value = await publicApi.getPaymentMethods()
     if (paymentMethods.value.length > 0 && selectedMethodId.value === null) {
       selectedMethodId.value = paymentMethods.value[0].id
+      guideDestination.value = paymentMethods.value[0].channel_type
     }
   } catch (err) {
     methodsError.value =
@@ -226,6 +281,17 @@ async function loadCategories(): Promise<void> {
     }
   } catch {
     expenseCategories.value = []
+  }
+}
+
+async function loadOwnerSettings(): Promise<void> {
+  try {
+    const settings = await publicApi.getSettings?.()
+    if (settings?.owner_display_name) {
+      ownerDisplayName.value = settings.owner_display_name
+    }
+  } catch {
+    // Graceful fallback signature when settings cannot be fetched.
   }
 }
 
@@ -305,6 +371,10 @@ function acceptReceiptFile(file: File | null): void {
   if (file.type.startsWith('image/')) {
     receiptPreviewUrl.value = URL.createObjectURL(file)
   }
+
+  void nextTick().then(() => {
+    animateReceiptAttached(receiptPreviewCardRef.value, receiptAttachedCheckRef.value)
+  })
 }
 
 function handleFileChange(event: Event): void {
@@ -379,6 +449,8 @@ async function handleSubmit(): Promise<void> {
   if (!receiptFile.value || !selectedMethodId.value) return
 
   submitting.value = true
+  // Prefetch the lazy Thank-You Modal chunk in parallel with the API call for zero-blink reveal.
+  const modalPreload = import('@/components/DonationThankYouModal.vue').catch(() => null)
   try {
     const formData = new FormData()
     formData.append('submitted_amount', submittedAmount.value.trim())
@@ -387,6 +459,9 @@ async function handleSubmit(): Promise<void> {
       formData.append('expense_category_id', selectedCategoryValue.value)
     }
     formData.append('donor_reference_number', donorReferenceNumber.value.trim())
+    if (transactionDate.value.trim() !== '') {
+      formData.append('transaction_date', transactionDate.value.trim())
+    }
     formData.append('receipt', receiptFile.value)
     formData.append('is_anonymous', isAnonymous.value ? '1' : '0')
     formData.append(
@@ -406,17 +481,36 @@ async function handleSubmit(): Promise<void> {
     }
 
     const confirmation = await publicApi.submitDonation(formData)
+    await modalPreload
 
-    await router.push({
-      name: 'donate-confirmed',
-      query: {
-        ref: confirmation.reference_code,
-        amount: confirmation.submitted_amount,
-        channel: confirmation.payment_method_name || selectedMethod.value?.name || '',
-        category: confirmation.expense_category_name || '',
-        submittedAt: confirmation.submitted_at || '',
-      },
-    })
+    const trimmedDonorName = donorName.value.trim()
+    const donorFirstName =
+      !isAnonymous.value && trimmedDonorName !== ''
+        ? trimmedDonorName.split(/\s+/)[0] || null
+        : null
+
+    const methodSnapshot = selectedMethod.value
+    const payload: DonationThankYouPayload = {
+      referenceCode: confirmation.reference_code,
+      submittedAmount: confirmation.submitted_amount,
+      channelName: confirmation.payment_method_name || methodSnapshot?.name || 'Manual Transfer',
+      channelType: methodSnapshot?.channel_type ?? 'bank_transfer',
+      bankName: methodSnapshot?.bank_name ?? null,
+      categoryName: confirmation.expense_category_name ?? null,
+      transactionDate: confirmation.transaction_date || transactionDate.value.trim() || null,
+      submittedAt: confirmation.submitted_at ?? null,
+      donorFirstName,
+      isAnonymous: isAnonymous.value,
+      hasEmail: donorEmail.value.trim() !== '',
+      ownerDisplayName: ownerDisplayName.value,
+    }
+
+    thankYouPayload.value = payload
+    lastSubmittedRecord.value = payload
+    thankYouModalOpen.value = true
+
+    // Safely reset the proof form after a verified 201 creation to prevent accidental double-submission.
+    resetFormAfterSubmit()
   } catch (err) {
     // Preserve all user inputs on failure per UI UX Pro Max Form UX rules.
     if (err instanceof ApiError) {
@@ -431,9 +525,55 @@ async function handleSubmit(): Promise<void> {
   }
 }
 
+function resetFormAfterSubmit(): void {
+  submittedAmount.value = ''
+  donorReferenceNumber.value = ''
+  transactionDate.value = todayManilaIsoDate()
+  selectedCategoryValue.value = 'general'
+  removeReceipt()
+  donorName.value = ''
+  donorEmail.value = ''
+  donorMessage.value = ''
+  isAnonymous.value = false
+  publicDisplayConsent.value = false
+  websiteHoneypot.value = ''
+  submitErrorSummary.value = null
+  fieldErrors.value = {}
+}
+
+function handleThankYouClose(): void {
+  thankYouModalOpen.value = false
+}
+
+async function handleThankYouReturnHome(): Promise<void> {
+  thankYouModalOpen.value = false
+  await router.push('/')
+}
+
+async function navigateToConfirmationSummary(record: DonationThankYouPayload | null): Promise<void> {
+  if (!record) return
+  thankYouModalOpen.value = false
+  await router.push({
+    name: 'donate-confirmed',
+    query: {
+      ref: record.referenceCode,
+      amount: record.submittedAmount,
+      channel: record.channelName,
+      category: record.categoryName || '',
+      txDate: record.transactionDate || '',
+      submittedAt: record.submittedAt || '',
+    },
+  })
+}
+
+async function handleThankYouViewSummary(): Promise<void> {
+  await navigateToConfirmationSummary(thankYouPayload.value ?? lastSubmittedRecord.value)
+}
+
 onMounted(() => {
   void loadMethods()
   void loadCategories()
+  void loadOwnerSettings()
 })
 
 onBeforeUnmount(() => {
@@ -451,27 +591,27 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="donateRootRef" class="mx-auto max-w-[1840px] space-y-8 px-3 pt-2 pb-12 sm:px-5 sm:pt-3 sm:pb-16 lg:px-6">
+  <div ref="donateRootRef" class="mx-auto max-w-[1840px] space-y-6 px-3 pt-2 pb-12 sm:space-y-8 sm:px-5 sm:pt-3 sm:pb-16 lg:px-6">
     <!-- Overtake-Style Architectural Header Container & 3-Step Strip -->
-    <header class="overtake-shell-light px-5 py-9 sm:px-8 sm:py-12 lg:px-12">
+    <header class="overtake-shell-light rounded-[24px] px-4 py-7 sm:rounded-[30px] sm:px-8 sm:py-12 lg:px-12">
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <div class="relative z-10 mx-auto max-w-[1520px] space-y-7">
-        <div data-gsap="hero-item" class="max-w-3xl space-y-4">
-          <span class="inline-flex items-center gap-2 rounded-full bg-card px-4 py-1.5 text-xs font-medium text-foreground shadow-2xs">
+      <div class="relative z-10 mx-auto max-w-[1520px] space-y-6 sm:space-y-7">
+        <div data-gsap="hero-item" class="max-w-3xl space-y-3.5 sm:space-y-4">
+          <span class="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs sm:px-4">
             <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
-            <span>Direct transfer &amp; manual verification</span>
+            <span>Send directly &middot; Personally checked</span>
             <span class="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
           </span>
-          <h1 class="text-4xl leading-[1.06] font-semibold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[3.5rem]">
+          <h1 class="text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[3.5rem]">
             Support my graduation.
           </h1>
           <p class="max-w-[65ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Transfers are sent directly in your GCash, Maya, or banking app. After uploading your reference number and receipt, your contribution starts as
+            Send your gift directly through GCash, Maya, or your bank app. After you upload your receipt, your entry starts as
             <span class="mx-1 inline-block align-middle">
               <StatusBadge status="processing" />
             </span>
-            and is added to the fundraising total once verified against the receiving account.
+            and is added to the total once I confirm it in my account.
           </p>
         </div>
 
@@ -479,15 +619,15 @@ onBeforeUnmount(() => {
         <ol
           data-gsap="hero-item"
           aria-label="How manual donation works"
-          class="grid grid-cols-1 gap-3 rounded-[24px] bg-card p-5 sm:grid-cols-3"
+          class="grid grid-cols-1 gap-3 rounded-[20px] bg-card p-4 sm:grid-cols-3 sm:rounded-[24px] sm:p-5"
         >
           <li class="flex items-start gap-3">
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-overtake-teal font-mono text-xs font-bold text-overtake-lime">
               01
             </span>
             <div>
-              <p class="text-xs font-bold text-foreground sm:text-sm">Transfer Externally</p>
-              <p class="mt-0.5 text-xs text-muted-foreground">Send via your GCash, Maya, or bank app and save your receipt.</p>
+              <p class="text-sm font-bold text-foreground">Send Your Gift</p>
+              <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">Transfer using your own GCash, Maya, or bank app and save the receipt.</p>
             </div>
           </li>
           <li class="flex items-start gap-3 border-t border-border/70 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
@@ -495,8 +635,8 @@ onBeforeUnmount(() => {
               02
             </span>
             <div>
-              <p class="text-xs font-bold text-foreground sm:text-sm">Submit Proof Below</p>
-              <p class="mt-0.5 text-xs text-muted-foreground">Enter amount, reference number, and upload your screenshot or PDF.</p>
+              <p class="text-sm font-bold text-foreground">Upload Receipt</p>
+              <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">Enter the amount, reference number, and upload your receipt photo below.</p>
             </div>
           </li>
           <li class="flex items-start gap-3 border-t border-border/70 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
@@ -504,15 +644,48 @@ onBeforeUnmount(() => {
               03
             </span>
             <div>
-              <p class="text-xs font-bold text-foreground sm:text-sm">Owner Confirmation</p>
-              <p class="mt-0.5 text-xs text-muted-foreground">Verified against the receiving account, then counted publicly.</p>
+              <p class="text-sm font-bold text-foreground">Confirmed Live</p>
+              <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">Once I verify your transfer in my account, it counts toward the goal.</p>
             </div>
           </li>
         </ol>
       </div>
     </header>
 
-    <div class="mx-auto max-w-[1520px] space-y-6">
+    <!-- Mobile Quick-Jump Bar (1-tap jump to Guide, Account/QR, or Upload Receipt) -->
+    <nav
+      aria-label="Quick section jump"
+      class="mx-auto grid max-w-[1520px] grid-cols-3 gap-2 rounded-2xl bg-surface-subtle p-1.5 lg:hidden"
+    >
+      <a
+        href="#how-to-donate"
+        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-card px-2 text-center text-xs font-bold text-foreground shadow-2xs transition-colors hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        1. Guide
+      </a>
+      <a
+        href="#receiving-account"
+        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-card px-2 text-center text-xs font-bold text-foreground shadow-2xs transition-colors hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        2. Account &amp; QR
+      </a>
+      <a
+        href="#proof-submission-form"
+        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-ink-dark px-2 text-center text-xs font-bold text-overtake-lime shadow-2xs transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        3. Upload Receipt
+      </a>
+    </nav>
+
+    <div class="mx-auto max-w-[1520px] space-y-6 sm:space-y-8">
+      <!-- Dedicated Interactive 6-Route How to Donate Guide -->
+      <HowToDonateGuide
+        v-if="!methodsError"
+        :payment-methods="paymentMethods"
+        :selected-destination="guideDestination"
+        @update:destination="handleGuideDestinationChange"
+        @proceed-to-form="scrollToProofForm"
+      />
 
     <div
       v-if="methodsError"
@@ -531,29 +704,30 @@ onBeforeUnmount(() => {
 
     <EmptyState
       v-else-if="!loadingMethods && paymentMethods.length === 0"
-      title="Payment channels are not yet published"
-      description="The site owner has not activated GCash, Maya, or bank transfer instructions yet. Please check back shortly."
+      title="Payment details are not published yet"
+      description="GCash, Maya, and bank transfer details have not been activated yet. Please check back shortly."
     />
 
-    <div v-else class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+    <div v-else class="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12">
       <!-- STEP 1: Modern Fintech Channel Transfer Panel -->
       <section
+        id="receiving-account"
         aria-labelledby="transfer-instructions-heading"
-        class="glass-elevated overflow-hidden rounded-3xl lg:sticky lg:top-24 lg:col-span-5"
+        class="glass-elevated scroll-mt-24 overflow-hidden rounded-[24px] sm:rounded-3xl lg:sticky lg:top-24 lg:col-span-5"
       >
-        <div class="p-6">
+        <div class="p-4.5 sm:p-6">
           <div class="flex items-center justify-between gap-2">
-            <p class="font-mono text-xs font-medium text-accent uppercase">Step 01 · Receiving Account</p>
+            <p class="font-mono text-xs font-medium text-accent uppercase">Step 1 &middot; Where to Send</p>
             <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-subtle px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
               <ShieldCheckIcon class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               Direct Transfer
             </span>
           </div>
           <h2 id="transfer-instructions-heading" class="mt-1.5 font-editorial text-2xl font-semibold text-foreground">
-            Send Your Transfer Externally
+            Copy Account or Scan QR
           </h2>
           <p class="mt-1 text-sm text-muted-foreground">
-            Choose a receiving channel below to view the account card, copy details, or scan the QR pass.
+            Pick GCash, Maya, or Bank below to copy my details or scan the QR code.
           </p>
 
           <!-- Compact Fintech Channel Switcher Pills -->
@@ -569,7 +743,7 @@ onBeforeUnmount(() => {
               type="button"
               role="radio"
               :aria-checked="selectedMethodId === method.id"
-              class="inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:text-sm"
+              class="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:text-sm"
               :class="
                 selectedMethodId === method.id
                   ? 'bg-ink-dark text-on-primary shadow-sm'
@@ -577,22 +751,14 @@ onBeforeUnmount(() => {
               "
               @click="selectedMethodId = method.id"
             >
-              <span
-                class="h-2.5 w-2.5 shrink-0 rounded-full"
-                :class="
-                  selectedMethodId === method.id
-                    ? channelActiveDotClass[method.channel_type]
-                    : channelIdleDotClass[method.channel_type]
-                "
-                aria-hidden="true"
+              <PaymentBrandBadge
+                :brand="methodBrand(method)"
+                size="sm"
+                :surface="selectedMethodId === method.id ? 'dark' : 'light'"
               />
-              <BuildingLibraryIcon
-                v-if="method.channel_type === 'bank_transfer'"
-                class="h-4 w-4 shrink-0 opacity-85"
-                aria-hidden="true"
-              />
-              <DevicePhoneMobileIcon v-else class="h-4 w-4 shrink-0 opacity-85" aria-hidden="true" />
-              <span>{{ method.name }}</span>
+              <span :class="shouldHideDuplicateLabel(method, method.name) ? 'sr-only' : ''">
+                {{ method.name }}
+              </span>
               <CheckIcon
                 v-if="selectedMethodId === method.id"
                 class="h-4 w-4 shrink-0"
@@ -623,29 +789,12 @@ onBeforeUnmount(() => {
               <div class="relative z-10 space-y-5">
                 <!-- Card Header: Brand Emblem + Institution Title + Manual Transfer Badge / EMV Chip -->
                 <div class="flex items-start justify-between gap-3">
-                  <div class="flex min-w-0 items-center gap-3">
-                    <span
-                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-on-primary/20 bg-on-primary/12 shadow-xs"
-                      aria-hidden="true"
-                    >
-                      <BuildingLibraryIcon
-                        v-if="selectedMethod.channel_type === 'bank_transfer'"
-                        class="h-5 w-5"
-                        :class="channelAccentTextClass[selectedMethod.channel_type]"
-                      />
-                      <span
-                        v-else-if="selectedMethod.channel_type === 'gcash'"
-                        class="font-sans text-lg font-extrabold tracking-tight text-on-primary"
-                      >
-                        G
-                      </span>
-                      <span
-                        v-else
-                        class="font-sans text-lg font-extrabold tracking-tight text-channel-maya-accent"
-                      >
-                        m
-                      </span>
-                    </span>
+                  <div class="flex min-w-0 flex-wrap items-center gap-3">
+                    <PaymentBrandBadge
+                      :brand="methodBrand(selectedMethod)"
+                      size="lg"
+                      surface="dark"
+                    />
 
                     <div class="min-w-0">
                       <p class="truncate text-base font-bold tracking-tight text-on-primary sm:text-lg">
@@ -814,10 +963,10 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Manual Transfer Honesty & Safety Cue -->
-            <div class="flex items-start gap-2.5 rounded-2xl border border-border/65 bg-card/80 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
+            <div class="flex items-start gap-2.5 rounded-2xl border border-border/65 bg-card/80 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
               <ShieldCheckIcon class="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <span>
-                Send your transfer directly inside your own GCash, Maya, or banking app. This site never collects bank passwords, PINs, or OTPs.
+                Send directly from your GCash, Maya, or bank app. We will never ask for your password, PIN, or OTP.
               </span>
             </div>
           </div>
@@ -826,29 +975,62 @@ onBeforeUnmount(() => {
 
       <!-- STEP 2: Frosted Glass Proof Submission Form -->
       <section
+        id="proof-submission-form"
+        ref="proofFormSectionRef"
         aria-labelledby="proof-submission-heading"
-        class="glass-surface rounded-3xl p-6 sm:p-8 lg:col-span-7"
+        class="glass-surface scroll-mt-24 rounded-[24px] p-4.5 sm:rounded-3xl sm:p-8 lg:col-span-7"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="font-mono text-xs font-medium text-accent uppercase">Step 02 · Evidence Submission</p>
+          <p class="font-mono text-xs font-medium text-accent uppercase">Step 2 &middot; Send Your Receipt</p>
           <span
             v-if="selectedMethod"
-            class="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-xs font-bold text-foreground shadow-2xs"
+            class="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-2.5 py-1 text-xs font-bold text-foreground shadow-2xs"
           >
-            <span
-              class="h-2 w-2 rounded-full"
-              :class="channelIdleDotClass[selectedMethod.channel_type]"
-              aria-hidden="true"
+            <PaymentBrandBadge
+              :brand="methodBrand(selectedMethod)"
+              size="sm"
+              surface="light"
             />
-            <span>{{ selectedMethod.bank_name || selectedMethod.name }}</span>
+            <span
+              :class="
+                shouldHideDuplicateLabel(selectedMethod, selectedMethod.bank_name || selectedMethod.name)
+                  ? 'sr-only'
+                  : ''
+              "
+            >
+              {{ selectedMethod.bank_name || selectedMethod.name }}
+            </span>
           </span>
         </div>
         <h2 id="proof-submission-heading" class="mt-1.5 font-editorial text-2xl font-semibold text-foreground sm:text-3xl">
-          Submit Payment Proof
+          Upload Your Receipt
         </h2>
         <p class="mt-1 text-sm text-muted-foreground">
-          No account needed. Record your transferred amount, reference number, and private receipt below.
+          No sign-up needed. Enter how much you sent, your receipt reference number, and upload your screenshot.
         </p>
+
+        <!-- Discreet Re-Open / Summary Banner if Thank-You Modal was closed -->
+        <div
+          v-if="lastSubmittedRecord && !thankYouModalOpen"
+          role="status"
+          class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-gold/35 bg-surface-subtle/90 px-4 py-3 text-xs sm:text-sm"
+        >
+          <div class="min-w-0">
+            <p class="font-semibold text-foreground">
+              Thank you — receipt recorded (<span class="font-mono">{{ lastSubmittedRecord.referenceCode }}</span>)
+            </p>
+            <p class="mt-0.5 text-xs text-muted-foreground">
+              Currently awaiting confirmation. You can view your summary or send another donation below.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-overtake-outline inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            @click="navigateToConfirmationSummary(lastSubmittedRecord)"
+          >
+            See Summary
+          </button>
+        </div>
 
         <form class="mt-6 space-y-6" novalidate @submit.prevent="handleSubmit">
           <FormErrorSummary
@@ -873,14 +1055,14 @@ onBeforeUnmount(() => {
           <!-- Fintech Amount Selection -->
           <div>
             <label for="donate-amount" class="block text-sm font-bold text-foreground">
-              Amount Transferred (PHP) <span class="text-destructive" aria-hidden="true">*</span>
+              Amount Sent (PHP) <span class="text-destructive" aria-hidden="true">*</span>
             </label>
-            <div class="mt-2.5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+            <div class="mt-2.5 flex flex-wrap gap-2">
               <button
                 v-for="preset in quickAmounts"
                 :key="preset"
                 type="button"
-                class="inline-flex min-h-11 items-center justify-center rounded-full px-3 font-mono text-sm font-medium tabular-nums transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-4"
+                class="inline-flex min-h-11 flex-1 basis-[calc(33.333%-0.5rem)] items-center justify-center rounded-full px-3 font-mono text-sm font-medium tabular-nums transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-none sm:basis-auto sm:px-4"
                 :class="
                   submittedAmount === preset
                     ? 'border border-ink-dark bg-ink-dark text-overtake-lime shadow-xs'
@@ -904,6 +1086,7 @@ onBeforeUnmount(() => {
                 v-model.trim="submittedAmount"
                 type="text"
                 inputmode="decimal"
+                enterkeyhint="next"
                 required
                 placeholder="500.00"
                 :aria-invalid="Boolean(fieldErrors.submitted_amount)"
@@ -912,7 +1095,7 @@ onBeforeUnmount(() => {
               />
             </div>
             <p id="donate-amount-help" class="mt-1.5 text-xs text-muted-foreground">
-              Enter the exact PHP amount sent in your transfer app.
+              Enter the exact amount shown on your receipt.
             </p>
             <p
               v-if="fieldErrors.submitted_amount"
@@ -940,7 +1123,7 @@ onBeforeUnmount(() => {
               />
             </div>
             <p id="donate-category-help" class="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              Optional preference — if this category is already covered, your gift will support remaining graduation expenses.
+              Optional — if this category is already covered, your gift will help with other graduation expenses.
             </p>
             <p
               v-if="fieldErrors.expense_category_id"
@@ -951,32 +1134,59 @@ onBeforeUnmount(() => {
             </p>
           </div>
 
-          <!-- Transfer Reference Number -->
-          <div>
-            <label for="donate-reference" class="block text-sm font-bold text-foreground">
-              Transfer Reference Number <span class="text-destructive" aria-hidden="true">*</span>
-            </label>
-            <input
-              id="donate-reference"
-              v-model.trim="donorReferenceNumber"
-              type="text"
-              required
-              maxlength="120"
-              placeholder="e.g. 9012345678901"
-              :aria-invalid="Boolean(fieldErrors.donor_reference_number)"
-              aria-describedby="donate-reference-help donate-reference-error"
-              class="glass-input mt-1.5 block min-h-12 w-full rounded-xl px-3.5 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            />
-            <p id="donate-reference-help" class="mt-1.5 text-xs text-muted-foreground">
-              Kept strictly private and matched against the receiving account.
-            </p>
-            <p
-              v-if="fieldErrors.donor_reference_number"
-              id="donate-reference-error"
-              class="mt-1 text-xs font-bold text-status-rejected-fg"
-            >
-              {{ fieldErrors.donor_reference_number[0] }}
-            </p>
+          <!-- Transfer Reference Number & Transaction Date -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-12">
+            <div class="sm:col-span-7">
+              <label for="donate-reference" class="block text-sm font-bold text-foreground">
+                Receipt Reference Number <span class="text-destructive" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="donate-reference"
+                v-model.trim="donorReferenceNumber"
+                type="text"
+                enterkeyhint="next"
+                required
+                maxlength="120"
+                placeholder="e.g. 9012345678901"
+                :aria-invalid="Boolean(fieldErrors.donor_reference_number)"
+                aria-describedby="donate-reference-help donate-reference-error"
+                class="glass-input mt-1.5 block min-h-12 w-full rounded-xl px-3.5 font-mono text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+              <p id="donate-reference-help" class="mt-1.5 text-xs text-muted-foreground">
+                Found on your GCash, Maya, or bank receipt. Kept strictly private.
+              </p>
+              <p
+                v-if="fieldErrors.donor_reference_number"
+                id="donate-reference-error"
+                class="mt-1 text-xs font-bold text-status-rejected-fg"
+              >
+                {{ fieldErrors.donor_reference_number[0] }}
+              </p>
+            </div>
+
+            <div class="sm:col-span-5">
+              <label for="donate-transaction-date" class="block text-sm font-bold text-foreground">
+                Date Sent
+              </label>
+              <div class="mt-1.5">
+                <BaseDatePicker
+                  id="donate-transaction-date"
+                  v-model="transactionDate"
+                  placeholder="Pick date…"
+                  aria-label="Date sent"
+                />
+              </div>
+              <p id="donate-tx-date-help" class="mt-1.5 text-xs text-muted-foreground">
+                The date shown on your receipt.
+              </p>
+              <p
+                v-if="fieldErrors.transaction_date"
+                id="donate-tx-date-error"
+                class="mt-1 text-xs font-bold text-status-rejected-fg"
+              >
+                {{ fieldErrors.transaction_date[0] }}
+              </p>
+            </div>
           </div>
 
           <!-- Frosted Drag-and-Drop Receipt Upload Zone -->
@@ -985,7 +1195,7 @@ onBeforeUnmount(() => {
               Receipt Screenshot or PDF <span class="text-destructive" aria-hidden="true">*</span>
             </label>
             <p id="donate-receipt-help" class="mt-1 text-xs text-muted-foreground">
-              Accepted: JPG, PNG, WebP, or PDF up to 5 MB. Stored privately outside the public web root.
+              Upload a photo, screenshot, or PDF (up to 5 MB). Kept strictly private and never shown publicly.
             </p>
 
             <input
@@ -1001,7 +1211,7 @@ onBeforeUnmount(() => {
 
             <div
               v-if="!receiptFile"
-              class="mt-2.5 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors"
+              class="mt-2.5 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors sm:px-6 sm:py-8"
               :class="
                 isDraggingFile
                   ? 'border-primary bg-brand-gold-soft/90'
@@ -1015,23 +1225,24 @@ onBeforeUnmount(() => {
                 <CloudArrowUpIcon class="h-6 w-6" aria-hidden="true" />
               </span>
               <p class="mt-3 text-sm font-bold text-foreground">
-                Drop your receipt file here, or choose from your device
+                Tap below to pick your receipt photo or drop it here
               </p>
               <p class="mt-1 text-xs text-muted-foreground">
-                JPG, PNG, WebP screenshot or bank transfer PDF (max 5 MB)
+                JPG, PNG, WebP screenshot or PDF (max 5 MB)
               </p>
               <button
                 type="button"
-                class="glass-pill mt-4 inline-flex min-h-11 items-center rounded-xl px-4 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="glass-pill mt-4 inline-flex min-h-11 items-center rounded-xl px-5 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 @click="openFilePicker"
               >
-                Choose Receipt File
+                Choose Receipt Photo / PDF
               </button>
             </div>
 
             <div
               v-else
-              class="glass-subtle mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5"
+              ref="receiptPreviewCardRef"
+              class="glass-subtle mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-status-verified-fg/20 p-3.5"
             >
               <div class="flex min-w-0 items-center gap-3.5">
                 <img
@@ -1047,21 +1258,42 @@ onBeforeUnmount(() => {
                   <DocumentTextIcon class="h-7 w-7" aria-hidden="true" />
                 </div>
                 <div class="min-w-0">
-                  <p class="truncate text-sm font-bold text-foreground">{{ receiptFile.name }}</p>
+                  <p class="inline-flex items-center gap-1.5 text-[11px] font-bold text-status-verified-fg">
+                    <span
+                      class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-status-verified-bg"
+                      aria-hidden="true"
+                    >
+                      <svg class="h-3 w-3" viewBox="0 0 16 16" fill="none">
+                        <path
+                          ref="receiptAttachedCheckRef"
+                          data-length="16"
+                          d="M3.5 8.5L6.5 11.5L12.5 4.5"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-dasharray="16"
+                          stroke-dashoffset="0"
+                        />
+                      </svg>
+                    </span>
+                    <span>Receipt attached privately</span>
+                  </p>
+                  <p class="mt-0.5 truncate text-sm font-bold text-foreground">{{ receiptFile.name }}</p>
                   <p class="text-xs text-muted-foreground">{{ formatFileSize(receiptFile.size) }}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
                 <button
                   type="button"
-                  class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-pill inline-flex min-h-11 items-center rounded-xl px-3.5 text-xs font-bold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="openFilePicker"
                 >
                   Replace
                 </button>
                 <button
                   type="button"
-                  class="glass-pill inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-xs font-bold text-destructive hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-pill inline-flex min-h-11 items-center gap-1 rounded-xl px-3.5 text-xs font-bold text-destructive hover:bg-status-rejected-bg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   @click="removeReceipt"
                 >
                   <TrashIcon class="h-4 w-4" aria-hidden="true" />
@@ -1082,7 +1314,7 @@ onBeforeUnmount(() => {
           <!-- Optional Supporter Details & Privacy Consent -->
           <fieldset class="space-y-4 border-t border-border/70 pt-6">
             <legend class="font-editorial text-xl font-semibold text-foreground">
-              Optional Supporter Details
+              About You (Optional)
             </legend>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1096,14 +1328,15 @@ onBeforeUnmount(() => {
                   type="text"
                   maxlength="160"
                   autocomplete="name"
+                  enterkeyhint="next"
                   :disabled="isAnonymous"
-                  class="glass-input mt-1.5 block min-h-11 w-full rounded-xl px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:bg-muted/80 disabled:opacity-60"
+                  class="glass-input mt-1.5 block min-h-12 w-full rounded-xl px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:bg-muted/80 disabled:opacity-60"
                 />
               </div>
 
               <div>
                 <label for="donate-email" class="block text-sm font-bold text-foreground">
-                  Email for Status Updates (optional)
+                  Email for Updates (optional)
                 </label>
                 <input
                   id="donate-email"
@@ -1111,12 +1344,13 @@ onBeforeUnmount(() => {
                   type="email"
                   maxlength="191"
                   autocomplete="email"
+                  enterkeyhint="next"
                   :aria-invalid="Boolean(fieldErrors.donor_email)"
                   aria-describedby="donate-email-help donate-email-error"
-                  class="glass-input mt-1.5 block min-h-11 w-full rounded-xl px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  class="glass-input mt-1.5 block min-h-12 w-full rounded-xl px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
                 <p id="donate-email-help" class="mt-1 text-xs text-muted-foreground">
-                  Private; used solely for verification updates.
+                  Private — only used to let you know once confirmed.
                 </p>
                 <p
                   v-if="fieldErrors.donor_email"
@@ -1130,14 +1364,14 @@ onBeforeUnmount(() => {
 
             <div>
               <label for="donate-message" class="block text-sm font-bold text-foreground">
-                Personal Note (optional)
+                Short Message (optional)
               </label>
               <textarea
                 id="donate-message"
                 v-model="donorMessage"
                 rows="3"
                 maxlength="1000"
-                placeholder="Share a short graduation wish (private to the owner)"
+                placeholder="Write a short graduation wish (only I will see this)"
                 class="glass-input mt-1.5 block w-full rounded-xl p-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               />
             </div>
@@ -1152,8 +1386,8 @@ onBeforeUnmount(() => {
                 />
                 <span class="text-sm text-foreground">
                   <strong>Donate anonymously</strong>
-                  <span class="block text-xs text-muted-foreground">
-                    Your name will not appear on the public Supporters list.
+                  <span class="block text-xs leading-relaxed text-muted-foreground">
+                    Your name stays hidden and will not appear on the Supporters list.
                   </span>
                 </span>
               </label>
@@ -1170,9 +1404,9 @@ onBeforeUnmount(() => {
                   class="mt-1 h-5 w-5 shrink-0 rounded border-border-strong accent-primary focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <span class="text-sm text-foreground">
-                  <strong>Show my name, verified amount, and chosen category on the public Supporters list</strong>
-                  <span class="block text-xs text-muted-foreground">
-                    Off by default. Appears only after manual verification. Email, reference number, and receipt are never shown publicly.
+                  <strong>Show my name, amount, and category on the Supporters list</strong>
+                  <span class="block text-xs leading-relaxed text-muted-foreground">
+                    Off by default. Only shown after I confirm your transfer. Your email, reference number, and receipt stay private.
                   </span>
                 </span>
               </label>
@@ -1184,13 +1418,13 @@ onBeforeUnmount(() => {
             <p class="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
               <ShieldCheckIcon class="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <span>
-                By submitting payment proof, you confirm you have read our
+                By sending your receipt, you agree to our
                 <RouterLink to="/privacy-policy" class="font-bold text-accent underline underline-offset-4">
                   Privacy Policy
                 </RouterLink>
                 and
                 <RouterLink to="/donation-policy" class="font-bold text-accent underline underline-offset-4">
-                  Donation &amp; Refund Policy
+                  Donation Policy
                 </RouterLink>.
               </span>
             </p>
@@ -1201,7 +1435,7 @@ onBeforeUnmount(() => {
               :aria-busy="submitting"
               class="btn-overtake-dark group inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full py-1.5 pr-2 pl-6 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
             >
-              <span>{{ submitting ? 'Submitting proof…' : 'Submit Payment Proof for Verification' }}</span>
+              <span>{{ submitting ? 'Sending receipt…' : 'Send Donation Receipt' }}</span>
               <span
                 class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-overtake-lime text-ink-dark transition-transform duration-200 group-hover:scale-105"
                 aria-hidden="true"
@@ -1215,11 +1449,11 @@ onBeforeUnmount(() => {
     </div>
     </div>
 
-    <!-- Frosted Glass QR Enlarge Modal -->
+    <!-- Frosted Glass QR Enlarge Modal (Bottom sheet on phones, centered on sm+) -->
     <Teleport to="body">
       <div
         v-if="qrModalOpen && selectedMethod?.qr_image_url"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-label="Enlarged payment QR code"
@@ -1229,8 +1463,9 @@ onBeforeUnmount(() => {
           aria-hidden="true"
           @click="qrModalOpen = false"
         />
-        <div class="glass-elevated relative z-10 w-full max-w-sm overflow-hidden rounded-3xl">
-          <div class="p-6 text-center">
+        <div class="glass-elevated relative z-10 max-h-[92dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-[28px] pb-[env(safe-area-inset-bottom)] sm:rounded-3xl sm:pb-0">
+          <div class="p-5 text-center sm:p-6">
+            <div class="mx-auto mb-3 h-1.5 w-11 rounded-full bg-border sm:hidden" aria-hidden="true" />
             <div class="flex items-start justify-between gap-2 text-left">
               <div>
                 <p class="font-mono text-[11px] font-bold tracking-[0.14em] text-accent uppercase">
@@ -1287,5 +1522,15 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </Teleport>
+
+    <!-- Lazy-Loaded Personalized Gratitude Modal (opens right after 201 proof submission) -->
+    <DonationThankYouModal
+      v-if="thankYouPayload"
+      :open="thankYouModalOpen"
+      :payload="thankYouPayload"
+      @close="handleThankYouClose"
+      @return-home="handleThankYouReturnHome"
+      @view-summary="handleThankYouViewSummary"
+    />
   </div>
 </template>

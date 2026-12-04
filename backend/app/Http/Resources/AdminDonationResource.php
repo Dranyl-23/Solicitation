@@ -58,6 +58,7 @@ class AdminDonationResource extends JsonResource
                 'method_name' => $submission->method_name_snapshot,
                 'method_type' => $submission->method_type_snapshot->value,
                 'donor_reference_number' => $submission->donor_reference_number,
+                'transaction_date' => $submission->transaction_date?->toDateString(),
                 'receipt_mime_type' => $submission->receipt_mime_type,
                 'receipt_size_bytes' => $submission->receipt_size_bytes,
                 'receipt_original_ext' => $submission->receipt_original_ext,

@@ -4,9 +4,11 @@ import { PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
 import { ApiError, type FieldErrors } from '@/api/http'
 import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
+import PaymentBrandBadge from '@/components/PaymentBrandBadge.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import { resolvePaymentBrand } from '@/utils/paymentBrands'
 import type { AdminPaymentMethod, PaymentChannelType } from '@/types/domain'
 
 const channelOptions: SelectOption[] = [
@@ -316,6 +318,11 @@ onMounted(() => {
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
+              <PaymentBrandBadge
+                :brand="resolvePaymentBrand(item.channel_type, item.bank_name, item.name)"
+                size="sm"
+                surface="light"
+              />
               <span
                 class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold"
                 :class="

@@ -94,7 +94,23 @@ export interface PublicDonationConfirmation {
   expense_category_id: number | null
   expense_category_name: string | null
   payment_method_name: string | null
+  transaction_date?: string | null
   submitted_at: string | null
+}
+
+export interface DonationThankYouPayload {
+  referenceCode: string
+  submittedAmount: string
+  channelName: string
+  channelType: PaymentChannelType
+  bankName?: string | null
+  categoryName?: string | null
+  transactionDate?: string | null
+  submittedAt?: string | null
+  donorFirstName?: string | null
+  isAnonymous: boolean
+  hasEmail: boolean
+  ownerDisplayName?: string | null
 }
 
 export interface AdminUser {
@@ -121,6 +137,7 @@ export interface AdminPaymentSubmission {
   method_name: string
   method_type: PaymentChannelType
   donor_reference_number: string
+  transaction_date?: string | null
   receipt_mime_type: string
   receipt_size_bytes: number
   receipt_original_ext: string

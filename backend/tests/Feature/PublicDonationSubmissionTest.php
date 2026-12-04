@@ -190,4 +190,36 @@ class PublicDonationSubmissionTest extends TestCase
 
         $this->assertDatabaseCount('donations', 0);
     }
+
+    public function test_accepts_valid_transaction_date_and_rejects_future_transaction_date(): void
+    {
+        Storage::fake('receipts');
+        Mail::fake();
+
+        $method = $this->createActiveGcashMethod();
+
+        // Future date rejected
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '500.00',
+            'payment_method_id' => $method->id,
+            'donor_reference_number' => 'FUTURE-DATE-1',
+            'transaction_date' => now()->addDays(2)->toDateString(),
+            'receipt' => UploadedFile::fake()->createWithContent('p.png', $this->validPngBytes()),
+        ], ['Accept' => 'application/json'])->assertUnprocessable();
+
+        // Valid transfer date persisted and returned in confirmation
+        $validDate = now()->subDay()->toDateString();
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '750.00',
+            'payment_method_id' => $method->id,
+            'donor_reference_number' => 'VALID-DATE-2',
+            'transaction_date' => $validDate,
+            'receipt' => UploadedFile::fake()->createWithContent('p2.png', $this->validPngBytes()),
+        ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('data.transaction_date', $validDate);
+
+        $donation = Donation::query()->with('latestSubmission')->firstOrFail();
+        $this->assertSame($validDate, $donation->latestSubmission?->transaction_date?->toDateString());
+    }
 }

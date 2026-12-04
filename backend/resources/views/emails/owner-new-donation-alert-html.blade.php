@@ -38,6 +38,12 @@
             <td style="padding:3px 0;color:#55595a;">Preferred Category</td>
             <td style="padding:3px 0;font-weight:600;">{{ $donation->expenseCategory?->name ?? 'Where needed most (General Fund)' }}</td>
           </tr>
+          @if ($submission->transaction_date)
+            <tr>
+              <td style="padding:3px 0;color:#55595a;">Transfer Date</td>
+              <td style="padding:3px 0;">{{ $submission->transaction_date->format('M d, Y') }}</td>
+            </tr>
+          @endif
           <tr>
             <td style="padding:3px 0;color:#55595a;">Submitted At</td>
             <td style="padding:3px 0;">{{ ($submission->submitted_at ?? now())->timezone('Asia/Manila')->format('M d, Y g:i A') }} PHT</td>

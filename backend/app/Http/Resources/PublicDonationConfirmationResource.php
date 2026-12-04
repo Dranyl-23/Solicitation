@@ -25,6 +25,7 @@ class PublicDonationConfirmationResource extends JsonResource
             'expense_category_id' => $this->expense_category_id,
             'expense_category_name' => $this->expenseCategory?->name,
             'payment_method_name' => $submission?->method_name_snapshot,
+            'transaction_date' => $submission?->transaction_date?->toDateString(),
             'submitted_at' => $submission?->submitted_at?->toIso8601String() ?? $this->created_at?->toIso8601String(),
         ];
     }
