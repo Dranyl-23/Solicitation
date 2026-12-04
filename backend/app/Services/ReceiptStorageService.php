@@ -235,14 +235,7 @@ class ReceiptStorageService
             ]);
         }
 
-        $lowerContents = strtolower($contents);
-        foreach (['<?php', '<?=', '<script', '<!doctype html', '<html'] as $disallowedToken) {
-            if (str_contains($lowerContents, $disallowedToken)) {
-                throw ValidationException::withMessages([
-                    $field => ['Executable or script content is not allowed.'],
-                ]);
-            }
-        }
+        $this->assertNoExecutableMarkup($contents, $field);
 
         if ($detectedMime === 'application/pdf') {
             if (! str_starts_with($contents, '%PDF-')) {
@@ -251,7 +244,7 @@ class ReceiptStorageService
                 ]);
             }
 
-            if (preg_match('/\/(JavaScript|JS|OpenAction|Launch|EmbeddedFile)\b/i', $contents) === 1) {
+            if ($this->containsActivePdfContent($contents)) {
                 throw ValidationException::withMessages([
                     $field => ['PDF files containing embedded scripts or actions are not allowed.'],
                 ]);
@@ -287,5 +280,42 @@ class ReceiptStorageService
         }
 
         return $contents;
+    }
+
+    /**
+     * Block embedded PHP/HTML/script polyglots without triggering false positives on
+     * random compressed binary sequences (for example raw 3-byte 0x3C 0x3F 0x3D bytes inside JPEG data).
+     */
+    private function assertNoExecutableMarkup(string $contents, string $field): void
+    {
+        $patterns = [
+            '/<\?php[\x09\x0A\x0D\x20][\x09\x0A\x0D\x20-\x7E]/i',
+            '/<\?=[\x09\x0A\x0D\x20-\x7E]{1,512}\?>/',
+            '/<\?=[\x09\x0A\x0D\x20-\x7E]{1,512}\z/',
+            '/<script(?:\s[^<>]{0,200})?>/i',
+            '/<!doctype\s+html\b/i',
+            '/<html(?:\s[^<>]{0,200})?>/i',
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $contents) === 1) {
+                throw ValidationException::withMessages([
+                    $field => ['Executable or script content is not allowed.'],
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Detect active PDF actions/scripts using case-sensitive PDF name syntax so
+     * compressed FlateDecode binary streams do not false-positive on short tokens like "/js".
+     */
+    private function containsActivePdfContent(string $contents): bool
+    {
+        if (preg_match('/\/(?:JavaScript|OpenAction|Launch|EmbeddedFile)(?=[\s\/<\(\[\x00]|$)/', $contents) === 1) {
+            return true;
+        }
+
+        return preg_match('/\/JS(?:[ \t\r\n]{0,32}[\(<]|[ \t\r\n]{1,32}\d{1,10}[ \t\r\n]{1,16}\d{1,10}[ \t\r\n]{1,16}R\b)/', $contents) === 1;
     }
 }

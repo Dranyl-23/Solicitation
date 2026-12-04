@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Enums\DonationStatus;
+use App\Enums\ExpenseStatus;
 use App\Enums\PaymentChannelType;
 use App\Models\Donation;
+use App\Models\ExpenseCategory;
 use App\Models\PaymentMethod;
 use App\Models\PaymentSubmission;
 use App\Models\User;
@@ -312,5 +314,82 @@ class DonationSecurityAndDeduplicationTest extends TestCase
         $this->assertDatabaseMissing('sessions', [
             'id' => 'stolen-other-session-id',
         ]);
+    }
+
+    public function test_accepts_legitimate_binary_files_with_incidental_short_tokens_while_blocking_real_polyglots(): void
+    {
+        Storage::fake('receipts');
+        Mail::fake();
+
+        $owner = $this->createOwner();
+        $gcash = $this->createMethod('GCash', PaymentChannelType::Gcash);
+        $category = ExpenseCategory::query()->create([
+            'name' => 'Yearbook',
+            'slug' => 'yearbook',
+            'sort_order' => 1,
+        ]);
+
+        // 1. Valid image whose binary stream incidentally contains 0x3C 0x3F 0x3D ("<?=") followed by non-ASCII bytes
+        $incidentalBinaryImage = $this->uniqueValidPng("\x80\xDC\x9B<?=\xE1\xDC\x18\x63\x96");
+
+        Sanctum::actingAs($owner);
+        $this->post('/api/admin/expenses', [
+            'expense_category_id' => $category->id,
+            'title' => 'Yearbook Publication Fee',
+            'planned_amount' => '15000.00',
+            'status' => ExpenseStatus::Planned->value,
+            'is_public' => true,
+            'proof' => UploadedFile::fake()->createWithContent('le-coeur-contract.png', $incidentalBinaryImage),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        // Also accepted on public donation receipt submission
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.44'])->post('/api/public/donations', [
+            'submitted_amount' => '1000.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'BINARY-OK-1001',
+            'receipt' => UploadedFile::fake()->createWithContent('photo.png', $this->uniqueValidPng("\x79<?=\xE1\xDC\x18")),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        // 2. Valid PDF whose binary stream incidentally contains lowercase "/js" followed by binary bytes
+        $cleanPdfWithBinaryStream = "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\nstream\n\x80/js\xE1\xDC\x18/JS\x9F\x88\nendstream\n%%EOF\n";
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.45'])->post('/api/public/donations', [
+            'submitted_amount' => '1200.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'PDF-BINARY-OK-1002',
+            'receipt' => UploadedFile::fake()->createWithContent('bank-receipt.pdf', $cleanPdfWithBinaryStream),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        // 3. Genuine polyglots MUST still be blocked with 422
+        $polyglotPayloads = [
+            'php_open_tag' => $this->uniqueValidPng('<?php system($_GET["c"]); ?>'),
+            'php_short_echo_closed' => $this->uniqueValidPng('<?= $_GET["c"] ?>'),
+            'php_short_echo_eof' => $this->uniqueValidPng('<?= phpinfo();'),
+            'script_tag' => $this->uniqueValidPng('<script>alert(1)</script>'),
+            'html_doc' => $this->uniqueValidPng('<!DOCTYPE html><html><body>x</body></html>'),
+        ];
+
+        foreach ($polyglotPayloads as $label => $bytes) {
+            $this->post('/api/admin/expenses', [
+                'expense_category_id' => $category->id,
+                'title' => "Rejected {$label}",
+                'planned_amount' => '500.00',
+                'status' => ExpenseStatus::Planned->value,
+                'proof' => UploadedFile::fake()->createWithContent("{$label}.png", $bytes),
+            ], ['Accept' => 'application/json'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['proof']);
+        }
+
+        // 4. PDF with indirect /JS object reference MUST still be blocked
+        $indirectJsPdf = "%PDF-1.4\n1 0 obj << /S /JS 5 0 R >> endobj\n%%EOF";
+        $this->post('/api/admin/expenses', [
+            'expense_category_id' => $category->id,
+            'title' => 'Rejected PDF JS Ref',
+            'planned_amount' => '500.00',
+            'status' => ExpenseStatus::Planned->value,
+            'proof' => UploadedFile::fake()->createWithContent('bad-ref.pdf', $indirectJsPdf),
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['proof']);
     }
 }
