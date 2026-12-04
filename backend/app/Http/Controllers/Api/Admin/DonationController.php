@@ -29,7 +29,8 @@ class DonationController extends Controller
 
         $query = Donation::query()
             ->with(['latestSubmission', 'expenseCategory'])
-            ->orderByDesc('created_at');
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
 
         if (is_string($status) && DonationStatus::tryFrom($status) !== null) {
             $query->where('status', $status);
@@ -54,9 +55,30 @@ class DonationController extends Controller
         }
 
         $paginator = $query->paginate($perPage);
+        /** @var array<int, Donation> $items */
+        $items = $paginator->items();
+        $duplicateFlags = $this->resolveDuplicateFlagsForPage($items);
+
+        $data = array_map(
+            static function (Donation $donation) use ($duplicateFlags): array {
+                $flags = $duplicateFlags[$donation->id] ?? [
+                    'has_ref' => false,
+                    'has_receipt' => false,
+                    'codes' => [],
+                ];
+
+                return (new AdminDonationResource(
+                    $donation,
+                    $flags['has_ref'],
+                    $flags['has_receipt'],
+                    $flags['codes'],
+                ))->resolve();
+            },
+            $items,
+        );
 
         return response()->json([
-            'data' => AdminDonationResource::collection($paginator->items())->resolve(),
+            'data' => $data,
             'meta' => [
                 'current_page' => $paginator->currentPage(),
                 'last_page' => $paginator->lastPage(),
@@ -69,10 +91,15 @@ class DonationController extends Controller
     public function show(Donation $donation): JsonResponse
     {
         $donation->load(['latestSubmission', 'expenseCategory']);
-        $hasDuplicate = $this->hasDuplicateReference($donation);
+        $flags = $this->resolveDuplicateFlags($donation);
 
         return response()->json([
-            'data' => (new AdminDonationResource($donation, $hasDuplicate))->resolve(),
+            'data' => (new AdminDonationResource(
+                $donation,
+                $flags['has_ref'],
+                $flags['has_receipt'],
+                $flags['codes'],
+            ))->resolve(),
         ]);
     }
 
@@ -94,8 +121,15 @@ class DonationController extends Controller
             userAgent: $request->userAgent(),
         );
 
+        $flags = $this->resolveDuplicateFlags($updated);
+
         return response()->json([
-            'data' => (new AdminDonationResource($updated, $this->hasDuplicateReference($updated)))->resolve(),
+            'data' => (new AdminDonationResource(
+                $updated,
+                $flags['has_ref'],
+                $flags['has_receipt'],
+                $flags['codes'],
+            ))->resolve(),
         ]);
     }
 
@@ -137,8 +171,15 @@ class DonationController extends Controller
             userAgent: $request->userAgent(),
         );
 
+        $flags = $this->resolveDuplicateFlags($updated);
+
         return response()->json([
-            'data' => (new AdminDonationResource($updated, $this->hasDuplicateReference($updated)))->resolve(),
+            'data' => (new AdminDonationResource(
+                $updated,
+                $flags['has_ref'],
+                $flags['has_receipt'],
+                $flags['codes'],
+            ))->resolve(),
         ]);
     }
 
@@ -159,8 +200,15 @@ class DonationController extends Controller
             userAgent: $request->userAgent(),
         );
 
+        $flags = $this->resolveDuplicateFlags($updated);
+
         return response()->json([
-            'data' => (new AdminDonationResource($updated, $this->hasDuplicateReference($updated)))->resolve(),
+            'data' => (new AdminDonationResource(
+                $updated,
+                $flags['has_ref'],
+                $flags['has_receipt'],
+                $flags['codes'],
+            ))->resolve(),
         ]);
     }
 
@@ -180,22 +228,163 @@ class DonationController extends Controller
             userAgent: $request->userAgent(),
         );
 
+        $flags = $this->resolveDuplicateFlags($updated);
+
         return response()->json([
-            'data' => (new AdminDonationResource($updated, $this->hasDuplicateReference($updated)))->resolve(),
+            'data' => (new AdminDonationResource(
+                $updated,
+                $flags['has_ref'],
+                $flags['has_receipt'],
+                $flags['codes'],
+            ))->resolve(),
         ]);
     }
 
-    private function hasDuplicateReference(Donation $donation): bool
+    /**
+     * @return array{has_ref: bool, has_receipt: bool, codes: array<int, string>}
+     */
+    private function resolveDuplicateFlags(Donation $donation): array
     {
         $submission = $donation->latestSubmission;
         if ($submission === null) {
-            return false;
+            return ['has_ref' => false, 'has_receipt' => false, 'codes' => []];
         }
 
-        return PaymentSubmission::query()
-            ->where('donation_id', '!=', $donation->id)
-            ->where('method_type_snapshot', $submission->method_type_snapshot->value)
-            ->where('donor_reference_number', $submission->donor_reference_number)
-            ->exists();
+        $normalizedRef = $submission->normalized_reference_number
+            ?: PaymentSubmission::normalizeReferenceNumber((string) $submission->donor_reference_number);
+        $channel = $submission->method_type_snapshot->value;
+        $sha256 = $submission->receipt_sha256;
+
+        $refMatches = $normalizedRef !== ''
+            ? PaymentSubmission::query()
+                ->with('donation:id,reference_code,status')
+                ->where('donation_id', '!=', $donation->id)
+                ->where('method_type_snapshot', $channel)
+                ->where('normalized_reference_number', $normalizedRef)
+                ->get()
+            : collect();
+
+        $receiptMatches = $sha256 !== null && $sha256 !== ''
+            ? PaymentSubmission::query()
+                ->with('donation:id,reference_code,status')
+                ->where('donation_id', '!=', $donation->id)
+                ->where('receipt_sha256', $sha256)
+                ->get()
+            : collect();
+
+        $codes = $refMatches
+            ->concat($receiptMatches)
+            ->map(static function (PaymentSubmission $ps): ?string {
+                $d = $ps->donation;
+                if ($d === null) {
+                    return null;
+                }
+
+                return "{$d->reference_code} ({$d->status->value})";
+            })
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        return [
+            'has_ref' => $refMatches->isNotEmpty(),
+            'has_receipt' => $receiptMatches->isNotEmpty(),
+            'codes' => $codes,
+        ];
+    }
+
+    /**
+     * Batch-compute duplicate reference and receipt flags for an index page (avoids N+1 queries).
+     *
+     * @param  array<int, Donation>  $donations
+     * @return array<int, array{has_ref: bool, has_receipt: bool, codes: array<int, string>}>
+     */
+    private function resolveDuplicateFlagsForPage(array $donations): array
+    {
+        $normRefs = [];
+        $hashes = [];
+
+        foreach ($donations as $donation) {
+            $sub = $donation->latestSubmission;
+            if ($sub === null) {
+                continue;
+            }
+            $norm = $sub->normalized_reference_number
+                ?: PaymentSubmission::normalizeReferenceNumber((string) $sub->donor_reference_number);
+            if ($norm !== '') {
+                $normRefs[$norm] = true;
+            }
+            if ($sub->receipt_sha256 !== null && $sub->receipt_sha256 !== '') {
+                $hashes[$sub->receipt_sha256] = true;
+            }
+        }
+
+        $refGroups = [];
+        if ($normRefs !== []) {
+            $rows = PaymentSubmission::query()
+                ->with('donation:id,reference_code,status')
+                ->whereIn('normalized_reference_number', array_keys($normRefs))
+                ->get(['id', 'donation_id', 'method_type_snapshot', 'normalized_reference_number']);
+
+            foreach ($rows as $row) {
+                $key = $row->method_type_snapshot->value.'|'.$row->normalized_reference_number;
+                $refGroups[$key][] = $row;
+            }
+        }
+
+        $hashGroups = [];
+        if ($hashes !== []) {
+            $rows = PaymentSubmission::query()
+                ->with('donation:id,reference_code,status')
+                ->whereIn('receipt_sha256', array_keys($hashes))
+                ->get(['id', 'donation_id', 'receipt_sha256']);
+
+            foreach ($rows as $row) {
+                if ($row->receipt_sha256 !== null) {
+                    $hashGroups[$row->receipt_sha256][] = $row;
+                }
+            }
+        }
+
+        $result = [];
+        foreach ($donations as $donation) {
+            $sub = $donation->latestSubmission;
+            if ($sub === null) {
+                $result[$donation->id] = ['has_ref' => false, 'has_receipt' => false, 'codes' => []];
+                continue;
+            }
+
+            $norm = $sub->normalized_reference_number
+                ?: PaymentSubmission::normalizeReferenceNumber((string) $sub->donor_reference_number);
+            $refKey = $sub->method_type_snapshot->value.'|'.$norm;
+            $refSiblings = array_filter(
+                $refGroups[$refKey] ?? [],
+                static fn (PaymentSubmission $ps): bool => $ps->donation_id !== $donation->id,
+            );
+
+            $hashSiblings = ($sub->receipt_sha256 !== null && $sub->receipt_sha256 !== '')
+                ? array_filter(
+                    $hashGroups[$sub->receipt_sha256] ?? [],
+                    static fn (PaymentSubmission $ps): bool => $ps->donation_id !== $donation->id,
+                )
+                : [];
+
+            $codes = [];
+            foreach (array_merge($refSiblings, $hashSiblings) as $sibling) {
+                if ($sibling->donation !== null) {
+                    $label = "{$sibling->donation->reference_code} ({$sibling->donation->status->value})";
+                    $codes[$label] = true;
+                }
+            }
+
+            $result[$donation->id] = [
+                'has_ref' => $refSiblings !== [],
+                'has_receipt' => $hashSiblings !== [],
+                'codes' => array_keys($codes),
+            ];
+        }
+
+        return $result;
     }
 }

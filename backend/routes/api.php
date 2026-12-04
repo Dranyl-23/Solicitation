@@ -24,7 +24,8 @@ Route::prefix('public')->group(function (): void {
     Route::get('/payment-methods', [PublicOverviewController::class, 'paymentMethods']);
     Route::get('/expense-categories', [PublicOverviewController::class, 'expenseCategories']);
     Route::get('/expenses', [PublicOverviewController::class, 'expenses']);
-    Route::get('/expenses/{expense}/proof', [PublicOverviewController::class, 'expenseProof']);
+    Route::get('/expenses/{expense}/proof', [PublicOverviewController::class, 'expenseProof'])
+        ->middleware('throttle:public-expense-proof');
     Route::get('/supporters', [PublicOverviewController::class, 'supporters']);
 
     Route::post('/donations', [PublicDonationController::class, 'store'])
@@ -44,7 +45,8 @@ Route::prefix('auth')->group(function (): void {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::patch('/profile', [AuthController::class, 'updateProfile']);
-        Route::patch('/password', [AuthController::class, 'updatePassword']);
+        Route::patch('/password', [AuthController::class, 'updatePassword'])
+            ->middleware('throttle:owner-password-update');
     });
 });
 

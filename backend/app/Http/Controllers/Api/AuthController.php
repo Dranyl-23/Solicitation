@@ -11,7 +11,9 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
 {
@@ -148,6 +150,22 @@ class AuthController extends Controller
         $user->forceFill([
             'password' => Hash::make((string) $request->validated('password')),
         ])->save();
+
+        // Rotate current session ID and revoke any other active owner sessions.
+        $currentSessionId = null;
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+            $currentSessionId = $request->session()->getId();
+        }
+
+        $sessionsTable = (string) config('session.table', 'sessions');
+        if (config('session.driver') === 'database' && Schema::hasTable($sessionsTable)) {
+            $query = DB::table($sessionsTable)->where('user_id', $user->id);
+            if ($currentSessionId !== null && $currentSessionId !== '') {
+                $query->where('id', '!=', $currentSessionId);
+            }
+            $query->delete();
+        }
 
         AuditLog::record(
             action: 'auth.password_changed',

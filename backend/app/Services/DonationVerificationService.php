@@ -7,6 +7,7 @@ use App\Mail\DonorStatusUpdatedMail;
 use App\Models\AuditLog;
 use App\Models\Donation;
 use App\Models\ExpenseCategory;
+use App\Models\PaymentSubmission;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -45,6 +46,46 @@ class DonationVerificationService
                 throw new ConflictHttpException(
                     "Donation {$locked->reference_code} cannot be verified from status '{$locked->status->value}'."
                 );
+            }
+
+            // Prevent double-counting if another already-verified donation used the same transfer reference or receipt file.
+            $latestSub = $locked->latestSubmission;
+            if ($latestSub !== null) {
+                $normRef = $latestSub->normalized_reference_number
+                    ?: PaymentSubmission::normalizeReferenceNumber((string) $latestSub->donor_reference_number);
+
+                if ($normRef !== '') {
+                    $verifiedRefConflict = PaymentSubmission::query()
+                        ->with('donation:id,reference_code,status')
+                        ->where('donation_id', '!=', $locked->id)
+                        ->where('method_type_snapshot', $latestSub->method_type_snapshot->value)
+                        ->where('normalized_reference_number', $normRef)
+                        ->whereHas('donation', fn ($q) => $q->where('status', DonationStatus::Verified->value))
+                        ->first();
+
+                    if ($verifiedRefConflict !== null) {
+                        $conflictCode = $verifiedRefConflict->donation?->reference_code ?? 'another verified record';
+                        throw new ConflictHttpException(
+                            "Cannot verify {$locked->reference_code}: transfer reference matches already-verified donation {$conflictCode}."
+                        );
+                    }
+                }
+
+                if ($latestSub->receipt_sha256 !== null && $latestSub->receipt_sha256 !== '') {
+                    $verifiedFileConflict = PaymentSubmission::query()
+                        ->with('donation:id,reference_code,status')
+                        ->where('donation_id', '!=', $locked->id)
+                        ->where('receipt_sha256', $latestSub->receipt_sha256)
+                        ->whereHas('donation', fn ($q) => $q->where('status', DonationStatus::Verified->value))
+                        ->first();
+
+                    if ($verifiedFileConflict !== null) {
+                        $conflictCode = $verifiedFileConflict->donation?->reference_code ?? 'another verified record';
+                        throw new ConflictHttpException(
+                            "Cannot verify {$locked->reference_code}: receipt file fingerprint matches already-verified donation {$conflictCode}."
+                        );
+                    }
+                }
             }
 
             $submitted = bcadd((string) $locked->submitted_amount, '0', 2);

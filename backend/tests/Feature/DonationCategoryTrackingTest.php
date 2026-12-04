@@ -26,9 +26,12 @@ class DonationCategoryTrackingTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function validPngBytes(): string
+    private function validPngBytes(string $variant = 'a'): string
     {
-        return base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true) ?: '';
+        $base = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true) ?: '';
+
+        // Append a harmless trailing byte marker per variant so distinct test uploads have unique SHA-256 hashes.
+        return $variant === 'a' ? $base : $base.$variant;
     }
 
     private function createOwner(): User
@@ -119,7 +122,7 @@ class DonationCategoryTrackingTest extends TestCase
             'payment_method_id' => $method->id,
             'expense_category_id' => '',
             'donor_reference_number' => 'GCASH-GEN-002',
-            'receipt' => UploadedFile::fake()->createWithContent('proof2.png', $this->validPngBytes()),
+            'receipt' => UploadedFile::fake()->createWithContent('proof2.png', $this->validPngBytes('b')),
         ], ['Accept' => 'application/json'])
             ->assertCreated()
             ->assertJsonPath('data.expense_category_id', null)
@@ -131,7 +134,7 @@ class DonationCategoryTrackingTest extends TestCase
             'payment_method_id' => $method->id,
             'expense_category_id' => $privateOnlyCategory->id,
             'donor_reference_number' => 'GCASH-PRIV-003',
-            'receipt' => UploadedFile::fake()->createWithContent('proof3.png', $this->validPngBytes()),
+            'receipt' => UploadedFile::fake()->createWithContent('proof3.png', $this->validPngBytes('c')),
         ], ['Accept' => 'application/json'])->assertUnprocessable();
 
         $this->assertDatabaseCount('donations', 2);

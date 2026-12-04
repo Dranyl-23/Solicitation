@@ -15,6 +15,10 @@ class ReceiptStorageService
 
     public const MAX_PUBLIC_IMAGE_BYTES = 2_097_152; // 2 MB
 
+    public const MAX_IMAGE_DIMENSION = 8_000;
+
+    public const MAX_IMAGE_PIXELS = 36_000_000; // Decompression-bomb ceiling
+
     /** @var array<string, string> */
     private const ALLOWED_RECEIPT_MIMES = [
         'image/jpeg' => 'jpg',
@@ -38,12 +42,10 @@ class ReceiptStorageService
     ];
 
     /**
-     * Validate actual file content (size, MIME via finfo, image structure or PDF header)
-     * and store under a random UUID filename on the private receipts disk.
-     *
-     * @return array{disk: string, path: string, mime_type: string, size_bytes: int, original_ext: string}
+     * Validate receipt size, MIME, and content signature, then return its SHA-256 fingerprint
+     * BEFORE touching private disk storage.
      */
-    public function storePrivateReceipt(UploadedFile $file, string $field = 'receipt', string $prefix = ''): array
+    public function computeFileSha256(UploadedFile $file, string $field = 'receipt'): string
     {
         $realPath = $file->getRealPath();
         if (! $file->isValid() || $realPath === false || ! is_file($realPath)) {
@@ -52,7 +54,7 @@ class ReceiptStorageService
             ]);
         }
 
-        $size = (int) filesize($realPath);
+        $size = (int) @filesize($realPath);
         if ($size <= 0 || $size > self::MAX_RECEIPT_BYTES) {
             throw ValidationException::withMessages([
                 $field => ['Receipt file must be non-empty and no larger than 5 MB.'],
@@ -66,7 +68,42 @@ class ReceiptStorageService
             ]);
         }
 
-        $this->verifyContentSignature($realPath, $detectedMime, $field);
+        $contents = $this->verifyContentSignature($realPath, $detectedMime, $field);
+
+        return hash('sha256', $contents);
+    }
+
+    /**
+     * Validate actual file content (size, MIME via finfo, image structure or PDF header)
+     * and store under a random UUID filename on the private receipts disk.
+     *
+     * @return array{disk: string, path: string, mime_type: string, size_bytes: int, original_ext: string, sha256: string}
+     */
+    public function storePrivateReceipt(UploadedFile $file, string $field = 'receipt', string $prefix = ''): array
+    {
+        $realPath = $file->getRealPath();
+        if (! $file->isValid() || $realPath === false || ! is_file($realPath)) {
+            throw ValidationException::withMessages([
+                $field => ['The uploaded receipt file could not be processed.'],
+            ]);
+        }
+
+        $size = (int) @filesize($realPath);
+        if ($size <= 0 || $size > self::MAX_RECEIPT_BYTES) {
+            throw ValidationException::withMessages([
+                $field => ['Receipt file must be non-empty and no larger than 5 MB.'],
+            ]);
+        }
+
+        $detectedMime = $this->detectMime($realPath);
+        if (! array_key_exists($detectedMime, self::ALLOWED_RECEIPT_MIMES)) {
+            throw ValidationException::withMessages([
+                $field => ['Receipt must be a valid JPG, PNG, WebP image, or PDF document.'],
+            ]);
+        }
+
+        $contents = $this->verifyContentSignature($realPath, $detectedMime, $field);
+        $sha256 = hash('sha256', $contents);
 
         $canonicalExt = self::ALLOWED_RECEIPT_MIMES[$detectedMime];
         $disk = (string) config('filesystems.receipts_disk', env('RECEIPTS_DISK', 'receipts'));
@@ -90,6 +127,7 @@ class ReceiptStorageService
             'mime_type' => $detectedMime,
             'size_bytes' => $size,
             'original_ext' => $canonicalExt,
+            'sha256' => $sha256,
         ];
     }
 
@@ -170,6 +208,7 @@ class ReceiptStorageService
             'Content-Type' => $mimeType,
             'Content-Disposition' => "{$disposition}; filename=\"{$safeName}\"",
             'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
             'Cache-Control' => $cacheControl,
         ]);
     }
@@ -187,43 +226,66 @@ class ReceiptStorageService
         return is_string($detected) ? strtolower(trim($detected)) : 'application/octet-stream';
     }
 
-    private function verifyContentSignature(string $realPath, string $detectedMime, string $field): void
+    private function verifyContentSignature(string $realPath, string $detectedMime, string $field): string
     {
-        $header = file_get_contents($realPath, false, null, 0, 512);
-        if ($header === false || $header === '') {
+        $contents = @file_get_contents($realPath, false, null, 0, self::MAX_RECEIPT_BYTES + 1);
+        if ($contents === false || $contents === '') {
             throw ValidationException::withMessages([
                 $field => ['Unable to inspect uploaded file contents.'],
             ]);
         }
 
-        if (str_contains(strtolower($header), '<?php')) {
-            throw ValidationException::withMessages([
-                $field => ['Executable or script content is not allowed.'],
-            ]);
+        $lowerContents = strtolower($contents);
+        foreach (['<?php', '<?=', '<script', '<!doctype html', '<html'] as $disallowedToken) {
+            if (str_contains($lowerContents, $disallowedToken)) {
+                throw ValidationException::withMessages([
+                    $field => ['Executable or script content is not allowed.'],
+                ]);
+            }
         }
 
         if ($detectedMime === 'application/pdf') {
-            if (! str_starts_with($header, '%PDF-')) {
+            if (! str_starts_with($contents, '%PDF-')) {
                 throw ValidationException::withMessages([
                     $field => ['Uploaded PDF failed signature validation.'],
                 ]);
             }
 
-            return;
+            if (preg_match('/\/(JavaScript|JS|OpenAction|Launch|EmbeddedFile)\b/i', $contents) === 1) {
+                throw ValidationException::withMessages([
+                    $field => ['PDF files containing embedded scripts or actions are not allowed.'],
+                ]);
+            }
+
+            return $contents;
         }
 
         $info = @getimagesize($realPath);
         $expectedType = self::EXPECTED_IMAGE_TYPES[$detectedMime] ?? null;
+        $width = (int) ($info[0] ?? 0);
+        $height = (int) ($info[1] ?? 0);
 
         if (
             $info === false
-            || ($info[0] ?? 0) <= 0
-            || ($info[1] ?? 0) <= 0
+            || $width <= 0
+            || $height <= 0
             || ($info[2] ?? null) !== $expectedType
         ) {
             throw ValidationException::withMessages([
                 $field => ['Uploaded image appears corrupted or does not match its declared format.'],
             ]);
         }
+
+        if (
+            $width > self::MAX_IMAGE_DIMENSION
+            || $height > self::MAX_IMAGE_DIMENSION
+            || ($width * $height) > self::MAX_IMAGE_PIXELS
+        ) {
+            throw ValidationException::withMessages([
+                $field => ['Uploaded image dimensions exceed the safe maximum limit.'],
+            ]);
+        }
+
+        return $contents;
     }
 }

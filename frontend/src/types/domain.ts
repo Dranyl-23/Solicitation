@@ -141,6 +141,7 @@ export interface AdminPaymentSubmission {
   receipt_mime_type: string
   receipt_size_bytes: number
   receipt_original_ext: string
+  receipt_sha256?: string | null
   receipt_stream_url: string
   owner_notes: string | null
   submitted_at: string | null
@@ -168,6 +169,8 @@ export interface AdminDonation {
   created_at: string | null
   updated_at: string | null
   has_duplicate_reference: boolean
+  has_duplicate_receipt?: boolean
+  duplicate_reference_codes?: string[]
   submission: AdminPaymentSubmission | null
 }
 

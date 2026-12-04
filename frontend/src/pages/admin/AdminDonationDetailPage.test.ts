@@ -39,6 +39,8 @@ function baseDonation(overrides: Partial<AdminDonation> = {}): AdminDonation {
     created_at: '2026-12-03T08:00:00Z',
     updated_at: '2026-12-03T08:00:00Z',
     has_duplicate_reference: true,
+    has_duplicate_receipt: true,
+    duplicate_reference_codes: ['MGJ-OLD-0001 (rejected)'],
     submission: {
       id: 99,
       payment_method_id: 1,
@@ -48,6 +50,7 @@ function baseDonation(overrides: Partial<AdminDonation> = {}): AdminDonation {
       receipt_mime_type: 'image/png',
       receipt_size_bytes: 20480,
       receipt_original_ext: 'png',
+      receipt_sha256: 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789',
       receipt_stream_url: '/api/admin/donations/42/receipt',
       owner_notes: null,
       submitted_at: '2026-12-03T08:00:00Z',
@@ -99,7 +102,9 @@ describe('AdminDonationDetailPage verification controls', () => {
   it('displays duplicate reference warning and requires reconciliation note when verified amount changes', async () => {
     const wrapper = await mountDetail(baseDonation())
 
-    expect(wrapper.text()).toContain('Duplicate transfer reference detected')
+    expect(wrapper.text()).toContain('Duplicate transfer reference and matching receipt file detected')
+    expect(wrapper.text()).toContain('MGJ-OLD-0001 (rejected)')
+    expect(wrapper.text()).toContain('abcdef0123456789')
     expect(wrapper.text()).toContain('Awaiting Verification')
     expect(wrapper.text()).toContain('Verify & Count Toward Total')
 
@@ -122,6 +127,8 @@ describe('AdminDonationDetailPage verification controls', () => {
         verified_amount: '1000.00',
         verified_at: '2026-12-03T09:00:00Z',
         has_duplicate_reference: false,
+        has_duplicate_receipt: false,
+        duplicate_reference_codes: [],
       }),
     )
 

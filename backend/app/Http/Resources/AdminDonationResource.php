@@ -15,9 +15,14 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class AdminDonationResource extends JsonResource
 {
+    /**
+     * @param  array<int, string>  $duplicateReferenceCodes
+     */
     public function __construct(
         mixed $resource,
         private readonly bool $hasDuplicateReference = false,
+        private readonly bool $hasDuplicateReceipt = false,
+        private readonly array $duplicateReferenceCodes = [],
     ) {
         parent::__construct($resource);
     }
@@ -52,6 +57,8 @@ class AdminDonationResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
             'has_duplicate_reference' => $this->hasDuplicateReference,
+            'has_duplicate_receipt' => $this->hasDuplicateReceipt,
+            'duplicate_reference_codes' => $this->duplicateReferenceCodes,
             'submission' => $submission ? [
                 'id' => $submission->id,
                 'payment_method_id' => $submission->payment_method_id,
@@ -62,6 +69,7 @@ class AdminDonationResource extends JsonResource
                 'receipt_mime_type' => $submission->receipt_mime_type,
                 'receipt_size_bytes' => $submission->receipt_size_bytes,
                 'receipt_original_ext' => $submission->receipt_original_ext,
+                'receipt_sha256' => $submission->receipt_sha256,
                 'receipt_stream_url' => "/api/admin/donations/{$this->id}/receipt",
                 'owner_notes' => $submission->owner_notes,
                 'submitted_at' => $submission->submitted_at?->toIso8601String(),

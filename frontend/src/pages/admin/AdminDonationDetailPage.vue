@@ -285,17 +285,41 @@ onMounted(() => {
         </div>
       </header>
 
-      <!-- Duplicate Channel + Reference Warning -->
+      <!-- Duplicate Channel Reference or Reused Receipt File Warning -->
       <div
-        v-if="donation.has_duplicate_reference"
+        v-if="donation.has_duplicate_reference || donation.has_duplicate_receipt"
         role="alert"
         class="flex items-start gap-3 rounded-2xl border border-status-processing-fg/30 bg-status-processing-bg p-4 text-sm text-status-processing-fg"
       >
         <ExclamationTriangleIcon class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <div>
-          <p class="font-bold">Duplicate transfer reference detected on this payment channel</p>
-          <p class="mt-0.5 text-xs">
-            Another submission uses the same reference number (<span class="font-mono">{{ donation.submission?.donor_reference_number }}</span>). Confirm carefully against your receiving account statement before verifying.
+        <div class="space-y-1">
+          <p class="font-bold">
+            {{
+              donation.has_duplicate_reference && donation.has_duplicate_receipt
+                ? 'Duplicate transfer reference and matching receipt file detected'
+                : donation.has_duplicate_receipt
+                  ? 'Matching receipt file detected across another submission'
+                  : 'Duplicate transfer reference detected on this payment channel'
+            }}
+          </p>
+          <p class="text-xs leading-relaxed">
+            Another record matches this submission
+            <template v-if="donation.submission?.donor_reference_number">
+              (<span class="font-mono">{{ donation.submission.donor_reference_number }}</span>)
+            </template>.
+            Confirm carefully against your receiving account statement before verifying — double verification of the same reference or receipt is automatically blocked.
+          </p>
+          <p
+            v-if="donation.duplicate_reference_codes && donation.duplicate_reference_codes.length > 0"
+            class="font-mono text-xs font-semibold"
+          >
+            Related records: {{ donation.duplicate_reference_codes.join(', ') }}
+          </p>
+          <p
+            v-if="donation.submission?.receipt_sha256"
+            class="font-mono text-[11px] opacity-85"
+          >
+            Receipt SHA-256: {{ donation.submission.receipt_sha256.slice(0, 16) }}…
           </p>
         </div>
       </div>

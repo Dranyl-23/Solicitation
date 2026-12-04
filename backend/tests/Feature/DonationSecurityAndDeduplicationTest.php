@@ -1,0 +1,316 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\DonationStatus;
+use App\Enums\PaymentChannelType;
+use App\Models\Donation;
+use App\Models\PaymentMethod;
+use App\Models\PaymentSubmission;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class DonationSecurityAndDeduplicationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function uniqueValidPng(string $salt): string
+    {
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true) ?: '';
+
+        return $png.$salt;
+    }
+
+    private function createOwner(): User
+    {
+        return User::query()->create([
+            'name' => 'Site Owner',
+            'email' => 'owner@example.com',
+            'password' => Hash::make('StrongPass#2026'),
+            'is_owner' => true,
+        ]);
+    }
+
+    private function createMethod(string $name, PaymentChannelType $type): PaymentMethod
+    {
+        return PaymentMethod::query()->create([
+            'name' => $name,
+            'channel_type' => $type,
+            'account_name' => 'Owner Name',
+            'account_number' => $type === PaymentChannelType::BankTransfer ? '0336518083' : '09170000001',
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+    }
+
+    public function test_blocks_duplicate_reference_variations_and_reused_receipt_files_without_disk_bloat(): void
+    {
+        Storage::fake('receipts');
+        Mail::fake();
+
+        $gcash = $this->createMethod('GCash', PaymentChannelType::Gcash);
+        $maya = $this->createMethod('Maya', PaymentChannelType::Maya);
+        $firstReceiptBytes = $this->uniqueValidPng('receipt-one');
+
+        // 1. Initial valid submission succeeds
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '1000.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'GCASH-9012-3456',
+            'receipt' => UploadedFile::fake()->createWithContent('r1.png', $firstReceiptBytes),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $this->assertDatabaseCount('donations', 1);
+        $this->assertCount(1, Storage::disk('receipts')->allFiles());
+
+        // 2. Same reference number with different casing/spaces/hyphens + brand new receipt MUST be blocked
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '1000.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => '  gcash 90123456 ',
+            'receipt' => UploadedFile::fake()->createWithContent('r2.png', $this->uniqueValidPng('receipt-two')),
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['donor_reference_number']);
+
+        // 3. Reusing the exact same receipt file with a fake reference number on ANOTHER channel MUST be blocked
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '1000.00',
+            'payment_method_id' => $maya->id,
+            'donor_reference_number' => 'MAYA-BRAND-NEW-999',
+            'receipt' => UploadedFile::fake()->createWithContent('reused.png', $firstReceiptBytes),
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['receipt']);
+
+        // Still only 1 donation and 1 stored receipt file (zero disk bloat from blocked duplicates)
+        $this->assertDatabaseCount('donations', 1);
+        $this->assertCount(1, Storage::disk('receipts')->allFiles());
+        $this->assertDatabaseHas('audit_logs', ['action' => 'security.duplicate_submission_blocked']);
+    }
+
+    public function test_blocks_resubmission_of_already_verified_receipt_but_allows_correction_after_rejection(): void
+    {
+        Storage::fake('receipts');
+        Mail::fake();
+
+        $owner = $this->createOwner();
+        $gcash = $this->createMethod('GCash', PaymentChannelType::Gcash);
+        $verifiedBytes = $this->uniqueValidPng('verified-receipt');
+        $rejectedBytes = $this->uniqueValidPng('rejected-receipt');
+
+        // Submit and verify first donation
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '1500.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'VER-778899',
+            'receipt' => UploadedFile::fake()->createWithContent('v1.png', $verifiedBytes),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $verifiedDonation = Donation::query()->firstOrFail();
+
+        Sanctum::actingAs($owner);
+        $this->patchJson("/api/admin/donations/{$verifiedDonation->id}/verify", [])->assertOk();
+
+        // Resubmitting verified reference OR verified receipt MUST still be blocked
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '1500.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'ver 778899',
+            'receipt' => UploadedFile::fake()->createWithContent('v2.png', $this->uniqueValidPng('new-file')),
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['donor_reference_number']);
+
+        // Submit second donation from a second donor IP, then reject it (e.g., typo in amount)
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])->post('/api/public/donations', [
+            'submitted_amount' => '500.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'RETRY-445566',
+            'receipt' => UploadedFile::fake()->createWithContent('retry1.png', $rejectedBytes),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $rejectedDonation = Donation::query()->orderByDesc('id')->firstOrFail();
+        $this->patchJson("/api/admin/donations/{$rejectedDonation->id}/reject", [
+            'rejection_reason' => 'Wrong amount entered; please re-submit.',
+        ])->assertOk();
+
+        // Now legitimate donor CAN resubmit with the corrected amount & same ref/receipt
+        $resubmit = $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])->post('/api/public/donations', [
+            'submitted_amount' => '550.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'RETRY-445566',
+            'receipt' => UploadedFile::fake()->createWithContent('retry2.png', $rejectedBytes),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $resubmitted = Donation::query()
+            ->where('reference_code', $resubmit->json('data.reference_code'))
+            ->firstOrFail();
+
+        // Admin queue and detail endpoints flag the sibling rejected record for transparent review
+        $this->getJson('/api/admin/donations')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $resubmitted->id)
+            ->assertJsonPath('data.0.has_duplicate_reference', true)
+            ->assertJsonPath('data.0.has_duplicate_receipt', true);
+
+        $this->getJson("/api/admin/donations/{$resubmitted->id}")
+            ->assertOk()
+            ->assertJsonPath('data.has_duplicate_reference', true)
+            ->assertJsonPath('data.has_duplicate_receipt', true)
+            ->assertJsonPath('data.duplicate_reference_codes.0', "{$rejectedDonation->reference_code} (rejected)");
+    }
+
+    public function test_verification_blocks_double_approving_legacy_duplicate_reference_or_receipt_hash(): void
+    {
+        Storage::fake('receipts');
+        Mail::fake();
+
+        $owner = $this->createOwner();
+        $gcash = $this->createMethod('GCash', PaymentChannelType::Gcash);
+        $sharedSha = hash('sha256', 'identical-legacy-receipt');
+
+        $d1 = Donation::query()->create([
+            'reference_code' => Donation::generateReferenceCode(),
+            'submitted_amount' => '800.00',
+            'currency' => 'PHP',
+            'status' => DonationStatus::Processing,
+        ]);
+        PaymentSubmission::query()->create([
+            'donation_id' => $d1->id,
+            'payment_method_id' => $gcash->id,
+            'method_name_snapshot' => 'GCash',
+            'method_type_snapshot' => PaymentChannelType::Gcash,
+            'donor_reference_number' => 'LEGACY-1122',
+            'receipt_disk' => 'receipts',
+            'receipt_path' => '2026/12/a.png',
+            'receipt_mime_type' => 'image/png',
+            'receipt_size_bytes' => 100,
+            'receipt_original_ext' => 'png',
+            'receipt_sha256' => $sharedSha,
+            'submitted_at' => now(),
+        ]);
+
+        // Legacy duplicate with different spacing and same receipt hash
+        $d2 = Donation::query()->create([
+            'reference_code' => Donation::generateReferenceCode(),
+            'submitted_amount' => '800.00',
+            'currency' => 'PHP',
+            'status' => DonationStatus::Processing,
+        ]);
+        PaymentSubmission::query()->create([
+            'donation_id' => $d2->id,
+            'payment_method_id' => $gcash->id,
+            'method_name_snapshot' => 'GCash',
+            'method_type_snapshot' => PaymentChannelType::Gcash,
+            'donor_reference_number' => 'legacy 1122',
+            'receipt_disk' => 'receipts',
+            'receipt_path' => '2026/12/b.png',
+            'receipt_mime_type' => 'image/png',
+            'receipt_size_bytes' => 100,
+            'receipt_original_ext' => 'png',
+            'receipt_sha256' => $sharedSha,
+            'submitted_at' => now(),
+        ]);
+
+        Sanctum::actingAs($owner);
+
+        // First verification succeeds
+        $this->patchJson("/api/admin/donations/{$d1->id}/verify", [])->assertOk();
+
+        // Second verification MUST be rejected with 409 Conflict to prevent double-counting
+        $this->patchJson("/api/admin/donations/{$d2->id}/verify", [])->assertStatus(409);
+
+        $this->getJson('/api/public/progress')
+            ->assertOk()
+            ->assertJsonPath('data.total_raised', '800.00')
+            ->assertJsonPath('data.verified_count', 1);
+    }
+
+    public function test_rejects_punctuation_only_references_scripted_pdfs_and_applies_security_headers_and_rate_limits(): void
+    {
+        Storage::fake('receipts');
+        Mail::fake();
+
+        $gcash = $this->createMethod('GCash', PaymentChannelType::Gcash);
+
+        // Baseline HTTP security headers present on public API responses
+        $this->getJson('/api/public/progress')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        // Punctuation-only reference rejected
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '250.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => '---',
+            'receipt' => UploadedFile::fake()->createWithContent('ok.png', $this->uniqueValidPng('punc')),
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['donor_reference_number']);
+
+        // PDF with embedded JavaScript / OpenAction rejected
+        $scriptedPdf = "%PDF-1.4\n1 0 obj << /Type /Catalog /OpenAction << /S /JavaScript /JS (app.alert(1)) >> >> endobj\n%%EOF";
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '250.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'PDF-JS-001',
+            'receipt' => UploadedFile::fake()->createWithContent('bad.pdf', $scriptedPdf),
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['receipt']);
+
+        // Rate limit triggers 429 on 4th submission within 1 minute from same IP
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '100.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'RATE-LIMIT-1',
+            'receipt' => UploadedFile::fake()->createWithContent('rl1.png', $this->uniqueValidPng('rl1')),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $this->post('/api/public/donations', [
+            'submitted_amount' => '100.00',
+            'payment_method_id' => $gcash->id,
+            'donor_reference_number' => 'RATE-LIMIT-2',
+            'receipt' => UploadedFile::fake()->createWithContent('rl2.png', $this->uniqueValidPng('rl2')),
+        ], ['Accept' => 'application/json'])->assertStatus(429);
+    }
+
+    public function test_password_change_revokes_other_active_database_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+
+        $owner = $this->createOwner();
+
+        DB::table('sessions')->insert([
+            'id' => 'stolen-other-session-id',
+            'user_id' => $owner->id,
+            'ip_address' => '198.51.100.20',
+            'user_agent' => 'OtherBrowser/1.0',
+            'payload' => base64_encode('{}'),
+            'last_activity' => time(),
+        ]);
+
+        $this->actingAs($owner, 'web');
+
+        $this->withHeader('Origin', 'http://localhost:5173')
+            ->patchJson('/api/auth/password', [
+                'current_password' => 'StrongPass#2026',
+                'password' => 'RotatedSecret#2027',
+                'password_confirmation' => 'RotatedSecret#2027',
+            ])->assertOk();
+
+        $this->assertDatabaseMissing('sessions', [
+            'id' => 'stolen-other-session-id',
+        ]);
+    }
+}

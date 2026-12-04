@@ -22,7 +22,13 @@ class StorePublicDonationRequest extends FormRequest
         $rawTxDate = $this->input('transaction_date');
         $normalizedTxDate = ($rawTxDate === '' || $rawTxDate === null) ? null : $rawTxDate;
 
+        $rawRef = $this->input('donor_reference_number');
+        $cleanRef = is_string($rawRef)
+            ? trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', $rawRef))
+            : $rawRef;
+
         $this->merge([
+            'donor_reference_number' => $cleanRef,
             'expense_category_id' => $normalizedCategory,
             'transaction_date' => $normalizedTxDate,
             'is_anonymous' => $this->boolean('is_anonymous'),
@@ -66,7 +72,13 @@ class StorePublicDonationRequest extends FormRequest
                     }
                 },
             ],
-            'donor_reference_number' => ['required', 'string', 'min:3', 'max:120'],
+            'donor_reference_number' => [
+                'required',
+                'string',
+                'min:3',
+                'max:120',
+                'regex:/^(?=(?:.*[A-Za-z0-9]){3,})[A-Za-z0-9\s\-_.\/#]+$/',
+            ],
             'transaction_date' => ['nullable', 'date', 'before_or_equal:today'],
             'receipt' => [
                 'required',
@@ -89,6 +101,7 @@ class StorePublicDonationRequest extends FormRequest
             'website.max' => 'Unable to accept this submission.',
             'submitted_amount.regex' => 'Please enter a valid PHP amount with up to two decimal places.',
             'payment_method_id.exists' => 'Please select an active payment method.',
+            'donor_reference_number.regex' => 'Please enter the real transfer reference number from your receipt (at least 3 letters or numbers).',
             'transaction_date.before_or_equal' => 'Transaction date cannot be in the future.',
             'receipt.max' => 'Receipt file must be 5 MB or smaller.',
             'receipt.mimes' => 'Receipt must be a JPG, PNG, WebP image, or PDF document.',

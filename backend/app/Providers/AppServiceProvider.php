@@ -23,10 +23,24 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('public-donation-submit', function (Request $request): array {
+            $ip = (string) $request->ip();
+
             return [
-                Limit::perMinute(6)->by((string) $request->ip()),
-                Limit::perHour(20)->by((string) $request->ip()),
+                Limit::perMinute(3)->by('donation-min|'.$ip),
+                Limit::perHour(8)->by('donation-hour|'.$ip),
+                Limit::perDay(15)->by('donation-day|'.$ip),
+                Limit::perHour(30)->by('donation-global-burst'),
             ];
+        });
+
+        RateLimiter::for('public-expense-proof', function (Request $request): Limit {
+            return Limit::perMinute(60)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('owner-password-update', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(5)->by((string) $key);
         });
     }
 }

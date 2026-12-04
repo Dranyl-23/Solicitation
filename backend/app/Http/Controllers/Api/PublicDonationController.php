@@ -18,7 +18,12 @@ class PublicDonationController extends Controller
         /** @var UploadedFile $receiptFile */
         $receiptFile = $request->file('receipt');
 
-        $result = $submissionService->submit($request->validated(), $receiptFile);
+        $result = $submissionService->submit(
+            payload: $request->validated(),
+            receiptFile: $receiptFile,
+            ipAddress: $request->ip(),
+            userAgent: $request->userAgent(),
+        );
         $donation = $result['donation']->load(['latestSubmission', 'expenseCategory']);
 
         return (new PublicDonationConfirmationResource($donation))

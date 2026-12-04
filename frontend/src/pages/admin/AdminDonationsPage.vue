@@ -247,7 +247,15 @@ onMounted(() => {
                 {{ item.verified_amount !== null ? formatPhp(item.verified_amount) : '—' }}
               </td>
               <td class="px-4 py-3.5">
-                <StatusBadge :status="item.status" />
+                <div class="flex flex-col items-start gap-1">
+                  <StatusBadge :status="item.status" />
+                  <span
+                    v-if="item.has_duplicate_reference || item.has_duplicate_receipt"
+                    class="inline-flex items-center rounded-full border border-status-processing-fg/30 bg-status-processing-bg px-2 py-0.5 text-[10px] font-bold text-status-processing-fg"
+                  >
+                    {{ item.has_duplicate_receipt ? 'Matching Receipt' : 'Matching Ref #' }}
+                  </span>
+                </div>
               </td>
               <td class="px-4 py-3.5 text-xs text-muted-foreground">
                 {{ formatManilaDateTime(item.submission?.submitted_at || item.created_at) }}
@@ -282,7 +290,7 @@ onMounted(() => {
             </div>
             <StatusBadge :status="item.status" />
           </div>
-          <div class="mt-2.5">
+          <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
             <span
               class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               :class="
@@ -292,6 +300,12 @@ onMounted(() => {
               "
             >
               {{ item.expense_category_name || 'Where Needed Most (General Fund)' }}
+            </span>
+            <span
+              v-if="item.has_duplicate_reference || item.has_duplicate_receipt"
+              class="inline-flex items-center rounded-full border border-status-processing-fg/30 bg-status-processing-bg px-2 py-0.5 text-[10px] font-bold text-status-processing-fg"
+            >
+              {{ item.has_duplicate_receipt ? 'Matching Receipt' : 'Matching Ref #' }}
             </span>
           </div>
           <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">

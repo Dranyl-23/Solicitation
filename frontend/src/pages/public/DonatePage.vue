@@ -420,12 +420,12 @@ function validateBeforeSubmit(): FieldErrors {
     errors.submitted_amount = ['Enter a valid PHP amount of at least 1.00 (up to 2 decimal places).']
   }
 
-  if (donorReferenceNumber.value.trim().length < 3) {
-    errors.donor_reference_number = ['Enter the transfer reference number from your receipt (at least 3 characters).']
+  if (donorReferenceNumber.value.trim().length < 3 || (donorReferenceNumber.value.match(/[A-Za-z0-9]/g)?.length ?? 0) < 3) {
+    errors.donor_reference_number = ['Enter the real reference number from your receipt (at least 3 letters or numbers).']
   }
 
   if (!receiptFile.value) {
-    errors.receipt = ['Upload a receipt screenshot (JPG, PNG, WebP) or bank transfer PDF (up to 5 MB).']
+    errors.receipt = ['Upload a receipt screenshot (JPG, PNG, WebP) or PDF (up to 5 MB).']
   }
 
   if (donorEmail.value.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail.value.trim())) {
@@ -436,13 +436,14 @@ function validateBeforeSubmit(): FieldErrors {
 }
 
 async function handleSubmit(): Promise<void> {
+  if (submitting.value) return
   submitErrorSummary.value = null
   fieldErrors.value = {}
 
   const clientErrors = validateBeforeSubmit()
   if (Object.keys(clientErrors).length > 0) {
     fieldErrors.value = clientErrors
-    submitErrorSummary.value = 'Please fix the highlighted fields before submitting your proof.'
+    submitErrorSummary.value = 'Please fix the highlighted fields before sending your receipt.'
     return
   }
 
@@ -514,11 +515,17 @@ async function handleSubmit(): Promise<void> {
   } catch (err) {
     // Preserve all user inputs on failure per UI UX Pro Max Form UX rules.
     if (err instanceof ApiError) {
-      submitErrorSummary.value = err.message
-      fieldErrors.value = err.fieldErrors
+      if (err.status === 429) {
+        submitErrorSummary.value =
+          'Too many receipt uploads in a short time. Please wait a minute before trying again.'
+        fieldErrors.value = {}
+      } else {
+        submitErrorSummary.value = err.message
+        fieldErrors.value = err.fieldErrors
+      }
     } else {
       submitErrorSummary.value =
-        'Unable to submit your proof right now. Please check your connection and try again.'
+        'Unable to send your receipt right now. Please check your internet connection and try again.'
     }
   } finally {
     submitting.value = false
