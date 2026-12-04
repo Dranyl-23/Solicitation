@@ -24,6 +24,7 @@ Route::prefix('public')->group(function (): void {
     Route::get('/payment-methods', [PublicOverviewController::class, 'paymentMethods']);
     Route::get('/expense-categories', [PublicOverviewController::class, 'expenseCategories']);
     Route::get('/expenses', [PublicOverviewController::class, 'expenses']);
+    Route::get('/expenses/{expense}/proof', [PublicOverviewController::class, 'expenseProof']);
     Route::get('/supporters', [PublicOverviewController::class, 'supporters']);
 
     Route::post('/donations', [PublicDonationController::class, 'store'])
@@ -81,7 +82,9 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'owner'])->group(function ()
 
     Route::get('/expenses', [ExpenseController::class, 'index']);
     Route::post('/expenses', [ExpenseController::class, 'store']);
+    Route::get('/expenses/{expense}/proof', [ExpenseController::class, 'proof']);
     Route::patch('/expenses/{expense}', [ExpenseController::class, 'update']);
+    Route::post('/expenses/{expense}', [ExpenseController::class, 'update']); // multipart form upload support
     Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy']);
 
     Route::get('/audit-logs', [AuditLogController::class, 'index']);

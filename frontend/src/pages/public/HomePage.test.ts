@@ -213,4 +213,76 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
     expect(supportersSection.text()).toContain('Carlo Mendoza')
     expect(supportersSection.text()).toContain('General Fund')
   })
+
+  it('shows View Receipt and View Price Proof buttons and opens preview modal for public expense documents', async () => {
+    vi.mocked(publicApi.getExpenses).mockResolvedValueOnce({
+      data: [
+        {
+          id: 10,
+          expense_category_id: 1,
+          category_name: 'Educational Tour',
+          title: 'Airline Fare',
+          description: 'Roundtrip flight booking',
+          planned_amount: '20000.00',
+          actual_amount: '20579.00',
+          currency: 'PHP',
+          status: 'paid',
+          incurred_at: '2027-01-25',
+          has_public_proof: true,
+          proof_mime_type: 'image/png',
+          proof_url: '/api/public/expenses/10/proof',
+        },
+        {
+          id: 11,
+          expense_category_id: 2,
+          category_name: 'Regalia',
+          title: 'Graduation Toga',
+          description: 'School quotation',
+          planned_amount: '3500.00',
+          actual_amount: null,
+          currency: 'PHP',
+          status: 'planned',
+          incurred_at: '2027-05-10',
+          has_public_proof: true,
+          proof_mime_type: 'image/png',
+          proof_url: '/api/public/expenses/11/proof',
+        },
+      ],
+      summary: {
+        planned_total: '23500.00',
+        actual_paid_total: '20579.00',
+        currency: 'PHP',
+      },
+    })
+
+    const router = makeRouter()
+    await router.push('/')
+    await router.isReady()
+
+    const wrapper = mount(HomePage, {
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('View Receipt')
+    expect(wrapper.text()).toContain('View Price Proof')
+
+    const viewReceiptBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('View Receipt'))
+    expect(viewReceiptBtn).toBeDefined()
+
+    await viewReceiptBtn!.trigger('click')
+    await flushPromises()
+
+    const dialog = document.querySelector('[role="dialog"]')
+    expect(dialog).not.toBeNull()
+    expect(dialog?.textContent).toContain('Airline Fare')
+    expect(dialog?.querySelector('img[src="/api/public/expenses/10/proof"]')).not.toBeNull()
+
+    const closeBtn = dialog?.querySelector('button[aria-label="Close supporting proof preview"]') as HTMLButtonElement | null
+    closeBtn?.click()
+    await flushPromises()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
 })

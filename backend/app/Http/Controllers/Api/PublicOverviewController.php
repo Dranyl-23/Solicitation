@@ -15,7 +15,10 @@ use App\Models\FundraisingExpense;
 use App\Models\PaymentMethod;
 use App\Models\SiteSetting;
 use App\Services\FundraisingProgressService;
+use App\Services\ReceiptStorageService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicOverviewController extends Controller
 {
@@ -86,6 +89,33 @@ class PublicOverviewController extends Controller
                 'currency' => 'PHP',
             ],
         ]);
+    }
+
+    public function expenseProof(
+        Request $request,
+        FundraisingExpense $expense,
+        ReceiptStorageService $receiptStorage,
+    ): StreamedResponse {
+        if (
+            ! $expense->hasPublicProof()
+            || $expense->proof_disk === null
+            || $expense->proof_path === null
+            || $expense->proof_mime_type === null
+        ) {
+            abort(404, 'Supporting proof document is not publicly available.');
+        }
+
+        $ext = $expense->proof_original_ext ?: 'bin';
+        $filename = "graduation-expense-{$expense->id}.{$ext}";
+
+        return $receiptStorage->streamPrivateReceipt(
+            disk: $expense->proof_disk,
+            path: $expense->proof_path,
+            mimeType: $expense->proof_mime_type,
+            downloadFilename: $filename,
+            forceDownload: $request->boolean('download'),
+            isPublic: true,
+        );
     }
 
     public function supporters(): JsonResponse

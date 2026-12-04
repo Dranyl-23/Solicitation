@@ -9,6 +9,7 @@ import {
   ChevronDownIcon,
   ClockIcon,
   DocumentCheckIcon,
+  DocumentTextIcon,
   EyeSlashIcon,
   LockClosedIcon,
   ShieldCheckIcon,
@@ -23,12 +24,20 @@ import {
   useGsapScope,
 } from '@/composables/useGsapMotion'
 import { useSiteStore } from '@/stores/site'
+import type { PublicExpenseItem } from '@/types/domain'
 import { formatManilaDate, formatPhp } from '@/utils/format'
 
 const siteStore = useSiteStore()
 const pageRef = ref<HTMLElement | null>(null)
 const capIllustrationUrl = '/email/hero-graduation-cap.jpg'
 const isPortraitPhoto = ref(false)
+const activeProofExpense = ref<PublicExpenseItem | null>(null)
+
+function handleProofModalKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && activeProofExpense.value) {
+    activeProofExpense.value = null
+  }
+}
 
 function handlePortraitLoad(event: Event): void {
   const img = event.target as HTMLImageElement | null
@@ -249,10 +258,12 @@ useGsapScope(pageRef, ({ root, reducedMotion }) => {
 })
 
 onMounted(() => {
+  window.addEventListener('keydown', handleProofModalKeydown)
   void siteStore.loadPublicOverview()
 })
 
 onUnmounted(() => {
+  window.removeEventListener('keydown', handleProofModalKeydown)
   percentTween?.kill()
 })
 </script>
@@ -1010,6 +1021,16 @@ onUnmounted(() => {
                         {{ expenseCompletionPercent(item.planned_amount, item.actual_amount) }}% of plan
                       </span>
                     </div>
+                    <div v-if="item.has_public_proof && item.proof_url" class="mt-2.5">
+                      <button
+                        type="button"
+                        class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-ink-dark hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        @click="activeProofExpense = item"
+                      >
+                        <DocumentTextIcon class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                        <span>{{ item.status === 'paid' ? 'View Receipt' : 'View Price Proof' }}</span>
+                      </button>
+                    </div>
                   </td>
                   <td class="px-5 py-4.5 text-right align-top font-mono text-foreground tabular-nums">
                     {{ formatPhp(item.planned_amount) }}
@@ -1102,6 +1123,16 @@ onUnmounted(() => {
                   </dd>
                 </div>
               </dl>
+              <div v-if="item.has_public_proof && item.proof_url" class="mt-3.5 border-t border-border/70 pt-3">
+                <button
+                  type="button"
+                  class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:border-ink-dark hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  @click="activeProofExpense = item"
+                >
+                  <DocumentTextIcon class="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span>{{ item.status === 'paid' ? 'View Receipt' : 'View Price Proof' }}</span>
+                </button>
+              </div>
             </article>
           </div>
         </div>
@@ -1317,5 +1348,77 @@ onUnmounted(() => {
         </div>
       </div>
     </section>
+
+    <!-- Public Expense Supporting Proof / Receipt Preview Modal -->
+    <Teleport to="body">
+      <div
+        v-if="activeProofExpense && activeProofExpense.proof_url"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="`Supporting document for ${activeProofExpense.title}`"
+      >
+        <div
+          class="glass-scrim fixed inset-0"
+          aria-hidden="true"
+          @click="activeProofExpense = null"
+        />
+        <div class="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[26px] border border-border bg-card shadow-2xl">
+          <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold tracking-wider text-accent uppercase">
+                {{ activeProofExpense.category_name }} &middot; {{ activeProofExpense.status === 'paid' ? 'Official Receipt' : 'Price Proof / Estimate' }}
+              </p>
+              <h3 class="mt-0.5 truncate text-lg font-semibold text-foreground">
+                {{ activeProofExpense.title }}
+              </h3>
+              <p class="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
+                Planned: {{ formatPhp(activeProofExpense.planned_amount) }}
+                <template v-if="activeProofExpense.actual_amount !== null">
+                  &middot; Actual Paid: {{ formatPhp(activeProofExpense.actual_amount) }}
+                </template>
+                <template v-if="activeProofExpense.incurred_at">
+                  &middot; {{ formatManilaDate(activeProofExpense.incurred_at) }}
+                </template>
+              </p>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+              <a
+                :href="activeProofExpense.proof_url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-overtake-outline inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-foreground"
+              >
+                <span>Open Full</span>
+                <ArrowUpRightIcon class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                aria-label="Close supporting proof preview"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                @click="activeProofExpense = null"
+              >
+                <XMarkIcon class="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-auto bg-surface-subtle p-4 sm:p-6">
+            <iframe
+              v-if="activeProofExpense.proof_mime_type === 'application/pdf'"
+              :src="activeProofExpense.proof_url"
+              :title="`Supporting PDF for ${activeProofExpense.title}`"
+              class="h-[68vh] w-full rounded-2xl border border-border bg-card"
+            />
+            <img
+              v-else
+              :src="activeProofExpense.proof_url"
+              :alt="`Supporting document for ${activeProofExpense.title}`"
+              class="mx-auto max-h-[68vh] w-auto rounded-2xl border border-border bg-card object-contain"
+            />
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>

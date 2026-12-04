@@ -9,6 +9,7 @@ use App\Mail\OwnerNewDonationAlertMail;
 use App\Models\Donation;
 use App\Models\PaymentMethod;
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -92,7 +93,9 @@ class PublicDonationSubmissionTest extends TestCase
         $this->assertNotNull($submission);
         $this->assertSame('receipts', $submission->receipt_disk);
         $this->assertStringNotContainsString('gcash-proof', $submission->receipt_path);
-        Storage::disk('receipts')->assertExists($submission->receipt_path);
+        /** @var FilesystemAdapter $receiptsDisk */
+        $receiptsDisk = Storage::disk('receipts');
+        $receiptsDisk->assertExists($submission->receipt_path);
         $this->assertEmpty(Storage::disk('public')->allFiles());
 
         // Public progress MUST still be 0.00

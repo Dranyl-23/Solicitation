@@ -62,6 +62,9 @@ export interface PublicExpenseItem {
   currency: 'PHP'
   status: ExpenseStatus
   incurred_at: string | null
+  has_public_proof?: boolean
+  proof_mime_type?: string | null
+  proof_url?: string | null
 }
 
 export interface PublicExpensesResponse {
@@ -217,6 +220,11 @@ export interface AdminExpense {
   status: ExpenseStatus
   incurred_at: string | null
   is_public: boolean
+  has_proof: boolean
+  proof_is_public: boolean
+  proof_mime_type: string | null
+  proof_size_bytes: number | null
+  proof_stream_url: string | null
   sort_order: number
   created_at: string | null
   updated_at: string | null

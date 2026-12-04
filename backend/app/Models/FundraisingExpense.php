@@ -18,6 +18,12 @@ class FundraisingExpense extends Model
         'status',
         'incurred_at',
         'is_public',
+        'proof_disk',
+        'proof_path',
+        'proof_mime_type',
+        'proof_size_bytes',
+        'proof_original_ext',
+        'proof_is_public',
         'sort_order',
     ];
 
@@ -29,8 +35,20 @@ class FundraisingExpense extends Model
             'status' => ExpenseStatus::class,
             'incurred_at' => 'date',
             'is_public' => 'boolean',
+            'proof_size_bytes' => 'integer',
+            'proof_is_public' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    public function hasProof(): bool
+    {
+        return $this->proof_path !== null && $this->proof_path !== '';
+    }
+
+    public function hasPublicProof(): bool
+    {
+        return $this->is_public && $this->proof_is_public && $this->hasProof();
     }
 
     /** @return BelongsTo<ExpenseCategory, $this> */

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -42,7 +43,7 @@ class ReceiptStorageService
      *
      * @return array{disk: string, path: string, mime_type: string, size_bytes: int, original_ext: string}
      */
-    public function storePrivateReceipt(UploadedFile $file, string $field = 'receipt'): array
+    public function storePrivateReceipt(UploadedFile $file, string $field = 'receipt', string $prefix = ''): array
     {
         $realPath = $file->getRealPath();
         if (! $file->isValid() || $realPath === false || ! is_file($realPath)) {
@@ -73,7 +74,9 @@ class ReceiptStorageService
             $disk = 'receipts';
         }
 
-        $directory = now('UTC')->format('Y/m');
+        $dateDir = now('UTC')->format('Y/m');
+        $cleanPrefix = trim($prefix, '/');
+        $directory = $cleanPrefix !== '' ? "{$cleanPrefix}/{$dateDir}" : $dateDir;
         $filename = Str::uuid()->toString().'.'.$canonicalExt;
         $storedPath = Storage::disk($disk)->putFileAs($directory, $file, $filename);
 
@@ -148,7 +151,9 @@ class ReceiptStorageService
         string $mimeType,
         string $downloadFilename,
         bool $forceDownload = false,
+        bool $isPublic = false,
     ): StreamedResponse {
+        /** @var FilesystemAdapter $storage */
         $storage = Storage::disk($disk);
 
         if (! $storage->exists($path)) {
@@ -157,12 +162,15 @@ class ReceiptStorageService
 
         $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $downloadFilename) ?: 'receipt';
         $disposition = $forceDownload ? 'attachment' : 'inline';
+        $cacheControl = $isPublic
+            ? 'public, max-age=300'
+            : 'private, no-store, max-age=0';
 
         return $storage->response($path, $safeName, [
             'Content-Type' => $mimeType,
             'Content-Disposition' => "{$disposition}; filename=\"{$safeName}\"",
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store, max-age=0',
+            'Cache-Control' => $cacheControl,
         ]);
     }
 

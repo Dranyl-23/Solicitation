@@ -14,6 +14,8 @@ class PublicExpenseResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        $hasPublicProof = $this->hasPublicProof();
+
         return [
             'id' => $this->id,
             'expense_category_id' => $this->expense_category_id,
@@ -27,6 +29,9 @@ class PublicExpenseResource extends JsonResource
             'currency' => $this->currency,
             'status' => $this->status->value,
             'incurred_at' => $this->incurred_at?->toDateString(),
+            'has_public_proof' => $hasPublicProof,
+            'proof_mime_type' => $hasPublicProof ? $this->proof_mime_type : null,
+            'proof_url' => $hasPublicProof ? "/api/public/expenses/{$this->id}/proof" : null,
         ];
     }
 }

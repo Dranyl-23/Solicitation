@@ -8,7 +8,6 @@ import type {
   AdminPaymentMethod,
   AdminUser,
   DonationStatus,
-  ExpenseStatus,
   PaginatedResponse,
   PublicSiteSettings,
 } from '@/types/domain'
@@ -168,41 +167,20 @@ export const adminApi = {
     return res.data
   },
 
-  async createExpense(payload: {
-    expense_category_id: number
-    title: string
-    description?: string | null
-    planned_amount: string
-    actual_amount?: string | null
-    status: ExpenseStatus
-    incurred_at?: string | null
-    is_public: boolean
-    sort_order?: number
-  }): Promise<AdminExpense> {
+  async createExpense(formData: FormData): Promise<AdminExpense> {
     const res = await apiRequest<{ data: AdminExpense }>('/api/admin/expenses', {
       method: 'POST',
-      body: payload,
+      body: formData,
+      isFormData: true,
     })
     return res.data
   },
 
-  async updateExpense(
-    id: number,
-    payload: {
-      expense_category_id: number
-      title: string
-      description?: string | null
-      planned_amount: string
-      actual_amount?: string | null
-      status: ExpenseStatus
-      incurred_at?: string | null
-      is_public: boolean
-      sort_order?: number
-    },
-  ): Promise<AdminExpense> {
+  async updateExpense(id: number, formData: FormData): Promise<AdminExpense> {
     const res = await apiRequest<{ data: AdminExpense }>(`/api/admin/expenses/${id}`, {
-      method: 'PATCH',
-      body: payload,
+      method: 'POST',
+      body: formData,
+      isFormData: true,
     })
     return res.data
   },
