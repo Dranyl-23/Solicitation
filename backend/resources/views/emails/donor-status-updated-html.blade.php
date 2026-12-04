@@ -68,6 +68,12 @@
               <td style="padding:3px 0;font-weight:700;color:#166534;">PHP {{ number_format((float) $donation->verified_amount, 2) }}</td>
             </tr>
           @endif
+          @if ($donation->expenseCategory)
+            <tr>
+              <td style="padding:3px 0;color:#55595a;">Preferred Category</td>
+              <td style="padding:3px 0;font-weight:600;">{{ $donation->expenseCategory->name }}</td>
+            </tr>
+          @endif
           @if ($isRejected && $donation->rejection_reason)
             <tr>
               <td style="padding:3px 0;color:#55595a;vertical-align:top;">Note</td>

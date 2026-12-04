@@ -22,6 +22,7 @@ class PublicSupporterResource extends JsonResource
             'display_name' => $this->donor_name,
             'verified_amount' => number_format((float) $this->verified_amount, 2, '.', ''),
             'currency' => $this->currency,
+            'category_name' => $this->expenseCategory?->name,
             'verified_at' => $this->verified_at?->toIso8601String(),
         ];
     }

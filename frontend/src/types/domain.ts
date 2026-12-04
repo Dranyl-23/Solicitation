@@ -44,6 +44,13 @@ export interface PublicPaymentMethod {
   qr_image_url: string | null
 }
 
+export interface PublicExpenseCategory {
+  id: number
+  name: string
+  slug: string
+  description: string | null
+}
+
 export interface PublicExpenseItem {
   id: number
   expense_category_id: number
@@ -71,6 +78,7 @@ export interface PublicSupporter {
   display_name: string
   verified_amount: string
   currency: 'PHP'
+  category_name: string | null
   verified_at: string | null
 }
 
@@ -80,6 +88,8 @@ export interface PublicDonationConfirmation {
   status_label: string
   submitted_amount: string
   currency: 'PHP'
+  expense_category_id: number | null
+  expense_category_name: string | null
   payment_method_name: string | null
   submitted_at: string | null
 }
@@ -123,6 +133,8 @@ export interface AdminDonation {
   verified_amount: string | null
   currency: 'PHP'
   status: DonationStatus
+  expense_category_id: number | null
+  expense_category_name: string | null
   donor_name: string | null
   donor_email: string | null
   donor_message: string | null
@@ -137,6 +149,18 @@ export interface AdminDonation {
   updated_at: string | null
   has_duplicate_reference: boolean
   submission: AdminPaymentSubmission | null
+}
+
+export interface AdminCategoryBreakdownItem {
+  expense_category_id: number | null
+  category_name: string
+  is_general: boolean
+  planned_total: string | null
+  actual_paid_total: string | null
+  verified_total: string
+  verified_count: number
+  processing_total: string
+  processing_count: number
 }
 
 export interface AdminFinancialSummary {
@@ -161,6 +185,7 @@ export interface AdminFinancialSummary {
 
 export interface AdminDashboardData {
   summary: AdminFinancialSummary
+  category_breakdown: AdminCategoryBreakdownItem[]
   recent_processing: AdminDonation[]
 }
 

@@ -22,6 +22,7 @@ Route::prefix('public')->group(function (): void {
     Route::get('/settings', [PublicOverviewController::class, 'settings']);
     Route::get('/progress', [PublicOverviewController::class, 'progress']);
     Route::get('/payment-methods', [PublicOverviewController::class, 'paymentMethods']);
+    Route::get('/expense-categories', [PublicOverviewController::class, 'expenseCategories']);
     Route::get('/expenses', [PublicOverviewController::class, 'expenses']);
     Route::get('/supporters', [PublicOverviewController::class, 'supporters']);
 
@@ -58,6 +59,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'owner'])->group(function ()
     Route::get('/donations', [DonationController::class, 'index']);
     Route::get('/donations/{donation}', [DonationController::class, 'show']);
     Route::get('/donations/{donation}/receipt', [DonationController::class, 'receipt']);
+    Route::patch('/donations/{donation}/category', [DonationController::class, 'updateCategory']);
     Route::patch('/donations/{donation}/verify', [DonationController::class, 'verify']);
     Route::patch('/donations/{donation}/reject', [DonationController::class, 'reject']);
     Route::patch('/donations/{donation}/refund', [DonationController::class, 'refund']);

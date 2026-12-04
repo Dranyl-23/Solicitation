@@ -3,6 +3,9 @@ Hello{{ $donation->donor_name && ! $donation->is_anonymous ? ' ' . $donation->do
 Here is an update on your contribution to My Graduation Journey.
 
 Reference Code: {{ $donation->reference_code }}
+@if ($donation->expenseCategory)
+Preferred Category: {{ $donation->expenseCategory->name }}
+@endif
 @if ($donation->status === \App\Enums\DonationStatus::Verified)
 Status: Payment Verified
 Verified Amount: PHP {{ number_format((float) $donation->verified_amount, 2) }}

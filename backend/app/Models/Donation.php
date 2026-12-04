@@ -17,6 +17,7 @@ class Donation extends Model
         'verified_amount',
         'currency',
         'status',
+        'expense_category_id',
         'donor_name',
         'donor_email',
         'donor_message',
@@ -62,6 +63,12 @@ class Donation extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /** @return BelongsTo<ExpenseCategory, $this> */
+    public function expenseCategory(): BelongsTo
+    {
+        return $this->belongsTo(ExpenseCategory::class, 'expense_category_id');
     }
 
     /** @param Builder<self> $query */

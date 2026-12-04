@@ -2,6 +2,7 @@ import { apiRequest } from '@/api/http'
 import type {
   FundraisingProgress,
   PublicDonationConfirmation,
+  PublicExpenseCategory,
   PublicExpensesResponse,
   PublicPaymentMethod,
   PublicSiteSettings,
@@ -21,6 +22,11 @@ export const publicApi = {
 
   async getPaymentMethods(): Promise<PublicPaymentMethod[]> {
     const res = await apiRequest<{ data: PublicPaymentMethod[] }>('/api/public/payment-methods')
+    return res.data
+  },
+
+  async getExpenseCategories(): Promise<PublicExpenseCategory[]> {
+    const res = await apiRequest<{ data: PublicExpenseCategory[] }>('/api/public/expense-categories')
     return res.data
   },
 

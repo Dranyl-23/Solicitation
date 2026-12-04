@@ -199,6 +199,157 @@ onUnmounted(() => {
       </article>
     </section>
 
+    <!-- Verified Support by Category Breakdown -->
+    <section
+      v-if="dashboard && dashboard.category_breakdown && dashboard.category_breakdown.length > 0"
+      aria-labelledby="category-breakdown-heading"
+      class="space-y-4"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="category-breakdown-heading" class="text-2xl font-semibold tracking-[-0.025em] text-foreground">
+            Verified Support by Category
+          </h2>
+          <p class="mt-1 text-xs text-muted-foreground sm:text-sm">
+            Compares planned graduation expenses against owner-verified gifts tagged by donors (reconciled 100% with Verified Net Raised).
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop Category Ledger -->
+      <div class="hidden overflow-x-auto rounded-[24px] border border-border bg-card md:block">
+        <table class="w-full min-w-170 border-collapse text-left text-sm">
+          <thead class="border-b border-border bg-surface-subtle text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <tr>
+              <th scope="col" class="px-5 py-3.5">Category</th>
+              <th scope="col" class="px-4 py-3.5 text-right">Planned Expense</th>
+              <th scope="col" class="px-4 py-3.5 text-right">Actual Paid</th>
+              <th scope="col" class="px-4 py-3.5 text-right">Verified Support</th>
+              <th scope="col" class="px-4 py-3.5 text-right">In Review</th>
+              <th scope="col" class="px-5 py-3.5 text-right">Queue</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border/70">
+            <tr
+              v-for="row in dashboard.category_breakdown"
+              :key="row.expense_category_id ?? 'general'"
+              class="transition-colors hover:bg-surface-subtle/50"
+            >
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-foreground">{{ row.category_name }}</span>
+                  <span
+                    v-if="row.is_general"
+                    class="rounded-full bg-surface-subtle px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground"
+                  >
+                    Unassigned
+                  </span>
+                </div>
+              </td>
+              <td class="px-4 py-3.5 text-right font-mono text-muted-foreground tabular-nums">
+                {{ row.planned_total !== null ? formatPhp(row.planned_total) : '—' }}
+              </td>
+              <td class="px-4 py-3.5 text-right font-mono text-muted-foreground tabular-nums">
+                {{ row.actual_paid_total !== null ? formatPhp(row.actual_paid_total) : '—' }}
+              </td>
+              <td class="px-4 py-3.5 text-right tabular-nums">
+                <span class="font-mono font-bold text-foreground">{{ formatPhp(row.verified_total) }}</span>
+                <span class="block text-[11px] text-muted-foreground">
+                  {{ row.verified_count }} verified
+                </span>
+              </td>
+              <td class="px-4 py-3.5 text-right tabular-nums">
+                <template v-if="row.processing_count > 0">
+                  <span class="font-mono font-semibold text-status-processing-fg">
+                    {{ formatPhp(row.processing_total) }}
+                  </span>
+                  <span class="block text-[11px] text-muted-foreground">
+                    {{ row.processing_count }} pending
+                  </span>
+                </template>
+                <span v-else class="font-mono text-muted-foreground">—</span>
+              </td>
+              <td class="px-5 py-3.5 text-right">
+                <RouterLink
+                  :to="`/admin/donations?category=${row.expense_category_id ?? 'general'}`"
+                  class="btn-overtake-outline inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <span>View</span>
+                  <ArrowUpRightIcon class="h-3.5 w-3.5" aria-hidden="true" />
+                </RouterLink>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="border-t-2 border-border bg-surface-subtle/80 text-xs font-bold text-foreground">
+            <tr>
+              <td class="px-5 py-3.5 uppercase tracking-wider">Reconciled Total</td>
+              <td class="px-4 py-3.5 text-right font-mono tabular-nums">
+                {{ formatPhp(dashboard.summary.expenses_planned_total) }}
+              </td>
+              <td class="px-4 py-3.5 text-right font-mono tabular-nums">
+                {{ formatPhp(dashboard.summary.expenses_actual_paid_total) }}
+              </td>
+              <td class="px-4 py-3.5 text-right font-mono tabular-nums">
+                {{ formatPhp(dashboard.summary.verified_net_raised) }}
+                <span class="block font-sans text-[11px] font-medium text-muted-foreground">
+                  {{ dashboard.summary.verified_count }} verified
+                </span>
+              </td>
+              <td class="px-4 py-3.5 text-right font-mono tabular-nums">
+                {{ formatPhp(dashboard.summary.processing_total) }}
+                <span class="block font-sans text-[11px] font-medium text-muted-foreground">
+                  {{ dashboard.summary.processing_count }} pending
+                </span>
+              </td>
+              <td class="px-5 py-3.5" />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Mobile Category Cards -->
+      <div class="space-y-3 md:hidden">
+        <article
+          v-for="row in dashboard.category_breakdown"
+          :key="row.expense_category_id ?? 'general'"
+          class="rounded-[22px] bg-surface-subtle p-4.5"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-foreground">{{ row.category_name }}</p>
+              <p class="text-xs text-muted-foreground">
+                {{ row.verified_count }} verified
+                <template v-if="row.processing_count > 0">
+                  &middot; {{ row.processing_count }} in review
+                </template>
+              </p>
+            </div>
+            <RouterLink
+              :to="`/admin/donations?category=${row.expense_category_id ?? 'general'}`"
+              class="btn-overtake-outline inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-card px-3 text-xs font-semibold"
+            >
+              <span>View</span>
+              <ArrowUpRightIcon class="h-3.5 w-3.5" aria-hidden="true" />
+            </RouterLink>
+          </div>
+          <dl class="mt-3 grid grid-cols-2 gap-2.5 border-t border-border/70 pt-3 text-xs">
+            <div>
+              <dt class="text-muted-foreground">Verified Support</dt>
+              <dd class="font-mono font-bold text-foreground tabular-nums">
+                {{ formatPhp(row.verified_total) }}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-muted-foreground">Planned Expense</dt>
+              <dd class="font-mono font-semibold text-muted-foreground tabular-nums">
+                {{ row.planned_total !== null ? formatPhp(row.planned_total) : '—' }}
+              </dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
     <!-- Recent Awaiting Verification Queue -->
     <section v-if="dashboard" aria-labelledby="recent-queue-heading" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -246,6 +397,7 @@ onUnmounted(() => {
                   {{ item.reference_code }}
                   <span class="block font-sans text-xs font-normal text-muted-foreground">
                     {{ item.is_anonymous ? 'Anonymous' : item.donor_name || 'Unnamed donor' }}
+                    &middot; {{ item.expense_category_name || 'General Fund' }}
                   </span>
                 </td>
                 <td class="px-5 py-3.5">

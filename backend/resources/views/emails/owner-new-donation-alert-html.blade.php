@@ -35,6 +35,10 @@
             <td style="padding:3px 0;font-weight:600;">{{ $submission->method_name_snapshot }}</td>
           </tr>
           <tr>
+            <td style="padding:3px 0;color:#55595a;">Preferred Category</td>
+            <td style="padding:3px 0;font-weight:600;">{{ $donation->expenseCategory?->name ?? 'Where needed most (General Fund)' }}</td>
+          </tr>
+          <tr>
             <td style="padding:3px 0;color:#55595a;">Submitted At</td>
             <td style="padding:3px 0;">{{ ($submission->submitted_at ?? now())->timezone('Asia/Manila')->format('M d, Y g:i A') }} PHT</td>
           </tr>

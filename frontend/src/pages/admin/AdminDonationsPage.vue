@@ -1,16 +1,25 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { MagnifyingGlassIcon, ArrowUpRightIcon } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
+import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import type { AdminDonation, DonationStatus, PaginationMeta } from '@/types/domain'
+import type {
+  AdminDonation,
+  AdminExpenseCategory,
+  DonationStatus,
+  PaginationMeta,
+} from '@/types/domain'
 import { formatManilaDateTime, formatPhp } from '@/utils/format'
 
+const route = useRoute()
 const donations = ref<AdminDonation[]>([])
+const categories = ref<AdminExpenseCategory[]>([])
 const meta = ref<PaginationMeta>({ current_page: 1, last_page: 1, per_page: 20, total: 0 })
 const statusFilter = ref<DonationStatus | ''>('')
+const categoryFilter = ref<string>('')
 const searchQuery = ref('')
 const loading = ref(true)
 const error = ref<string | null>(null)
@@ -23,14 +32,31 @@ const statusTabs: Array<{ value: DonationStatus | ''; label: string }> = [
   { value: 'refunded', label: 'Refunded' },
 ]
 
+const categoryFilterOptions = computed<SelectOption[]>(() => [
+  { value: '', label: 'All Categories' },
+  { value: 'general', label: 'Where Needed Most (General Fund)' },
+  ...categories.value.map((cat) => ({
+    value: String(cat.id),
+    label: cat.name,
+  })),
+])
+
 async function fetchDonations(page = 1): Promise<void> {
   loading.value = true
   error.value = null
   try {
+    const categoryParam =
+      categoryFilter.value === 'general'
+        ? 'general'
+        : categoryFilter.value !== ''
+          ? Number(categoryFilter.value)
+          : ''
+
     const res = await adminApi.listDonations({
       page,
       per_page: 20,
       status: statusFilter.value,
+      expense_category_id: categoryParam,
       search: searchQuery.value,
     })
     donations.value = res.data
@@ -43,8 +69,21 @@ async function fetchDonations(page = 1): Promise<void> {
   }
 }
 
+async function loadCategories(): Promise<void> {
+  try {
+    categories.value = await adminApi.listExpenseCategories()
+  } catch {
+    categories.value = []
+  }
+}
+
 function selectStatus(status: DonationStatus | ''): void {
   statusFilter.value = status
+  void fetchDonations(1)
+}
+
+function handleCategoryFilterChange(val: string | number): void {
+  categoryFilter.value = String(val)
   void fetchDonations(1)
 }
 
@@ -53,6 +92,11 @@ function handleSearch(): void {
 }
 
 onMounted(() => {
+  const initialCategory = route.query.category
+  if (typeof initialCategory === 'string' && initialCategory.trim() !== '') {
+    categoryFilter.value = initialCategory.trim()
+  }
+  void loadCategories()
   void fetchDonations(1)
 })
 </script>
@@ -77,8 +121,8 @@ onMounted(() => {
       </div>
     </header>
 
-    <!-- Filter Pills & Search -->
-    <div class="flex flex-col gap-3 rounded-[24px] bg-surface-subtle p-4 lg:flex-row lg:items-center lg:justify-between">
+    <!-- Filter Pills, Category Select & Search -->
+    <div class="flex flex-col gap-3 rounded-[24px] bg-surface-subtle p-4 xl:flex-row xl:items-center xl:justify-between">
       <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by donation status">
         <button
           v-for="tab in statusTabs"
@@ -96,28 +140,42 @@ onMounted(() => {
         </button>
       </div>
 
-      <form class="flex w-full gap-2 lg:w-84" @submit.prevent="handleSearch">
-        <label for="donation-search" class="sr-only">Search donations</label>
-        <div class="relative flex-1">
-          <MagnifyingGlassIcon
-            class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
-            id="donation-search"
-            v-model.trim="searchQuery"
-            type="search"
-            placeholder="Code, donor, or transfer ref…"
-            class="glass-input block min-h-11 w-full rounded-full pr-3.5 pl-9 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div class="w-full sm:w-56">
+          <label for="donation-category-filter" class="sr-only">Filter by category</label>
+          <BaseSelect
+            id="donation-category-filter"
+            :model-value="categoryFilter"
+            :options="categoryFilterOptions"
+            placeholder="All Categories"
+            aria-label="Filter by expense category"
+            @update:model-value="handleCategoryFilterChange"
           />
         </div>
-        <button
-          type="submit"
-          class="btn-overtake-dark inline-flex min-h-11 shrink-0 items-center rounded-full px-5 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          Search
-        </button>
-      </form>
+
+        <form class="flex w-full gap-2 sm:w-76" @submit.prevent="handleSearch">
+          <label for="donation-search" class="sr-only">Search donations</label>
+          <div class="relative flex-1">
+            <MagnifyingGlassIcon
+              class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              id="donation-search"
+              v-model.trim="searchQuery"
+              type="search"
+              placeholder="Code, donor, or transfer ref…"
+              class="glass-input block min-h-11 w-full rounded-full pr-3.5 pl-9 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            class="btn-overtake-dark inline-flex min-h-11 shrink-0 items-center rounded-full px-5 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            Search
+          </button>
+        </form>
+      </div>
     </div>
 
     <div
@@ -135,7 +193,7 @@ onMounted(() => {
     <EmptyState
       v-else-if="donations.length === 0"
       title="No matching donations"
-      description="Try clearing your search query or switching to a different status filter."
+      description="Try clearing your search query or switching to a different status or category filter."
     />
 
     <template v-else>
@@ -145,6 +203,7 @@ onMounted(() => {
           <thead class="border-b border-border bg-surface-subtle text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             <tr>
               <th scope="col" class="px-5 py-3.5">Reference &amp; Donor</th>
+              <th scope="col" class="px-4 py-3.5">Category</th>
               <th scope="col" class="px-4 py-3.5">Channel &amp; Ref #</th>
               <th scope="col" class="px-4 py-3.5 text-right">Submitted</th>
               <th scope="col" class="px-4 py-3.5 text-right">Verified</th>
@@ -162,6 +221,18 @@ onMounted(() => {
                 <p class="text-xs text-muted-foreground">
                   {{ item.is_anonymous ? 'Anonymous' : item.donor_name || 'Unnamed donor' }}
                 </p>
+              </td>
+              <td class="px-4 py-3.5">
+                <span
+                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                  :class="
+                    item.expense_category_name
+                      ? 'bg-overtake-butter/75 text-ink-dark'
+                      : 'bg-surface-subtle text-muted-foreground'
+                  "
+                >
+                  {{ item.expense_category_name || 'General Fund' }}
+                </span>
               </td>
               <td class="px-4 py-3.5">
                 <p class="font-semibold text-foreground">{{ item.submission?.method_name || '—' }}</p>
@@ -210,6 +281,18 @@ onMounted(() => {
               </p>
             </div>
             <StatusBadge :status="item.status" />
+          </div>
+          <div class="mt-2.5">
+            <span
+              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              :class="
+                item.expense_category_name
+                  ? 'bg-overtake-butter/75 text-ink-dark'
+                  : 'bg-card text-muted-foreground'
+              "
+            >
+              {{ item.expense_category_name || 'Where Needed Most (General Fund)' }}
+            </span>
           </div>
           <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div>

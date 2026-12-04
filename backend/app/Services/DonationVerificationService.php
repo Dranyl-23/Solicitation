@@ -6,6 +6,7 @@ use App\Enums\DonationStatus;
 use App\Mail\DonorStatusUpdatedMail;
 use App\Models\AuditLog;
 use App\Models\Donation;
+use App\Models\ExpenseCategory;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -96,7 +97,7 @@ class DonationVerificationService
                 userAgent: $userAgent,
             );
 
-            return $locked->fresh(['latestSubmission', 'verifier']);
+            return $locked->fresh(['latestSubmission', 'verifier', 'expenseCategory']);
         });
 
         $this->notifyDonorIfEmailPresent($updated);
@@ -163,7 +164,7 @@ class DonationVerificationService
                 userAgent: $userAgent,
             );
 
-            return $locked->fresh(['latestSubmission', 'verifier']);
+            return $locked->fresh(['latestSubmission', 'verifier', 'expenseCategory']);
         });
 
         $this->notifyDonorIfEmailPresent($updated);
@@ -227,12 +228,73 @@ class DonationVerificationService
                 userAgent: $userAgent,
             );
 
-            return $locked->fresh(['latestSubmission', 'verifier']);
+            return $locked->fresh(['latestSubmission', 'verifier', 'expenseCategory']);
         });
 
         $this->notifyDonorIfEmailPresent($updated);
 
         return $updated;
+    }
+
+    public function updateCategory(
+        Donation $donation,
+        User $owner,
+        ?int $expenseCategoryId,
+        ?string $reason = null,
+        ?string $ipAddress = null,
+        ?string $userAgent = null,
+    ): Donation {
+        $trimmedReason = $reason !== null && trim($reason) !== '' ? trim($reason) : null;
+
+        return DB::transaction(function () use (
+            $donation,
+            $owner,
+            $expenseCategoryId,
+            $trimmedReason,
+            $ipAddress,
+            $userAgent,
+        ): Donation {
+            /** @var Donation $locked */
+            $locked = Donation::query()
+                ->with(['latestSubmission', 'expenseCategory'])
+                ->whereKey($donation->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $newCategory = $expenseCategoryId !== null
+                ? ExpenseCategory::query()->findOrFail($expenseCategoryId)
+                : null;
+
+            $oldCategoryId = $locked->expense_category_id;
+            $oldCategoryName = $locked->expenseCategory?->name;
+
+            if ($oldCategoryId === $expenseCategoryId) {
+                return $locked;
+            }
+
+            $locked->forceFill([
+                'expense_category_id' => $expenseCategoryId,
+            ])->save();
+
+            AuditLog::record(
+                action: 'donation.category_updated',
+                actor: $owner,
+                auditable: $locked,
+                oldValues: [
+                    'expense_category_id' => $oldCategoryId,
+                    'expense_category_name' => $oldCategoryName,
+                ],
+                newValues: [
+                    'expense_category_id' => $expenseCategoryId,
+                    'expense_category_name' => $newCategory?->name,
+                ],
+                reason: $trimmedReason,
+                ipAddress: $ipAddress,
+                userAgent: $userAgent,
+            );
+
+            return $locked->fresh(['latestSubmission', 'verifier', 'expenseCategory']);
+        });
     }
 
     private function notifyDonorIfEmailPresent(Donation $donation): void

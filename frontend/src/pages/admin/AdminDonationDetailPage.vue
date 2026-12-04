@@ -13,20 +13,46 @@ import {
 } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
 import { ApiError, type FieldErrors } from '@/api/http'
+import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import type { AdminDonation } from '@/types/domain'
+import type { AdminDonation, AdminExpenseCategory } from '@/types/domain'
 import { formatManilaDateTime, formatPhp } from '@/utils/format'
 
 const route = useRoute()
 const donationId = computed(() => Number(route.params.id))
 
 const donation = ref<AdminDonation | null>(null)
+const categories = ref<AdminExpenseCategory[]>([])
+const selectedCategoryValue = ref<string>('general')
+const categorySaving = ref(false)
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 const receiptZoomed = ref(false)
 const receiptImageFailed = ref(false)
+
+const categoryOptions = computed<SelectOption[]>(() => [
+  {
+    value: 'general',
+    label: 'Where Needed Most (General Fund)',
+    description: 'General graduation fund allocation',
+  },
+  ...categories.value.map((cat) => ({
+    value: String(cat.id),
+    label: cat.name,
+    description: cat.description ?? undefined,
+  })),
+])
+
+const hasCategoryChanged = computed(() => {
+  if (!donation.value) return false
+  const currentVal =
+    donation.value.expense_category_id !== null
+      ? String(donation.value.expense_category_id)
+      : 'general'
+  return selectedCategoryValue.value !== currentVal
+})
 
 // Action Form State
 const verifiedAmountInput = ref('')
@@ -59,8 +85,14 @@ async function loadDonation(): Promise<void> {
   loadError.value = null
   receiptImageFailed.value = false
   try {
-    const data = await adminApi.getDonation(donationId.value)
+    const [data, categoryList] = await Promise.all([
+      adminApi.getDonation(donationId.value),
+      adminApi.listExpenseCategories().catch(() => []),
+    ])
     donation.value = data
+    categories.value = categoryList
+    selectedCategoryValue.value =
+      data.expense_category_id !== null ? String(data.expense_category_id) : 'general'
     verifiedAmountInput.value = data.verified_amount ?? data.submitted_amount
     verifyNotes.value = data.submission?.owner_notes ?? ''
   } catch (err) {
@@ -68,6 +100,36 @@ async function loadDonation(): Promise<void> {
       err instanceof Error ? err.message : 'Unable to load donation details.'
   } finally {
     loading.value = false
+  }
+}
+
+async function saveCategoryUpdate(): Promise<void> {
+  if (!donation.value || !hasCategoryChanged.value) return
+  categorySaving.value = true
+  actionError.value = null
+  actionFieldErrors.value = {}
+  actionSuccess.value = null
+  try {
+    const nextId =
+      selectedCategoryValue.value === 'general' ? null : Number(selectedCategoryValue.value)
+    const updated = await adminApi.updateDonationCategory(donation.value.id, {
+      expense_category_id: nextId,
+    })
+    donation.value = updated
+    selectedCategoryValue.value =
+      updated.expense_category_id !== null ? String(updated.expense_category_id) : 'general'
+    actionSuccess.value = updated.expense_category_name
+      ? `Category updated to "${updated.expense_category_name}" and recorded in the audit log.`
+      : 'Category updated to "Where Needed Most (General Fund)" and recorded in the audit log.'
+  } catch (err) {
+    if (err instanceof ApiError) {
+      actionError.value = err.message
+      actionFieldErrors.value = err.fieldErrors
+    } else {
+      actionError.value = 'Unable to update donation category right now.'
+    }
+  } finally {
+    categorySaving.value = false
   }
 }
 
@@ -391,6 +453,47 @@ onMounted(() => {
                 </dd>
               </div>
             </dl>
+
+            <div class="mt-4 border-t border-border pt-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="detail-category-select" class="text-xs font-bold text-muted-foreground uppercase">
+                  Preferred Graduation Category
+                </label>
+                <span
+                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                  :class="
+                    donation.expense_category_name
+                      ? 'bg-overtake-butter/75 text-ink-dark'
+                      : 'bg-surface-subtle text-muted-foreground'
+                  "
+                >
+                  {{ donation.expense_category_name || 'Where Needed Most (General Fund)' }}
+                </span>
+              </div>
+              <div class="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div class="flex-1">
+                  <BaseSelect
+                    id="detail-category-select"
+                    :model-value="selectedCategoryValue"
+                    :options="categoryOptions"
+                    aria-label="Assign donation category"
+                    :disabled="categorySaving"
+                    @update:model-value="selectedCategoryValue = String($event)"
+                  />
+                </div>
+                <button
+                  type="button"
+                  :disabled="categorySaving || !hasCategoryChanged"
+                  class="btn-overtake-dark inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-5 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45"
+                  @click="saveCategoryUpdate"
+                >
+                  {{ categorySaving ? 'Saving…' : 'Save Category' }}
+                </button>
+              </div>
+              <p class="mt-1.5 text-xs text-muted-foreground">
+                Reassigning a category does not alter verified amounts and is recorded in the audit log.
+              </p>
+            </div>
 
             <div v-if="donation.donor_message" class="mt-4 border-t border-border pt-4">
               <p class="text-xs font-bold text-muted-foreground uppercase">Donor Note (Private)</p>

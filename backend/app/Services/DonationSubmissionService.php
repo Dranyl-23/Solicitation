@@ -27,6 +27,7 @@ class DonationSubmissionService
      * @param  array{
      *   submitted_amount: string,
      *   payment_method_id: int,
+     *   expense_category_id?: int|null,
      *   donor_reference_number: string,
      *   donor_name?: string|null,
      *   donor_email?: string|null,
@@ -42,6 +43,10 @@ class DonationSubmissionService
             ->whereKey($payload['payment_method_id'])
             ->where('is_active', true)
             ->firstOrFail();
+
+        $expenseCategoryId = isset($payload['expense_category_id']) && $payload['expense_category_id'] !== null
+            ? (int) $payload['expense_category_id']
+            : null;
 
         $storedReceipt = $this->receiptStorage->storePrivateReceipt($receiptFile, 'receipt');
 
@@ -65,6 +70,7 @@ class DonationSubmissionService
             $result = DB::transaction(function () use (
                 $payload,
                 $method,
+                $expenseCategoryId,
                 $storedReceipt,
                 $donorName,
                 $donorEmail,
@@ -78,6 +84,7 @@ class DonationSubmissionService
                     'verified_amount' => null,
                     'currency' => 'PHP',
                     'status' => DonationStatus::Processing,
+                    'expense_category_id' => $expenseCategoryId,
                     'donor_name' => $donorName,
                     'donor_email' => $donorEmail,
                     'donor_message' => $donorMessage,
@@ -100,7 +107,7 @@ class DonationSubmissionService
                 ]);
 
                 return [
-                    'donation' => $donation,
+                    'donation' => $donation->load('expenseCategory'),
                     'submission' => $submission,
                 ];
             });

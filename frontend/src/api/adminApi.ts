@@ -23,12 +23,16 @@ export const adminApi = {
     page?: number
     per_page?: number
     status?: DonationStatus | ''
+    expense_category_id?: number | 'general' | ''
     search?: string
   }): Promise<PaginatedResponse<AdminDonation>> {
     const query = new URLSearchParams()
     if (params.page) query.set('page', String(params.page))
     if (params.per_page) query.set('per_page', String(params.per_page))
     if (params.status) query.set('status', params.status)
+    if (params.expense_category_id !== undefined && params.expense_category_id !== '') {
+      query.set('expense_category_id', String(params.expense_category_id))
+    }
     if (params.search && params.search.trim() !== '') query.set('search', params.search.trim())
 
     const qs = query.toString()
@@ -39,6 +43,17 @@ export const adminApi = {
 
   async getDonation(id: number): Promise<AdminDonation> {
     const res = await apiRequest<{ data: AdminDonation }>(`/api/admin/donations/${id}`)
+    return res.data
+  },
+
+  async updateDonationCategory(
+    id: number,
+    payload: { expense_category_id: number | null; reason?: string },
+  ): Promise<AdminDonation> {
+    const res = await apiRequest<{ data: AdminDonation }>(`/api/admin/donations/${id}/category`, {
+      method: 'PATCH',
+      body: payload,
+    })
     return res.data
   },
 

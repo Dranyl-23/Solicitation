@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Public;
 
+use App\Models\ExpenseCategory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +15,13 @@ class StorePublicDonationRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $rawCategory = $this->input('expense_category_id');
+        $normalizedCategory = ($rawCategory === '' || $rawCategory === null || $rawCategory === 'general')
+            ? null
+            : $rawCategory;
+
         $this->merge([
+            'expense_category_id' => $normalizedCategory,
             'is_anonymous' => $this->boolean('is_anonymous'),
             'public_display_consent' => $this->boolean('public_display_consent'),
         ]);
@@ -37,6 +44,24 @@ class StorePublicDonationRequest extends FormRequest
                 'required',
                 'integer',
                 Rule::exists('payment_methods', 'id')->where(fn ($q) => $q->where('is_active', true)),
+            ],
+            'expense_category_id' => [
+                'nullable',
+                'integer',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null) {
+                        return;
+                    }
+
+                    $isPublicCategory = ExpenseCategory::query()
+                        ->whereKey((int) $value)
+                        ->withPublicExpenses()
+                        ->exists();
+
+                    if (! $isPublicCategory) {
+                        $fail('Please select a valid graduation expense category or choose Where needed most.');
+                    }
+                },
             ],
             'donor_reference_number' => ['required', 'string', 'min:3', 'max:120'],
             'receipt' => [

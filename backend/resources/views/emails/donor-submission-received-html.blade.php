@@ -38,6 +38,12 @@
             <td style="padding:3px 0;color:#55595a;">Channel</td>
             <td style="padding:3px 0;font-weight:600;">{{ $submission->method_name_snapshot }}</td>
           </tr>
+          @if ($donation->expenseCategory)
+            <tr>
+              <td style="padding:3px 0;color:#55595a;">Preferred Category</td>
+              <td style="padding:3px 0;font-weight:600;">{{ $donation->expenseCategory->name }}</td>
+            </tr>
+          @endif
           <tr>
             <td style="padding:3px 0;color:#55595a;">Status</td>
             <td style="padding:3px 0;font-weight:700;color:#92400e;">Awaiting Verification</td>

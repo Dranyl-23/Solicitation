@@ -33,6 +33,11 @@ const channelName = computed(() =>
     ? route.query.channel.trim()
     : null,
 )
+const categoryName = computed(() =>
+  typeof route.query.category === 'string' && route.query.category.trim() !== ''
+    ? route.query.category.trim()
+    : null,
+)
 const submittedAt = computed(() =>
   typeof route.query.submittedAt === 'string' && route.query.submittedAt.trim() !== ''
     ? route.query.submittedAt.trim()
@@ -109,8 +114,9 @@ async function copyReferenceCode(): Promise<void> {
         </div>
 
         <dl
-          v-if="submittedAmount || channelName || submittedAt"
-          class="mt-5 grid grid-cols-1 gap-4 rounded-[22px] bg-card p-5 text-sm sm:grid-cols-3"
+          v-if="submittedAmount || channelName || categoryName || submittedAt"
+          class="mt-5 grid grid-cols-1 gap-4 rounded-[22px] bg-card p-5 text-sm sm:grid-cols-2"
+          :class="categoryName ? 'lg:grid-cols-4' : 'sm:grid-cols-3'"
         >
           <div v-if="submittedAmount">
             <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
@@ -125,6 +131,12 @@ async function copyReferenceCode(): Promise<void> {
               Channel
             </dt>
             <dd class="mt-1 font-semibold text-foreground">{{ channelName }}</dd>
+          </div>
+          <div v-if="categoryName">
+            <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              Preferred Category
+            </dt>
+            <dd class="mt-1 font-semibold text-foreground">{{ categoryName }}</dd>
           </div>
           <div v-if="submittedAt">
             <dt class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">

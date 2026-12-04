@@ -79,7 +79,7 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
           actual_amount: null,
           currency: 'PHP',
           status: 'planned',
-          incurred_at: null,
+          incurred_at: '2027-05-10',
         },
       ],
       summary: {
@@ -124,6 +124,12 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
     await wheelTabs[1].trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('Submit Proof')
+
+    // Mobile expense cards render the formatted date under the Planned/Paid status badge
+    const mobileExpenseCards = wrapper.find('#expenses .md\\:hidden')
+    expect(mobileExpenseCards.exists()).toBe(true)
+    expect(mobileExpenseCards.text()).toContain('Nov 20, 2026')
+    expect(mobileExpenseCards.text()).toContain('May 10, 2027')
 
     // Expense filter toggles Planned vs Paid items
     const paidButton = wrapper.findAll('[aria-label="Filter graduation expenses"] button')[2]
@@ -170,5 +176,41 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
     expect(progressSection.findAll(`img[src="${portraitUrl}"]`)).toHaveLength(0)
     expect(progressSection.find('img[src="/email/hero-graduation-cap.jpg"]').exists()).toBe(true)
     expect(wrapper.findAll(`img[src="${portraitUrl}"]`).length).toBe(heroPortraits.length)
+  })
+
+  it('displays each consented verified supporter chosen category or General Fund badge on the public Supporters Wall', async () => {
+    vi.mocked(publicApi.getSupporters).mockResolvedValueOnce([
+      {
+        reference_code: 'MGJ-SUP-0001',
+        display_name: 'Maria Santos',
+        verified_amount: '2000.00',
+        currency: 'PHP',
+        category_name: 'Educational Tour',
+        verified_at: '2026-12-04T06:00:00Z',
+      },
+      {
+        reference_code: 'MGJ-SUP-0002',
+        display_name: 'Carlo Mendoza',
+        verified_amount: '500.00',
+        currency: 'PHP',
+        category_name: null,
+        verified_at: '2026-12-03T06:00:00Z',
+      },
+    ])
+
+    const router = makeRouter()
+    await router.push('/')
+    await router.isReady()
+
+    const wrapper = mount(HomePage, {
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+
+    const supportersSection = wrapper.find('#supporters')
+    expect(supportersSection.text()).toContain('Maria Santos')
+    expect(supportersSection.text()).toContain('Educational Tour')
+    expect(supportersSection.text()).toContain('Carlo Mendoza')
+    expect(supportersSection.text()).toContain('General Fund')
   })
 })

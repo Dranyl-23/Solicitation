@@ -8,6 +8,7 @@ import { ApiError } from '@/api/http'
 vi.mock('@/api/publicApi', () => ({
   publicApi: {
     getPaymentMethods: vi.fn(),
+    getExpenseCategories: vi.fn(),
     submitDonation: vi.fn(),
   },
 }))
@@ -37,6 +38,20 @@ describe('DonatePage privacy defaults and error resilience', () => {
         bank_name: null,
         instructions: 'Send via GCash app.',
         qr_image_url: null,
+      },
+    ])
+    vi.mocked(publicApi.getExpenseCategories).mockResolvedValue([
+      {
+        id: 5,
+        name: 'Educational Tour',
+        slug: 'educational-tour',
+        description: 'Airfare and study tour allowance',
+      },
+      {
+        id: 6,
+        name: 'Graduation Regalia',
+        slug: 'graduation-regalia',
+        description: 'Toga and academic hood',
       },
     ])
   })
@@ -175,5 +190,50 @@ describe('DonatePage privacy defaults and error resilience', () => {
     await wrapper.find('button[aria-label="Copy account holder name"]').trigger('click')
     await flushPromises()
     expect(writeText).toHaveBeenCalledWith('ALFIE LYNARD S POLACAS')
+  })
+
+  it('defaults preferred category to Where needed most and submits selected category ID in FormData', async () => {
+    vi.mocked(publicApi.submitDonation).mockResolvedValue({
+      reference_code: 'MGJ-CAT-7777',
+      status: 'processing',
+      status_label: 'Awaiting Verification',
+      submitted_amount: '500.00',
+      currency: 'PHP',
+      expense_category_id: 5,
+      expense_category_name: 'Educational Tour',
+      payment_method_name: 'GCash',
+      submitted_at: '2026-12-04T10:00:00Z',
+    })
+
+    const router = makeRouter()
+    await router.push('/donate?category=5')
+    await router.isReady()
+
+    const wrapper = mount(DonatePage, {
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Preferred Graduation Category')
+    expect(wrapper.text()).toContain('if this category is already covered')
+    expect(wrapper.find('#donate-category').text()).toContain('Educational Tour')
+
+    await wrapper.find('#donate-amount').setValue('500.00')
+    await wrapper.find('#donate-reference').setValue('GCASH-55555')
+
+    const file = new File(['png-bytes'], 'receipt.png', { type: 'image/png' })
+    const input = wrapper.find('#donate-receipt').element as HTMLInputElement
+    Object.defineProperty(input, 'files', { value: [file], configurable: true })
+    await wrapper.find('#donate-receipt').trigger('change')
+    await flushPromises()
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(publicApi.submitDonation).toHaveBeenCalledTimes(1)
+    const submittedFormData = vi.mocked(publicApi.submitDonation).mock.calls[0][0]
+    expect(submittedFormData.get('expense_category_id')).toBe('5')
+    expect(router.currentRoute.value.name).toBe('donate-confirmed')
+    expect(router.currentRoute.value.query.category).toBe('Educational Tour')
   })
 })

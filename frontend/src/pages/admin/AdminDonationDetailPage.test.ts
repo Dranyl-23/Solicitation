@@ -8,6 +8,8 @@ import type { AdminDonation } from '@/types/domain'
 vi.mock('@/api/adminApi', () => ({
   adminApi: {
     getDonation: vi.fn(),
+    listExpenseCategories: vi.fn(),
+    updateDonationCategory: vi.fn(),
     verifyDonation: vi.fn(),
     rejectDonation: vi.fn(),
     refundDonation: vi.fn(),
@@ -22,6 +24,8 @@ function baseDonation(overrides: Partial<AdminDonation> = {}): AdminDonation {
     verified_amount: null,
     currency: 'PHP',
     status: 'processing',
+    expense_category_id: null,
+    expense_category_name: null,
     donor_name: 'Juan Dela Cruz',
     donor_email: 'juan@example.com',
     donor_message: 'Best wishes!',
@@ -54,6 +58,22 @@ function baseDonation(overrides: Partial<AdminDonation> = {}): AdminDonation {
 
 async function mountDetail(donation: AdminDonation) {
   vi.mocked(adminApi.getDonation).mockResolvedValue(donation)
+  vi.mocked(adminApi.listExpenseCategories).mockResolvedValue([
+    {
+      id: 5,
+      name: 'Educational Tour',
+      slug: 'educational-tour',
+      description: 'Airfare and allowance',
+      sort_order: 1,
+    },
+    {
+      id: 6,
+      name: 'Graduation Regalia',
+      slug: 'graduation-regalia',
+      description: 'Toga rental',
+      sort_order: 2,
+    },
+  ])
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -108,5 +128,41 @@ describe('AdminDonationDetailPage verification controls', () => {
     expect(wrapper.text()).toContain('Payment Verified')
     expect(wrapper.text()).toContain('Record Full Refund')
     expect(wrapper.text()).not.toContain('Verify & Count Toward Total')
+  })
+
+  it('allows owner to view and reassign the donation category via BaseSelect', async () => {
+    vi.mocked(adminApi.updateDonationCategory).mockResolvedValue(
+      baseDonation({
+        expense_category_id: 5,
+        expense_category_name: 'Educational Tour',
+      }),
+    )
+
+    const wrapper = await mountDetail(baseDonation())
+
+    expect(wrapper.text()).toContain('Where Needed Most (General Fund)')
+
+    // Open BaseSelect listbox and select Educational Tour
+    await wrapper.find('#detail-category-select').trigger('click')
+    await flushPromises()
+
+    const tourOption = Array.from(document.querySelectorAll('[role="option"]')).find((el) =>
+      el.textContent?.includes('Educational Tour'),
+    ) as HTMLElement | undefined
+    expect(tourOption).toBeDefined()
+    tourOption!.click()
+    await flushPromises()
+
+    const saveBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Save Category'))
+    expect(saveBtn).toBeDefined()
+    await saveBtn!.trigger('click')
+    await flushPromises()
+
+    expect(adminApi.updateDonationCategory).toHaveBeenCalledWith(42, {
+      expense_category_id: 5,
+    })
+    expect(wrapper.text()).toContain('Category updated to "Educational Tour"')
   })
 })

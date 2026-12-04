@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import gsap from 'gsap'
 import {
   ClipboardDocumentIcon,
@@ -19,12 +19,18 @@ import {
 } from '@heroicons/vue/24/outline'
 import { publicApi } from '@/api/publicApi'
 import { ApiError, type FieldErrors } from '@/api/http'
+import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { animateHeroEntrance, prefersReducedMotion, useGsapScope } from '@/composables/useGsapMotion'
-import type { PaymentChannelType, PublicPaymentMethod } from '@/types/domain'
+import type {
+  PaymentChannelType,
+  PublicExpenseCategory,
+  PublicPaymentMethod,
+} from '@/types/domain'
 
+const route = useRoute()
 const router = useRouter()
 const donateRootRef = ref<HTMLElement | null>(null)
 const channelCardRef = ref<HTMLElement | null>(null)
@@ -34,9 +40,11 @@ useGsapScope(donateRootRef, ({ root, reducedMotion }) => {
 })
 
 const paymentMethods = ref<PublicPaymentMethod[]>([])
+const expenseCategories = ref<PublicExpenseCategory[]>([])
 const loadingMethods = ref(true)
 const methodsError = ref<string | null>(null)
 const selectedMethodId = ref<number | null>(null)
+const selectedCategoryValue = ref<string>('general')
 
 const copiedAccount = ref(false)
 const copiedName = ref(false)
@@ -67,6 +75,7 @@ const quickAmounts = ['100', '250', '500', '1000', '2000']
 const fieldIdMap: Record<string, string> = {
   submitted_amount: 'donate-amount',
   payment_method_id: 'payment-channel-group',
+  expense_category_id: 'donate-category',
   donor_reference_number: 'donate-reference',
   receipt: 'donate-receipt',
   donor_name: 'donate-name',
@@ -132,6 +141,19 @@ const selectedMethod = computed(
   () => paymentMethods.value.find((m) => m.id === selectedMethodId.value) ?? null,
 )
 
+const categoryOptions = computed<SelectOption[]>(() => [
+  {
+    value: 'general',
+    label: 'Where needed most (Recommended)',
+    description: 'General graduation fund — supports remaining documented expenses',
+  },
+  ...expenseCategories.value.map((cat) => ({
+    value: String(cat.id),
+    label: cat.name,
+    description: cat.description ?? undefined,
+  })),
+])
+
 const selectedCardSubtitle = computed(() => {
   const method = selectedMethod.value
   if (!method) return ''
@@ -191,6 +213,19 @@ async function loadMethods(): Promise<void> {
         : 'Unable to load payment instructions right now.'
   } finally {
     loadingMethods.value = false
+  }
+}
+
+async function loadCategories(): Promise<void> {
+  try {
+    const categories = await publicApi.getExpenseCategories()
+    expenseCategories.value = categories
+    const queryCat = route.query.category
+    if (typeof queryCat === 'string' && categories.some((c) => String(c.id) === queryCat.trim())) {
+      selectedCategoryValue.value = queryCat.trim()
+    }
+  } catch {
+    expenseCategories.value = []
   }
 }
 
@@ -348,6 +383,9 @@ async function handleSubmit(): Promise<void> {
     const formData = new FormData()
     formData.append('submitted_amount', submittedAmount.value.trim())
     formData.append('payment_method_id', String(selectedMethodId.value))
+    if (selectedCategoryValue.value !== 'general' && selectedCategoryValue.value !== '') {
+      formData.append('expense_category_id', selectedCategoryValue.value)
+    }
     formData.append('donor_reference_number', donorReferenceNumber.value.trim())
     formData.append('receipt', receiptFile.value)
     formData.append('is_anonymous', isAnonymous.value ? '1' : '0')
@@ -375,6 +413,7 @@ async function handleSubmit(): Promise<void> {
         ref: confirmation.reference_code,
         amount: confirmation.submitted_amount,
         channel: confirmation.payment_method_name || selectedMethod.value?.name || '',
+        category: confirmation.expense_category_name || '',
         submittedAt: confirmation.submitted_at || '',
       },
     })
@@ -394,6 +433,7 @@ async function handleSubmit(): Promise<void> {
 
 onMounted(() => {
   void loadMethods()
+  void loadCategories()
 })
 
 onBeforeUnmount(() => {
@@ -883,6 +923,34 @@ onBeforeUnmount(() => {
             </p>
           </div>
 
+          <!-- Optional Preferred Expense Category -->
+          <div v-if="expenseCategories.length > 0">
+            <label for="donate-category" class="block text-sm font-bold text-foreground">
+              Preferred Graduation Category
+              <span class="ml-1 font-normal text-muted-foreground">(Optional)</span>
+            </label>
+            <div class="mt-1.5">
+              <BaseSelect
+                id="donate-category"
+                :model-value="selectedCategoryValue"
+                :options="categoryOptions"
+                placeholder="Where needed most (Recommended)"
+                aria-label="Preferred graduation expense category"
+                @update:model-value="selectedCategoryValue = String($event)"
+              />
+            </div>
+            <p id="donate-category-help" class="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Optional preference — if this category is already covered, your gift will support remaining graduation expenses.
+            </p>
+            <p
+              v-if="fieldErrors.expense_category_id"
+              id="donate-category-error"
+              class="mt-1 text-xs font-bold text-status-rejected-fg"
+            >
+              {{ fieldErrors.expense_category_id[0] }}
+            </p>
+          </div>
+
           <!-- Transfer Reference Number -->
           <div>
             <label for="donate-reference" class="block text-sm font-bold text-foreground">
@@ -1102,7 +1170,7 @@ onBeforeUnmount(() => {
                   class="mt-1 h-5 w-5 shrink-0 rounded border-border-strong accent-primary focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <span class="text-sm text-foreground">
-                  <strong>Show my name and verified amount on the public Supporters list</strong>
+                  <strong>Show my name, verified amount, and chosen category on the public Supporters list</strong>
                   <span class="block text-xs text-muted-foreground">
                     Off by default. Appears only after manual verification. Email, reference number, and receipt are never shown publicly.
                   </span>

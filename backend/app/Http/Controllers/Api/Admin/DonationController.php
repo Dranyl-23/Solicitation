@@ -6,6 +6,7 @@ use App\Enums\DonationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RefundDonationRequest;
 use App\Http\Requests\Admin\RejectDonationRequest;
+use App\Http\Requests\Admin\UpdateDonationCategoryRequest;
 use App\Http\Requests\Admin\VerifyDonationRequest;
 use App\Http\Resources\AdminDonationResource;
 use App\Models\Donation;
@@ -23,14 +24,21 @@ class DonationController extends Controller
     {
         $perPage = max(1, min(100, (int) $request->integer('per_page', 20)));
         $status = $request->query('status');
+        $categoryParam = $request->query('expense_category_id');
         $search = is_string($request->query('search')) ? trim($request->query('search')) : '';
 
         $query = Donation::query()
-            ->with('latestSubmission')
+            ->with(['latestSubmission', 'expenseCategory'])
             ->orderByDesc('created_at');
 
         if (is_string($status) && DonationStatus::tryFrom($status) !== null) {
             $query->where('status', $status);
+        }
+
+        if ($categoryParam === 'general' || $categoryParam === 'none') {
+            $query->whereNull('expense_category_id');
+        } elseif (is_string($categoryParam) && ctype_digit($categoryParam) && (int) $categoryParam > 0) {
+            $query->where('expense_category_id', (int) $categoryParam);
         }
 
         if ($search !== '') {
@@ -60,11 +68,34 @@ class DonationController extends Controller
 
     public function show(Donation $donation): JsonResponse
     {
-        $donation->load('latestSubmission');
+        $donation->load(['latestSubmission', 'expenseCategory']);
         $hasDuplicate = $this->hasDuplicateReference($donation);
 
         return response()->json([
             'data' => (new AdminDonationResource($donation, $hasDuplicate))->resolve(),
+        ]);
+    }
+
+    public function updateCategory(
+        UpdateDonationCategoryRequest $request,
+        Donation $donation,
+        DonationVerificationService $verificationService,
+    ): JsonResponse {
+        /** @var User $owner */
+        $owner = $request->user();
+        $categoryId = $request->validated('expense_category_id');
+
+        $updated = $verificationService->updateCategory(
+            donation: $donation,
+            owner: $owner,
+            expenseCategoryId: $categoryId !== null ? (int) $categoryId : null,
+            reason: $request->validated('reason'),
+            ipAddress: $request->ip(),
+            userAgent: $request->userAgent(),
+        );
+
+        return response()->json([
+            'data' => (new AdminDonationResource($updated, $this->hasDuplicateReference($updated)))->resolve(),
         ]);
     }
 

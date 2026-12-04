@@ -1046,29 +1046,48 @@ onUnmounted(() => {
               :key="item.id"
               class="rounded-[22px] bg-surface-subtle p-5"
             >
-              <div class="flex items-start justify-between gap-2">
-                <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
                   <p class="text-[11px] font-bold tracking-wider text-accent uppercase">
                     {{ item.category_name }}
                   </p>
                   <h4 class="mt-0.5 text-base font-semibold text-foreground">{{ item.title }}</h4>
                 </div>
-                <span
-                  class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap"
-                  :class="
-                    item.status === 'paid'
-                      ? 'border-status-verified-fg/25 bg-status-verified-bg text-status-verified-fg'
-                      : 'border-border bg-card text-muted-foreground'
-                  "
-                >
-                  <CheckCircleIcon v-if="item.status === 'paid'" class="h-3.5 w-3.5" aria-hidden="true" />
-                  <ClockIcon v-else class="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{{ item.status === 'paid' ? 'Paid' : 'Planned' }}</span>
-                </span>
+                <div class="flex shrink-0 flex-col items-end">
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap"
+                    :class="
+                      item.status === 'paid'
+                        ? 'border-status-verified-fg/25 bg-status-verified-bg text-status-verified-fg'
+                        : 'border-border bg-card text-muted-foreground'
+                    "
+                  >
+                    <CheckCircleIcon v-if="item.status === 'paid'" class="h-3.5 w-3.5" aria-hidden="true" />
+                    <ClockIcon v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{{ item.status === 'paid' ? 'Paid' : 'Planned' }}</span>
+                  </span>
+                  <p v-if="item.incurred_at" class="mt-1 text-right text-xs whitespace-nowrap text-muted-foreground">
+                    {{ formatManilaDate(item.incurred_at) }}
+                  </p>
+                </div>
               </div>
               <p v-if="item.description" class="mt-2 text-xs leading-relaxed text-muted-foreground">
                 {{ item.description }}
               </p>
+              <div
+                v-if="item.status === 'paid' && item.actual_amount !== null"
+                class="mt-2.5 flex items-center gap-2"
+              >
+                <div class="h-1.5 w-24 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                  <div
+                    class="h-full rounded-full bg-status-verified-fg"
+                    :style="{ width: `${expenseCompletionPercent(item.planned_amount, item.actual_amount)}%` }"
+                  />
+                </div>
+                <span class="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  {{ expenseCompletionPercent(item.planned_amount, item.actual_amount) }}% of plan
+                </span>
+              </div>
               <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
                 <div>
                   <dt class="text-muted-foreground">Planned</dt>
@@ -1273,9 +1292,21 @@ onUnmounted(() => {
                   <p class="truncate text-sm font-semibold text-foreground">
                     {{ supporter.display_name }}
                   </p>
-                  <p class="text-xs text-muted-foreground">
-                    Verified {{ formatManilaDate(supporter.verified_at) }}
-                  </p>
+                  <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span
+                      class="inline-flex max-w-full items-center truncate rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                      :class="
+                        supporter.category_name
+                          ? 'bg-overtake-butter/85 text-ink-dark'
+                          : 'bg-card text-muted-foreground'
+                      "
+                    >
+                      {{ supporter.category_name || 'General Fund' }}
+                    </span>
+                    <span class="text-xs whitespace-nowrap text-muted-foreground">
+                      Verified {{ formatManilaDate(supporter.verified_at) }}
+                    </span>
+                  </div>
                 </div>
               </div>
               <span class="shrink-0 rounded-full bg-card px-3 py-1 font-mono text-xs font-bold text-status-verified-fg tabular-nums">

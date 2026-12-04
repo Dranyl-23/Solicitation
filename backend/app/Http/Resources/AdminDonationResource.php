@@ -37,6 +37,8 @@ class AdminDonationResource extends JsonResource
                 : null,
             'currency' => $this->currency,
             'status' => $this->status->value,
+            'expense_category_id' => $this->expense_category_id,
+            'expense_category_name' => $this->expenseCategory?->name,
             'donor_name' => $this->donor_name,
             'donor_email' => $this->donor_email,
             'donor_message' => $this->donor_message,
