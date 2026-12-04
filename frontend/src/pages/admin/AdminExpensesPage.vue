@@ -10,7 +10,7 @@ import {
   ShieldCheckIcon,
 } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
-import { ApiError, type FieldErrors } from '@/api/http'
+import { ApiError, buildApiUrl, type FieldErrors } from '@/api/http'
 import BaseDatePicker from '@/components/BaseDatePicker.vue'
 import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import DocumentPreviewModal, { type DocumentMetaBadge } from '@/components/DocumentPreviewModal.vue'
@@ -808,7 +808,7 @@ onBeforeUnmount(() => {
     <!-- Admin Expense Proof Preview Modal -->
     <DocumentPreviewModal
       :open="Boolean(previewExpense && previewExpense.proof_stream_url)"
-      :src="previewExpense?.proof_stream_url ?? ''"
+      :src="previewExpense?.proof_stream_url ? buildApiUrl(previewExpense.proof_stream_url) : ''"
       :mime-type="previewExpense?.proof_mime_type"
       :eyebrow="`${previewExpense?.category_name ?? ''} · ${previewExpense?.is_public && previewExpense?.proof_is_public ? 'Visible Publicly' : 'Private to Owner'}`"
       :title="previewExpense?.title ?? ''"
@@ -816,7 +816,7 @@ onBeforeUnmount(() => {
       close-label="Close proof preview"
       :meta-badges="previewExpenseMetaBadges"
       action-mode="download"
-      :action-url="previewExpense?.proof_stream_url ? `${previewExpense.proof_stream_url}?download=1` : ''"
+      :action-url="previewExpense?.proof_stream_url ? buildApiUrl(`${previewExpense.proof_stream_url}?download=1`) : ''"
       action-label="Download"
       @close="previewExpense = null"
     />

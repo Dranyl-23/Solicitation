@@ -16,7 +16,7 @@ import {
   ShieldCheckIcon,
 } from '@heroicons/vue/24/outline'
 import { publicApi } from '@/api/publicApi'
-import { ApiError, type FieldErrors } from '@/api/http'
+import { ApiError, buildApiUrl, type FieldErrors } from '@/api/http'
 import BaseDatePicker from '@/components/BaseDatePicker.vue'
 import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import HowToDonateGuide from '@/components/HowToDonateGuide.vue'
@@ -30,6 +30,7 @@ import {
   prefersReducedMotion,
   useGsapScope,
 } from '@/composables/useGsapMotion'
+import { setDonationConfirmation } from '@/composables/useDonationConfirmationState'
 import { isRedundantBrandLabel, resolvePaymentBrand, type PaymentBrandKey } from '@/utils/paymentBrands'
 import type {
   DonationThankYouPayload,
@@ -560,17 +561,8 @@ async function handleThankYouReturnHome(): Promise<void> {
 async function navigateToConfirmationSummary(record: DonationThankYouPayload | null): Promise<void> {
   if (!record) return
   thankYouModalOpen.value = false
-  await router.push({
-    name: 'donate-confirmed',
-    query: {
-      ref: record.referenceCode,
-      amount: record.submittedAmount,
-      channel: record.channelName,
-      category: record.categoryName || '',
-      txDate: record.transactionDate || '',
-      submittedAt: record.submittedAt || '',
-    },
-  })
+  setDonationConfirmation(record)
+  await router.push({ name: 'donate-confirmed' })
 }
 
 async function handleThankYouViewSummary(): Promise<void> {
@@ -948,7 +940,7 @@ onBeforeUnmount(() => {
                   <span class="pointer-events-none absolute bottom-1.5 left-1.5 h-3.5 w-3.5 rounded-bl-md border-b-2 border-l-2 border-brand-gold" aria-hidden="true" />
                   <span class="pointer-events-none absolute right-1.5 bottom-1.5 h-3.5 w-3.5 rounded-br-md border-r-2 border-b-2 border-brand-gold" aria-hidden="true" />
                   <img
-                    :src="selectedMethod.qr_image_url"
+                    :src="buildApiUrl(selectedMethod.qr_image_url)"
                     :alt="`${selectedMethod.name} payment QR code`"
                     class="h-44 w-44 rounded-lg object-contain"
                   />
@@ -1497,7 +1489,7 @@ onBeforeUnmount(() => {
               <span class="pointer-events-none absolute bottom-2 left-2 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-brand-gold" aria-hidden="true" />
               <span class="pointer-events-none absolute right-2 bottom-2 h-4 w-4 rounded-br-md border-r-2 border-b-2 border-brand-gold" aria-hidden="true" />
               <img
-                :src="selectedMethod.qr_image_url"
+                :src="buildApiUrl(selectedMethod.qr_image_url)"
                 :alt="`${selectedMethod.name} enlarged QR code`"
                 class="mx-auto max-h-76 w-full object-contain"
               />

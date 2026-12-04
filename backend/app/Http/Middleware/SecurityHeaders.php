@@ -17,7 +17,14 @@ class SecurityHeaders
         $response = $next($request);
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-Frame-Options', 'DENY');
+
+        // Preserve explicit frame-ancestors policies (e.g. streamed receipt/proof PDFs)
+        // instead of overriding them with X-Frame-Options: DENY.
+        $csp = (string) $response->headers->get('Content-Security-Policy', '');
+        if (! str_contains(strtolower($csp), 'frame-ancestors') && ! $response->headers->has('X-Frame-Options')) {
+            $response->headers->set('X-Frame-Options', 'DENY');
+        }
+
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 

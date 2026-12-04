@@ -77,7 +77,6 @@ export interface PublicExpensesResponse {
 }
 
 export interface PublicSupporter {
-  reference_code: string
   display_name: string
   verified_amount: string
   currency: 'PHP'

@@ -12,7 +12,7 @@ import {
   ArrowUturnLeftIcon,
 } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
-import { ApiError, type FieldErrors } from '@/api/http'
+import { ApiError, buildApiUrl, type FieldErrors } from '@/api/http'
 import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
@@ -366,7 +366,7 @@ onMounted(() => {
                 <span>{{ receiptZoomed ? 'Fit' : 'Zoom' }}</span>
               </button>
               <a
-                :href="`${donation.submission.receipt_stream_url}?download=1`"
+                :href="buildApiUrl(`${donation.submission.receipt_stream_url}?download=1`)"
                 class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-ink-dark px-3.5 text-xs font-semibold text-on-primary hover:bg-overtake-teal"
               >
                 <ArrowDownTrayIcon class="h-4 w-4 text-overtake-lime" aria-hidden="true" />
@@ -382,7 +382,7 @@ onMounted(() => {
           <div v-else>
             <div v-if="isPdfReceipt" class="space-y-3">
               <iframe
-                :src="donation.submission.receipt_stream_url"
+                :src="buildApiUrl(donation.submission.receipt_stream_url)"
                 title="Private PDF payment receipt preview"
                 class="h-120 w-full rounded-[20px] border border-border bg-card"
               />
@@ -396,7 +396,7 @@ onMounted(() => {
               class="overflow-auto rounded-[20px] border border-border bg-card p-2.5"
             >
               <img
-                :src="donation.submission.receipt_stream_url"
+                :src="buildApiUrl(donation.submission.receipt_stream_url)"
                 :alt="`Uploaded receipt proof for ${donation.reference_code}`"
                 class="mx-auto rounded-xl object-contain"
                 :class="receiptZoomed ? 'max-w-none' : 'max-h-120 w-full'"

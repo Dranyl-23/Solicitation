@@ -1,20 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import PublicLayout from '@/layouts/PublicLayout.vue'
-import AdminLayout from '@/layouts/AdminLayout.vue'
 import HomePage from '@/pages/public/HomePage.vue'
-import DonatePage from '@/pages/public/DonatePage.vue'
-import DonationConfirmedPage from '@/pages/public/DonationConfirmedPage.vue'
-import PolicyPage from '@/pages/public/PolicyPage.vue'
-import NotFoundPage from '@/pages/public/NotFoundPage.vue'
-import AdminLoginPage from '@/pages/admin/AdminLoginPage.vue'
-import AdminDashboardPage from '@/pages/admin/AdminDashboardPage.vue'
-import AdminDonationsPage from '@/pages/admin/AdminDonationsPage.vue'
-import AdminDonationDetailPage from '@/pages/admin/AdminDonationDetailPage.vue'
-import AdminExpensesPage from '@/pages/admin/AdminExpensesPage.vue'
-import AdminPaymentMethodsPage from '@/pages/admin/AdminPaymentMethodsPage.vue'
-import AdminSettingsPage from '@/pages/admin/AdminSettingsPage.vue'
-import AdminAuditLogsPage from '@/pages/admin/AdminAuditLogsPage.vue'
-import AdminProfilePage from '@/pages/admin/AdminProfilePage.vue'
 import { useAuthStore } from '@/stores/auth'
 
 export const routes: RouteRecordRaw[] = [
@@ -31,26 +17,26 @@ export const routes: RouteRecordRaw[] = [
       {
         path: 'donate',
         name: 'donate',
-        component: DonatePage,
+        component: () => import('@/pages/public/DonatePage.vue'),
         meta: { title: 'Support & Submit Payment Proof — My Graduation Journey' },
       },
       {
         path: 'donate/confirmed',
         name: 'donate-confirmed',
-        component: DonationConfirmedPage,
+        component: () => import('@/pages/public/DonationConfirmedPage.vue'),
         meta: { title: 'Submission Received — My Graduation Journey' },
       },
       {
         path: 'privacy-policy',
         name: 'privacy-policy',
-        component: PolicyPage,
+        component: () => import('@/pages/public/PolicyPage.vue'),
         props: { policyType: 'privacy' },
         meta: { title: 'Privacy Policy — My Graduation Journey' },
       },
       {
         path: 'donation-policy',
         name: 'donation-policy',
-        component: PolicyPage,
+        component: () => import('@/pages/public/PolicyPage.vue'),
         props: { policyType: 'donation' },
         meta: { title: 'Donation & Refund Policy — My Graduation Journey' },
       },
@@ -59,60 +45,60 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/admin/login',
     name: 'admin-login',
-    component: AdminLoginPage,
+    component: () => import('@/pages/admin/AdminLoginPage.vue'),
     meta: { title: 'Owner Sign In — My Graduation Journey', guestOnly: true },
   },
   {
     path: '/admin',
-    component: AdminLayout,
+    component: () => import('@/layouts/AdminLayout.vue'),
     meta: { requiresOwnerAuth: true },
     children: [
       {
         path: '',
         name: 'admin-dashboard',
-        component: AdminDashboardPage,
+        component: () => import('@/pages/admin/AdminDashboardPage.vue'),
         meta: { title: 'Dashboard — Owner Portal' },
       },
       {
         path: 'donations',
         name: 'admin-donations',
-        component: AdminDonationsPage,
+        component: () => import('@/pages/admin/AdminDonationsPage.vue'),
         meta: { title: 'Verification Queue — Owner Portal' },
       },
       {
         path: 'donations/:id',
         name: 'admin-donation-detail',
-        component: AdminDonationDetailPage,
+        component: () => import('@/pages/admin/AdminDonationDetailPage.vue'),
         meta: { title: 'Donation Receipt Review — Owner Portal' },
       },
       {
         path: 'expenses',
         name: 'admin-expenses',
-        component: AdminExpensesPage,
+        component: () => import('@/pages/admin/AdminExpensesPage.vue'),
         meta: { title: 'Expenses — Owner Portal' },
       },
       {
         path: 'payment-methods',
         name: 'admin-payment-methods',
-        component: AdminPaymentMethodsPage,
+        component: () => import('@/pages/admin/AdminPaymentMethodsPage.vue'),
         meta: { title: 'Payment Methods — Owner Portal' },
       },
       {
         path: 'settings',
         name: 'admin-settings',
-        component: AdminSettingsPage,
+        component: () => import('@/pages/admin/AdminSettingsPage.vue'),
         meta: { title: 'Site Settings — Owner Portal' },
       },
       {
         path: 'audit-logs',
         name: 'admin-audit-logs',
-        component: AdminAuditLogsPage,
+        component: () => import('@/pages/admin/AdminAuditLogsPage.vue'),
         meta: { title: 'Audit Logs — Owner Portal' },
       },
       {
         path: 'profile',
         name: 'admin-profile',
-        component: AdminProfilePage,
+        component: () => import('@/pages/admin/AdminProfilePage.vue'),
         meta: { title: 'Profile & Password — Owner Portal' },
       },
     ],
@@ -120,7 +106,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
-    component: NotFoundPage,
+    component: () => import('@/pages/public/NotFoundPage.vue'),
     meta: { title: 'Page Not Found — My Graduation Journey' },
   },
 ]

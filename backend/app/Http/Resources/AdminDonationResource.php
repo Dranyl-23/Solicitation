@@ -36,9 +36,9 @@ class AdminDonationResource extends JsonResource
         return [
             'id' => $this->id,
             'reference_code' => $this->reference_code,
-            'submitted_amount' => number_format((float) $this->submitted_amount, 2, '.', ''),
+            'submitted_amount' => bcadd((string) $this->submitted_amount, '0', 2),
             'verified_amount' => $this->verified_amount !== null
-                ? number_format((float) $this->verified_amount, 2, '.', '')
+                ? bcadd((string) $this->verified_amount, '0', 2)
                 : null,
             'currency' => $this->currency,
             'status' => $this->status->value,

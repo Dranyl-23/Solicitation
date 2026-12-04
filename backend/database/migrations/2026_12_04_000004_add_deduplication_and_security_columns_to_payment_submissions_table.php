@@ -53,7 +53,7 @@ return new class extends Migration
                                     $sha256 = hash('sha256', $bytes);
                                 }
                             }
-                        } catch (\Throwable) {
+                        } catch (Throwable) {
                             $sha256 = null;
                         }
                     }

@@ -1,10 +1,10 @@
 # Architecture & Design Decisions — My Graduation Journey
 
-- **Document Version:** 1.0
-- **Date:** 2026-12-03
-- **Project Status:** Decisions locked; application implementation (`backend/`, `frontend/`) has **not** started yet.
+- **Document Version:** 1.1
+- **Date:** 2026-12-05
+- **Project Status:** Phase 1 MVP implemented, security-hardened, and deployed to production (`backend/`, `frontend/`). Phase 2 enhancements remain planned and unimplemented.
 
-> This document records the authoritative technical and product decisions agreed upon before scaffolding. Planned items below describe the target design and must not be interpreted as already implemented.
+> This document records the authoritative technical and product decisions for the project. Phase 1 decisions are implemented in `backend/` and `frontend/`; Phase 2 items listed below remain planned future work.
 
 ---
 

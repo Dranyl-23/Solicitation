@@ -94,9 +94,15 @@ class ExpenseCategoryController extends Controller
 
     public function destroy(Request $request, ExpenseCategory $expenseCategory): JsonResponse
     {
-        if ($expenseCategory->expenses()->exists()) {
+        if ($expenseCategory->expenses()->withTrashed()->exists()) {
             return response()->json([
-                'message' => 'Cannot delete a category that still contains graduation expense items.',
+                'message' => 'Cannot delete a category that still contains graduation expense items (including archived records).',
+            ], 409);
+        }
+
+        if ($expenseCategory->donations()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete a category that still has linked donations. Reassign those donations first.',
             ], 409);
         }
 
@@ -109,6 +115,7 @@ class ExpenseCategoryController extends Controller
         AuditLog::record(
             action: 'expense_category.deleted',
             actor: $owner,
+            auditable: $expenseCategory,
             oldValues: $oldValues,
             ipAddress: $request->ip(),
             userAgent: $request->userAgent(),

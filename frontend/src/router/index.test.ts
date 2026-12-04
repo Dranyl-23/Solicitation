@@ -21,4 +21,16 @@ describe('application router security boundaries', () => {
     const adminRoute = routes.find((r) => r.path === '/admin')
     expect(adminRoute?.meta?.requiresOwnerAuth).toBe(true)
   })
+
+  it('lazy-loads admin layout and every admin page so public visitors do not download admin chunks', () => {
+    const adminLogin = routes.find((r) => r.path === '/admin/login')
+    const adminRoute = routes.find((r) => r.path === '/admin')
+
+    expect(typeof adminLogin?.component).toBe('function')
+    expect(typeof adminRoute?.component).toBe('function')
+    expect(adminRoute?.children?.length).toBeGreaterThan(0)
+    for (const child of adminRoute?.children ?? []) {
+      expect(typeof child.component).toBe('function')
+    }
+  })
 })

@@ -352,6 +352,7 @@ class DonationController extends Controller
             $sub = $donation->latestSubmission;
             if ($sub === null) {
                 $result[$donation->id] = ['has_ref' => false, 'has_receipt' => false, 'codes' => []];
+
                 continue;
             }
 

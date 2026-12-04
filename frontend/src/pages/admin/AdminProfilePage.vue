@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { adminApi } from '@/api/adminApi'
 import { ApiError, type FieldErrors } from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
@@ -10,10 +10,17 @@ const authStore = useAuthStore()
 
 const name = ref('')
 const email = ref('')
+const profileCurrentPassword = ref('')
 const profileBusy = ref(false)
 const profileSuccess = ref<string | null>(null)
 const profileError = ref<string | null>(null)
 const profileFieldErrors = ref<FieldErrors>({})
+
+const isChangingEmail = computed(
+  () =>
+    email.value.trim().toLowerCase() !==
+    (authStore.user?.email ?? '').trim().toLowerCase(),
+)
 
 const currentPassword = ref('')
 const newPassword = ref('')
@@ -32,10 +39,13 @@ async function saveProfile(): Promise<void> {
     const updated = await adminApi.updateProfile({
       name: name.value.trim(),
       email: email.value.trim(),
+      ...(isChangingEmail.value ? { current_password: profileCurrentPassword.value } : {}),
     })
     authStore.user = updated
+    profileCurrentPassword.value = ''
     profileSuccess.value = 'Owner profile updated.'
   } catch (err) {
+    profileCurrentPassword.value = ''
     if (err instanceof ApiError) {
       profileError.value = err.message
       profileFieldErrors.value = err.fieldErrors
@@ -116,7 +126,15 @@ onMounted(() => {
       >
         {{ profileSuccess }}
       </div>
-      <FormErrorSummary :summary-message="profileError" :field-errors="profileFieldErrors" />
+      <FormErrorSummary
+        :summary-message="profileError"
+        :field-errors="profileFieldErrors"
+        :field-id-map="{
+          name: 'prof-name',
+          email: 'prof-email',
+          current_password: 'prof-current-password',
+        }"
+      />
 
       <form class="space-y-4 rounded-[20px] bg-card p-5" @submit.prevent="saveProfile">
         <div>
@@ -139,6 +157,34 @@ onMounted(() => {
             required
             class="glass-input mt-1 block min-h-11 w-full rounded-xl px-3.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
+        </div>
+
+        <div
+          v-if="isChangingEmail"
+          class="rounded-2xl border border-border bg-surface-subtle p-4"
+        >
+          <label for="prof-current-password" class="block text-xs font-bold text-foreground">
+            Current Password *
+          </label>
+          <p id="prof-current-password-help" class="mt-0.5 text-xs text-muted-foreground">
+            Enter your current password to confirm changing your owner login email.
+          </p>
+          <div class="mt-2">
+            <PasswordInput
+              id="prof-current-password"
+              v-model="profileCurrentPassword"
+              required
+              autocomplete="current-password"
+              aria-describedby="prof-current-password-help prof-current-password-error"
+            />
+          </div>
+          <p
+            v-if="profileFieldErrors.current_password"
+            id="prof-current-password-error"
+            class="mt-1.5 text-xs font-bold text-status-rejected-fg"
+          >
+            {{ profileFieldErrors.current_password[0] }}
+          </p>
         </div>
 
         <button

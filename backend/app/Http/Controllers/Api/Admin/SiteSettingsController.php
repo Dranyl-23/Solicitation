@@ -108,7 +108,7 @@ class SiteSettingsController extends Controller
             'owner_display_name' => $settings->owner_display_name,
             'story_title' => $settings->story_title,
             'story_body_sha256' => $this->hashText($settings->story_body),
-            'goal_amount' => number_format((float) $settings->goal_amount, 2, '.', ''),
+            'goal_amount' => bcadd((string) $settings->goal_amount, '0', 2),
             'contact_email' => $settings->contact_email,
             'contact_note' => $settings->contact_note,
             'privacy_policy_sha256' => $this->hashText($settings->privacy_policy),
@@ -141,8 +141,8 @@ class SiteSettingsController extends Controller
         if (($oldSnapshot['goal_amount'] ?? null) !== ($newSnapshot['goal_amount'] ?? null)) {
             $changes[] = [
                 'field' => 'Fundraising Goal (PHP)',
-                'before' => 'PHP '.number_format((float) ($oldSnapshot['goal_amount'] ?? 0), 2),
-                'after' => 'PHP '.number_format((float) ($newSnapshot['goal_amount'] ?? 0), 2),
+                'before' => $this->formatPhpDecimal((string) ($oldSnapshot['goal_amount'] ?? '0.00')),
+                'after' => $this->formatPhpDecimal((string) ($newSnapshot['goal_amount'] ?? '0.00')),
             ];
         }
 
@@ -155,6 +155,15 @@ class SiteSettingsController extends Controller
         }
 
         return $changes;
+    }
+
+    private function formatPhpDecimal(string $decimal): string
+    {
+        $normalized = bcadd($decimal, '0', 2);
+        [$intPart, $fracPart] = explode('.', $normalized);
+        $grouped = (string) preg_replace('/\B(?=(\d{3})+(?!\d))/', ',', $intPart);
+
+        return "PHP {$grouped}.{$fracPart}";
     }
 
     /**

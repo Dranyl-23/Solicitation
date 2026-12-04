@@ -64,7 +64,7 @@ class MailTemplateRenderingTest extends TestCase
         $this->assertCount(1, $ownerMail->envelope()->replyTo);
         $ownerHtml = $ownerMail->render();
         $this->assertStringContainsString('New entry ready for manual review', $ownerHtml);
-        $this->assertStringContainsString('/admin/donations/' . $donation->id, $ownerHtml);
+        $this->assertStringContainsString('/admin/donations/'.$donation->id, $ownerHtml);
 
         $donation->update([
             'status' => DonationStatus::Verified,

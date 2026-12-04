@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import {
   ClipboardDocumentIcon,
   ClipboardDocumentCheckIcon,
@@ -9,6 +9,7 @@ import {
 import { publicApi } from '@/api/publicApi'
 import GratitudeSeal from '@/components/GratitudeSeal.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import { useDonationConfirmationState } from '@/composables/useDonationConfirmationState'
 import {
   animateGratitudeSeal,
   animateHeroEntrance,
@@ -16,7 +17,7 @@ import {
 } from '@/composables/useGsapMotion'
 import { formatManilaDate, formatManilaDateTime, formatPhp } from '@/utils/format'
 
-const route = useRoute()
+const { confirmation } = useDonationConfirmationState()
 const copied = ref(false)
 const confirmRef = ref<HTMLElement | null>(null)
 const ownerDisplayName = ref<string | null>(null)
@@ -41,36 +42,13 @@ onMounted(async () => {
   }
 })
 
-const referenceCode = computed(() =>
-  typeof route.query.ref === 'string' && route.query.ref.trim() !== ''
-    ? route.query.ref.trim()
-    : null,
-)
-const submittedAmount = computed(() =>
-  typeof route.query.amount === 'string' && route.query.amount.trim() !== ''
-    ? route.query.amount.trim()
-    : null,
-)
-const channelName = computed(() =>
-  typeof route.query.channel === 'string' && route.query.channel.trim() !== ''
-    ? route.query.channel.trim()
-    : null,
-)
-const categoryName = computed(() =>
-  typeof route.query.category === 'string' && route.query.category.trim() !== ''
-    ? route.query.category.trim()
-    : null,
-)
-const transactionDate = computed(() =>
-  typeof route.query.txDate === 'string' && route.query.txDate.trim() !== ''
-    ? route.query.txDate.trim()
-    : null,
-)
-const submittedAt = computed(() =>
-  typeof route.query.submittedAt === 'string' && route.query.submittedAt.trim() !== ''
-    ? route.query.submittedAt.trim()
-    : null,
-)
+const referenceCode = computed(() => confirmation.value?.referenceCode?.trim() || null)
+const submittedAmount = computed(() => confirmation.value?.submittedAmount?.trim() || null)
+const channelName = computed(() => confirmation.value?.channelName?.trim() || null)
+const categoryName = computed(() => confirmation.value?.categoryName?.trim() || null)
+const transactionDate = computed(() => confirmation.value?.transactionDate?.trim() || null)
+const submittedAt = computed(() => confirmation.value?.submittedAt?.trim() || null)
+const hasConfirmation = computed(() => referenceCode.value !== null)
 
 async function copyReferenceCode(): Promise<void> {
   if (!referenceCode.value) return
@@ -94,7 +72,33 @@ async function copyReferenceCode(): Promise<void> {
     >
       <div class="overtake-hairlines-light pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <div class="relative z-10">
+      <div v-if="!hasConfirmation" class="relative z-10">
+        <h1 class="text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
+          No recent submission in this session
+        </h1>
+        <p class="mt-3 max-w-[60ch] text-base leading-relaxed text-muted-foreground">
+          For your privacy and security, receipt summaries are only shown right after submitting on this device. If you already uploaded a receipt and included your email address, please check your inbox for your confirmation note.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center">
+          <RouterLink
+            to="/"
+            class="btn-overtake-dark group inline-flex min-h-12 items-center justify-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            <span>Back to Home</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-card text-ink-dark group-hover:bg-overtake-lime" aria-hidden="true">
+              <ArrowUpRightIcon class="h-4 w-4" />
+            </span>
+          </RouterLink>
+          <RouterLink
+            to="/donate"
+            class="btn-overtake-outline inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            Go to Donate
+          </RouterLink>
+        </div>
+      </div>
+
+      <div v-else class="relative z-10">
         <div class="flex flex-wrap items-center gap-4">
           <GratitudeSeal size="lg" />
           <div data-gsap="gratitude-item" class="space-y-1.5">

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\OwnerLoginRequest;
 use App\Http\Requests\Auth\UpdateOwnerPasswordRequest;
 use App\Http\Requests\Auth\UpdateOwnerProfileRequest;
+use App\Mail\OwnerSecurityChangeAlertMail;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
@@ -132,6 +135,31 @@ class AuthController extends Controller
             ipAddress: $request->ip(),
             userAgent: $request->userAgent(),
         );
+
+        if (strtolower($oldValues['email']) !== strtolower($user->email) && filter_var($oldValues['email'], FILTER_VALIDATE_EMAIL)) {
+            try {
+                Mail::to($oldValues['email'])->send(new OwnerSecurityChangeAlertMail(
+                    eventTitle: 'Owner login email updated',
+                    actionCode: 'auth.profile_updated',
+                    targetLabel: 'Owner Account',
+                    changes: [
+                        [
+                            'field' => 'Owner Login Email',
+                            'before' => $oldValues['email'],
+                            'after' => $user->email,
+                        ],
+                    ],
+                    actorEmail: $user->email,
+                    ipAddress: $request->ip(),
+                    userAgent: $request->userAgent(),
+                    adminPath: '/admin/profile',
+                ));
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send owner email change security alert.', [
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
 
         return response()->json([
             'data' => [

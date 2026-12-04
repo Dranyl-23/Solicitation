@@ -81,8 +81,8 @@ class ExpenseController extends Controller
             auditable: $expense,
             newValues: [
                 'title' => $expense->title,
-                'planned_amount' => number_format((float) $expense->planned_amount, 2, '.', ''),
-                'actual_amount' => $expense->actual_amount !== null ? number_format((float) $expense->actual_amount, 2, '.', '') : null,
+                'planned_amount' => bcadd((string) $expense->planned_amount, '0', 2),
+                'actual_amount' => $expense->actual_amount !== null ? bcadd((string) $expense->actual_amount, '0', 2) : null,
                 'status' => $expense->status->value,
                 'has_proof' => $expense->hasProof(),
                 'proof_is_public' => $expense->proof_is_public,
@@ -108,8 +108,8 @@ class ExpenseController extends Controller
 
         $oldValues = [
             'title' => $expense->title,
-            'planned_amount' => number_format((float) $expense->planned_amount, 2, '.', ''),
-            'actual_amount' => $expense->actual_amount !== null ? number_format((float) $expense->actual_amount, 2, '.', '') : null,
+            'planned_amount' => bcadd((string) $expense->planned_amount, '0', 2),
+            'actual_amount' => $expense->actual_amount !== null ? bcadd((string) $expense->actual_amount, '0', 2) : null,
             'status' => $expense->status->value,
             'is_public' => $expense->is_public,
             'has_proof' => $expense->hasProof(),
@@ -181,8 +181,8 @@ class ExpenseController extends Controller
             oldValues: $oldValues,
             newValues: [
                 'title' => $expense->title,
-                'planned_amount' => number_format((float) $expense->planned_amount, 2, '.', ''),
-                'actual_amount' => $expense->actual_amount !== null ? number_format((float) $expense->actual_amount, 2, '.', '') : null,
+                'planned_amount' => bcadd((string) $expense->planned_amount, '0', 2),
+                'actual_amount' => $expense->actual_amount !== null ? bcadd((string) $expense->actual_amount, '0', 2) : null,
                 'status' => $expense->status->value,
                 'is_public' => $expense->is_public,
                 'has_proof' => $expense->hasProof(),
@@ -222,36 +222,30 @@ class ExpenseController extends Controller
     public function destroy(
         Request $request,
         FundraisingExpense $expense,
-        ReceiptStorageService $receiptStorage,
     ): JsonResponse {
         /** @var User $owner */
         $owner = $request->user();
         $oldValues = [
             'id' => $expense->id,
             'title' => $expense->title,
-            'planned_amount' => number_format((float) $expense->planned_amount, 2, '.', ''),
-            'actual_amount' => $expense->actual_amount !== null ? number_format((float) $expense->actual_amount, 2, '.', '') : null,
+            'planned_amount' => bcadd((string) $expense->planned_amount, '0', 2),
+            'actual_amount' => $expense->actual_amount !== null ? bcadd((string) $expense->actual_amount, '0', 2) : null,
             'has_proof' => $expense->hasProof(),
         ];
 
-        $proofDisk = $expense->proof_disk;
-        $proofPath = $expense->proof_path;
-
+        // Soft-delete preserves financial expense records and private proof files for audit history.
         $expense->delete();
-
-        if ($proofDisk !== null && $proofPath !== null) {
-            $receiptStorage->deleteQuietly($proofDisk, $proofPath);
-        }
 
         AuditLog::record(
             action: 'expense.deleted',
             actor: $owner,
+            auditable: $expense,
             oldValues: $oldValues,
             ipAddress: $request->ip(),
             userAgent: $request->userAgent(),
         );
 
-        return response()->json(['message' => 'Expense deleted.']);
+        return response()->json(['message' => 'Expense archived.']);
     }
 
     /** @param array<string, mixed> $validated */

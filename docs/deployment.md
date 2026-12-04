@@ -11,35 +11,49 @@ Maintain separate `.env` files, databases, `APP_KEY`s, and mail credentials for 
 
 ## 2. Production Environment Requirements
 
-Target deployment topology (ADR-006): **same root domain** (e.g., `yourdomain.com` serving the static Vue SPA and `api.yourdomain.com` or `/api` reverse-proxied to Laravel) over **HTTPS only**.
+### Recommended Topology: Single-Origin Reverse Proxy (Simplest & Most Reliable)
 
-Key production `backend/.env` settings:
+Serve the static Vue SPA (`frontend/dist/`) and reverse-proxy `/api`, `/sanctum`, and `/storage` to Laravel under **one HTTPS origin** (e.g., `https://solicitation.yourdomain.com`). This avoids cross-subdomain cookie edge cases, CORS preflights, and cross-origin iframe restrictions.
+
+Key single-origin `backend/.env` settings:
 ```dotenv
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://api.yourdomain.com
+APP_URL=https://solicitation.yourdomain.com
 APP_TIMEZONE=UTC
 APP_DISPLAY_TIMEZONE=Asia/Manila
 
-FRONTEND_URL=https://yourdomain.com
-CORS_ALLOWED_ORIGINS=https://yourdomain.com
-SANCTUM_STATEFUL_DOMAINS=yourdomain.com
+FRONTEND_URL=https://solicitation.yourdomain.com
+CORS_ALLOWED_ORIGINS=https://solicitation.yourdomain.com
+SANCTUM_STATEFUL_DOMAINS=solicitation.yourdomain.com
 
 SESSION_DRIVER=database
 SESSION_ENCRYPT=true
-SESSION_DOMAIN=.yourdomain.com
+SESSION_DOMAIN=solicitation.yourdomain.com
 SESSION_SECURE_COOKIE=true
 SESSION_HTTP_ONLY=true
 SESSION_SAME_SITE=lax
 
+# Required: shared cache store (database or redis; NEVER array) so donation
+# duplicate locks (Cache::lock) and rate limiters synchronize across PHP-FPM workers.
+CACHE_STORE=database
+
 FILESYSTEM_DISK=local
 RECEIPTS_DISK=receipts
+# Phase 1 sends transactional emails synchronously (ADR-009). In Phase 2, switch to
+# QUEUE_CONNECTION=database and run `php artisan queue:work` under systemd/Supervisor.
 QUEUE_CONNECTION=sync
 
 MAIL_MAILER=smtp
 ```
+Leave `VITE_API_BASE_URL` empty in `frontend/.env.production` for single-origin deployments.
 
-Configure `frontend/.env.production` with `VITE_API_BASE_URL=https://api.yourdomain.com` (or leave empty if reverse-proxying `/api` and `/sanctum` on the exact same origin).
+### Alternative Topology: Split Subdomain (`yourdomain.com` + `api.yourdomain.com`)
+
+If you host the API on a dedicated subdomain (`APP_URL=https://api.yourdomain.com`, `FRONTEND_URL=https://yourdomain.com`, `SESSION_DOMAIN=.yourdomain.com`, `SANCTUM_STATEFUL_DOMAINS=yourdomain.com`), set `VITE_API_BASE_URL=https://api.yourdomain.com` in `frontend/.env.production`:
+- All frontend API calls and relative media/stream URLs (`/api/admin/donations/{id}/receipt`, `/api/public/expenses/{id}/proof`, `/api/admin/expenses/{id}/proof`, `/storage/...`) are automatically prefixed with `VITE_API_BASE_URL` via `buildApiUrl()`.
+- Streamed receipt and expense proof responses automatically allowlist `FRONTEND_URL` in `Content-Security-Policy: frame-ancestors 'self' <frontend-origin>` and omit conflicting `X-Frame-Options: DENY` headers so PDF previews render inside the SPA iframe.
+- **Nginx note for split-subdomain API servers:** Do **not** add a blanket `add_header X-Frame-Options "DENY" always;` or `"SAMEORIGIN"` on `/api/*` at the reverse-proxy layer, or Nginx will override Laravel's `frame-ancestors` policy and block PDF `<iframe>` previews. Let Laravel's `SecurityHeaders` middleware + `ReceiptStorageService` control framing headers per endpoint.
 
 ## 3. Reproducible Build & Release Steps
 

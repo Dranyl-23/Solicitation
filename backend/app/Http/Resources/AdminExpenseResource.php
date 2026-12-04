@@ -20,9 +20,9 @@ class AdminExpenseResource extends JsonResource
             'category_name' => $this->category?->name,
             'title' => $this->title,
             'description' => $this->description,
-            'planned_amount' => number_format((float) $this->planned_amount, 2, '.', ''),
+            'planned_amount' => bcadd((string) $this->planned_amount, '0', 2),
             'actual_amount' => $this->actual_amount !== null
-                ? number_format((float) $this->actual_amount, 2, '.', '')
+                ? bcadd((string) $this->actual_amount, '0', 2)
                 : null,
             'currency' => $this->currency,
             'status' => $this->status->value,

@@ -224,13 +224,53 @@ class ReceiptStorageService
             ? 'public, max-age=300'
             : 'private, no-store, max-age=0';
 
-        return $storage->response($path, $safeName, [
+        $frameAncestors = ["'self'"];
+        $appOrigin = $this->extractOrigin((string) config('app.url', ''));
+        $frontendOrigin = $this->extractOrigin((string) config('app.frontend_url', ''));
+        $hasCrossOriginFrontend = $frontendOrigin !== null && $frontendOrigin !== $appOrigin;
+
+        if ($hasCrossOriginFrontend) {
+            $frameAncestors[] = $frontendOrigin;
+        }
+
+        $headers = [
             'Content-Type' => $mimeType,
             'Content-Disposition' => "{$disposition}; filename=\"{$safeName}\"",
             'X-Content-Type-Options' => 'nosniff',
-            'Content-Security-Policy' => "default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
+            'Content-Security-Policy' => "default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors ".implode(' ', $frameAncestors),
             'Cache-Control' => $cacheControl,
-        ]);
+        ];
+
+        // Keep legacy X-Frame-Options aligned on same-origin setups; omit it when a
+        // cross-origin FRONTEND_URL is explicitly allowlisted via CSP frame-ancestors.
+        if (! $hasCrossOriginFrontend) {
+            $headers['X-Frame-Options'] = 'SAMEORIGIN';
+        }
+
+        return $storage->response($path, $safeName, $headers);
+    }
+
+    private function extractOrigin(string $url): ?string
+    {
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $parts = parse_url($trimmed);
+        if (! is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+            return null;
+        }
+
+        $scheme = strtolower((string) $parts['scheme']);
+        if (! in_array($scheme, ['http', 'https'], true)) {
+            return null;
+        }
+
+        $host = strtolower((string) $parts['host']);
+        $port = isset($parts['port']) ? ':'.(int) $parts['port'] : '';
+
+        return "{$scheme}://{$host}{$port}";
     }
 
     private function detectMime(string $realPath): string

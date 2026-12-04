@@ -15,6 +15,7 @@ import {
   ShieldCheckIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
+import { buildApiUrl } from '@/api/http'
 import DocumentPreviewModal, { type DocumentMetaBadge } from '@/components/DocumentPreviewModal.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import {
@@ -391,13 +392,13 @@ onUnmounted(() => {
               <template v-if="siteStore.settings?.portrait_url">
                 <img
                   v-if="isPortraitPhoto"
-                  :src="siteStore.settings.portrait_url"
+                  :src="buildApiUrl(siteStore.settings.portrait_url)"
                   alt=""
                   aria-hidden="true"
                   class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-2xl"
                 />
                 <img
-                  :src="siteStore.settings.portrait_url"
+                  :src="buildApiUrl(siteStore.settings.portrait_url)"
                   :alt="siteStore.settings.owner_display_name || 'Graduation fundraiser owner portrait'"
                   class="relative z-10 h-full w-full"
                   :class="isPortraitPhoto ? 'object-contain object-top' : 'object-cover object-center'"
@@ -1320,8 +1321,8 @@ onUnmounted(() => {
 
           <ul v-else-if="siteStore.supporters.length > 0" class="space-y-3">
             <li
-              v-for="supporter in siteStore.supporters"
-              :key="supporter.reference_code"
+              v-for="(supporter, idx) in siteStore.supporters"
+              :key="`${supporter.display_name}-${supporter.verified_at ?? 'na'}-${idx}`"
               class="flex items-center justify-between gap-3.5 rounded-[22px] bg-surface-subtle p-4"
             >
               <div class="flex min-w-0 items-center gap-3">
@@ -1364,7 +1365,7 @@ onUnmounted(() => {
     <!-- Public Expense Supporting Proof / Receipt Preview Modal -->
     <DocumentPreviewModal
       :open="Boolean(activeProofExpense && activeProofExpense.proof_url)"
-      :src="activeProofExpense?.proof_url ?? ''"
+      :src="activeProofExpense?.proof_url ? buildApiUrl(activeProofExpense.proof_url) : ''"
       :mime-type="activeProofExpense?.proof_mime_type"
       :eyebrow="`${activeProofExpense?.category_name ?? ''} · ${activeProofExpense?.status === 'paid' ? 'Official Receipt' : 'Price Proof'}`"
       :title="activeProofExpense?.title ?? ''"

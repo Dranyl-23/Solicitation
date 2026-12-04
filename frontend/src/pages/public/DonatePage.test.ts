@@ -4,6 +4,10 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import DonatePage from '@/pages/public/DonatePage.vue'
 import { publicApi } from '@/api/publicApi'
 import { ApiError } from '@/api/http'
+import {
+  clearDonationConfirmation,
+  useDonationConfirmationState,
+} from '@/composables/useDonationConfirmationState'
 
 vi.mock('@/api/publicApi', () => ({
   publicApi: {
@@ -30,6 +34,7 @@ function makeRouter() {
 describe('DonatePage privacy defaults and error resilience', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    clearDonationConfirmation()
     vi.mocked(publicApi.getSettings).mockResolvedValue({
       site_title: 'My Graduation Journey',
       tagline: null,
@@ -273,7 +278,7 @@ describe('DonatePage privacy defaults and error resilience', () => {
     // Form resets safely after 201 creation to prevent accidental double-submission
     expect((wrapper.find('#donate-amount').element as HTMLInputElement).value).toBe('')
 
-    // Clicking "See Receipt Summary" navigates to the PII-free /donate/confirmed route
+    // Clicking "See Receipt Summary" navigates cleanly to /donate/confirmed using in-memory state (zero spoofable URL params)
     const viewSummaryBtn = wrapper
       .findAll('button')
       .find((b) => b.text().includes('See Receipt Summary'))
@@ -282,8 +287,10 @@ describe('DonatePage privacy defaults and error resilience', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.name).toBe('donate-confirmed')
-    expect(router.currentRoute.value.query.category).toBe('Educational Tour')
-    expect(router.currentRoute.value.query).not.toHaveProperty('donorName')
-    expect(router.currentRoute.value.query).not.toHaveProperty('name')
+    expect(Object.keys(router.currentRoute.value.query)).toHaveLength(0)
+
+    const { confirmation } = useDonationConfirmationState()
+    expect(confirmation.value?.referenceCode).toBe('MGJ-CAT-7777')
+    expect(confirmation.value?.categoryName).toBe('Educational Tour')
   })
 })

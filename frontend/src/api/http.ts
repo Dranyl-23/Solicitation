@@ -23,9 +23,19 @@ function getCookie(name: string): string | null {
   return match ? decodeURIComponent(match.slice(prefix.length)) : null
 }
 
+export function buildApiUrl(path: string, apiBase: string = API_BASE): string {
+  const trimmed = path.trim()
+  if (trimmed === '') return ''
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('blob:') || trimmed.startsWith('data:')) {
+    return trimmed
+  }
+  const cleanBase = apiBase.replace(/\/$/, '')
+  const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+  return `${cleanBase}${normalized}`
+}
+
 function buildUrl(path: string): string {
-  const normalized = path.startsWith('/') ? path : `/${path}`
-  return `${API_BASE}${normalized}`
+  return buildApiUrl(path)
 }
 
 export async function ensureCsrfCookie(): Promise<void> {

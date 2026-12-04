@@ -181,7 +181,6 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
   it('displays each consented verified supporter chosen category or General Fund badge on the public Supporters Wall', async () => {
     vi.mocked(publicApi.getSupporters).mockResolvedValueOnce([
       {
-        reference_code: 'MGJ-SUP-0001',
         display_name: 'Maria Santos',
         verified_amount: '2000.00',
         currency: 'PHP',
@@ -189,7 +188,6 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
         verified_at: '2026-12-04T06:00:00Z',
       },
       {
-        reference_code: 'MGJ-SUP-0002',
         display_name: 'Carlo Mendoza',
         verified_amount: '500.00',
         currency: 'PHP',

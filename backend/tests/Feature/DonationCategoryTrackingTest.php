@@ -413,9 +413,12 @@ class DonationCategoryTrackingTest extends TestCase
         $response->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.display_name', 'Maria Clara')
             ->assertJsonPath('data.0.category_name', 'Educational Tour')
+            ->assertJsonMissingPath('data.0.reference_code')
             ->assertJsonPath('data.1.display_name', 'Jose Rizal')
-            ->assertJsonPath('data.1.category_name', null);
+            ->assertJsonPath('data.1.category_name', null)
+            ->assertJsonMissingPath('data.1.reference_code');
 
         $this->assertStringNotContainsString('Secret Draft Category', (string) $response->getContent());
+        $this->assertStringNotContainsString('MGJ-PUB-0001', (string) $response->getContent());
     }
 }

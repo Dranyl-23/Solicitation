@@ -183,4 +183,66 @@ class ExpenseProofAttachmentTest extends TestCase
         $this->assertDatabaseCount('fundraising_expenses', 0);
         $this->assertEmpty(Storage::disk('receipts')->allFiles());
     }
+
+    public function test_streamed_pdf_framing_headers_support_same_origin_and_split_subdomain_frontends(): void
+    {
+        Storage::fake('receipts');
+
+        $owner = $this->createOwner();
+        $category = ExpenseCategory::query()->create([
+            'name' => 'Yearbook',
+            'slug' => 'yearbook',
+            'sort_order' => 1,
+        ]);
+
+        Sanctum::actingAs($owner);
+
+        $pdf = UploadedFile::fake()->createWithContent('contract.pdf', $this->validPdfBytes());
+        $createRes = $this->post('/api/admin/expenses', [
+            'expense_category_id' => $category->id,
+            'title' => 'Yearbook Contract',
+            'planned_amount' => '15000.00',
+            'status' => ExpenseStatus::Planned->value,
+            'is_public' => true,
+            'proof' => $pdf,
+            'proof_is_public' => true,
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $expenseId = $createRes->json('data.id');
+
+        // 1. Same-origin topology: frame-ancestors 'self' + X-Frame-Options: SAMEORIGIN (never DENY)
+        config([
+            'app.url' => 'https://solicitation.example.com',
+            'app.frontend_url' => 'https://solicitation.example.com',
+        ]);
+
+        $sameOriginRes = $this->get("/api/public/expenses/{$expenseId}/proof")
+            ->assertOk()
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+
+        $this->assertStringContainsString(
+            "frame-ancestors 'self'",
+            (string) $sameOriginRes->headers->get('Content-Security-Policy'),
+        );
+
+        // 2. Split-subdomain topology (api.example.com + example.com): allowlist frontend origin in CSP and omit X-Frame-Options
+        config([
+            'app.url' => 'https://api.example.com',
+            'app.frontend_url' => 'https://example.com',
+        ]);
+
+        $splitOriginRes = $this->get("/api/public/expenses/{$expenseId}/proof")
+            ->assertOk()
+            ->assertHeaderMissing('X-Frame-Options');
+
+        $this->assertStringContainsString(
+            "frame-ancestors 'self' https://example.com",
+            (string) $splitOriginRes->headers->get('Content-Security-Policy'),
+        );
+
+        // 3. Regular JSON API endpoints still keep X-Frame-Options: DENY
+        $this->getJson('/api/public/progress')
+            ->assertOk()
+            ->assertHeader('X-Frame-Options', 'DENY');
+    }
 }

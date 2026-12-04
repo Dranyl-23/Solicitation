@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
-import { ApiError, type FieldErrors } from '@/api/http'
+import { ApiError, buildApiUrl, type FieldErrors } from '@/api/http'
 import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
 import PaymentBrandBadge from '@/components/PaymentBrandBadge.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
@@ -344,7 +344,7 @@ onMounted(() => {
 
           <img
             v-if="item.qr_image_url"
-            :src="item.qr_image_url"
+            :src="buildApiUrl(item.qr_image_url)"
             :alt="`${item.name} QR code`"
             class="h-20 w-20 shrink-0 rounded-2xl border border-border bg-card object-contain p-1.5"
           />

@@ -277,10 +277,11 @@ class DonationSubmissionService
                     'channel' => $channelValue,
                     'reference_hash_prefix' => substr(hash('sha256', $normalizedReference), 0, 12),
                     'receipt_sha256_prefix' => substr($receiptSha256, 0, 12),
+                    'submitter_ip_hash' => PaymentSubmission::hashIp($ipAddress),
                 ],
                 reason: $reasonCode,
-                ipAddress: $ipAddress,
-                userAgent: $userAgent,
+                ipAddress: null,
+                userAgent: null,
             );
         } catch (\Throwable) {
             // Never allow audit logging failure to bypass duplicate rejection.

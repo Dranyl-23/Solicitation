@@ -205,7 +205,11 @@ export const adminApi = {
     )
   },
 
-  async updateProfile(payload: { name: string; email: string }): Promise<AdminUser> {
+  async updateProfile(payload: {
+    name: string
+    email: string
+    current_password?: string
+  }): Promise<AdminUser> {
     const res = await apiRequest<{ data: AdminUser }>('/api/auth/profile', {
       method: 'PATCH',
       body: payload,

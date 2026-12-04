@@ -20,7 +20,7 @@ class PublicDonationConfirmationResource extends JsonResource
             'reference_code' => $this->reference_code,
             'status' => $this->status->value,
             'status_label' => 'Awaiting Verification',
-            'submitted_amount' => number_format((float) $this->submitted_amount, 2, '.', ''),
+            'submitted_amount' => bcadd((string) $this->submitted_amount, '0', 2),
             'currency' => $this->currency,
             'expense_category_id' => $this->expense_category_id,
             'expense_category_name' => $this->expenseCategory?->name,

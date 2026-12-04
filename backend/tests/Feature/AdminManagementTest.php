@@ -316,4 +316,51 @@ class AdminManagementTest extends TestCase
 
         Mail::assertSent(OwnerSecurityChangeAlertMail::class, 1);
     }
+
+    public function test_category_delete_blocks_when_donations_reference_it_and_expense_delete_uses_soft_delete(): void
+    {
+        Storage::fake('receipts');
+
+        $owner = $this->createOwner();
+        Sanctum::actingAs($owner);
+
+        // 1. Category with zero expenses but a linked donation MUST return 409 Conflict
+        $catWithDonation = $this->postJson('/api/admin/expense-categories', [
+            'name' => 'Commencement',
+            'sort_order' => 1,
+        ])->assertCreated()->json('data.id');
+
+        Donation::query()->create([
+            'reference_code' => Donation::generateReferenceCode(),
+            'submitted_amount' => '1000.00',
+            'expense_category_id' => $catWithDonation,
+        ]);
+
+        $this->deleteJson("/api/admin/expense-categories/{$catWithDonation}")->assertStatus(409);
+
+        // 2. Deleting an expense soft-deletes it, preserves DB row & proof file, and blocks deleting parent category
+        $catWithExpense = $this->postJson('/api/admin/expense-categories', [
+            'name' => 'Regalia',
+            'sort_order' => 2,
+        ])->assertCreated()->json('data.id');
+
+        $expenseRes = $this->post('/api/admin/expenses', [
+            'expense_category_id' => $catWithExpense,
+            'title' => 'Toga Rental',
+            'planned_amount' => '2500.00',
+            'status' => 'planned',
+            'is_public' => true,
+            'proof' => UploadedFile::fake()->createWithContent('toga.png', $this->validPngBytes()),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $expenseId = $expenseRes->json('data.id');
+
+        $this->deleteJson("/api/admin/expenses/{$expenseId}")->assertOk();
+
+        $this->assertSoftDeleted('fundraising_expenses', ['id' => $expenseId]);
+        $this->getJson('/api/public/expenses')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/admin/expenses')->assertOk()->assertJsonCount(0, 'data');
+        $this->assertCount(1, Storage::disk('receipts')->allFiles());
+        $this->deleteJson("/api/admin/expense-categories/{$catWithExpense}")->assertStatus(409);
+    }
 }

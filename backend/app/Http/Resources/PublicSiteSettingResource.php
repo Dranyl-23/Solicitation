@@ -24,7 +24,7 @@ class PublicSiteSettingResource extends JsonResource
             'portrait_url' => $this->portrait_path
                 ? Storage::disk('public')->url($this->portrait_path)
                 : null,
-            'goal_amount' => number_format((float) $this->goal_amount, 2, '.', ''),
+            'goal_amount' => bcadd((string) $this->goal_amount, '0', 2),
             'currency' => $this->currency,
             'contact_email' => $this->contact_email,
             'contact_note' => $this->contact_note,

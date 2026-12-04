@@ -96,6 +96,17 @@ class DonationSecurityAndDeduplicationTest extends TestCase
         $this->assertDatabaseCount('donations', 1);
         $this->assertCount(1, Storage::disk('receipts')->allFiles());
         $this->assertDatabaseHas('audit_logs', ['action' => 'security.duplicate_submission_blocked']);
+
+        // Blocked duplicate audit log hashes visitor IP instead of storing raw IP / user agent
+        $blockedAudit = DB::table('audit_logs')
+            ->where('action', 'security.duplicate_submission_blocked')
+            ->first();
+        $this->assertNotNull($blockedAudit);
+        $this->assertNull($blockedAudit->ip_address);
+        $this->assertNull($blockedAudit->user_agent);
+        $decodedValues = json_decode((string) $blockedAudit->new_values, true);
+        $this->assertIsString($decodedValues['submitter_ip_hash'] ?? null);
+        $this->assertSame(64, strlen((string) $decodedValues['submitter_ip_hash']));
     }
 
     public function test_blocks_resubmission_of_already_verified_receipt_but_allows_correction_after_rejection(): void

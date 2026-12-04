@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { adminApi } from '@/api/adminApi'
-import { ApiError, type FieldErrors } from '@/api/http'
+import { ApiError, buildApiUrl, type FieldErrors } from '@/api/http'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 
 const loading = ref(true)
@@ -40,7 +40,7 @@ async function loadSettings(): Promise<void> {
     contactNote.value = s.contact_note ?? ''
     privacyPolicy.value = s.privacy_policy ?? ''
     donationPolicy.value = s.donation_policy ?? ''
-    portraitUrl.value = s.portrait_url
+    portraitUrl.value = s.portrait_url ? buildApiUrl(s.portrait_url) : null
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Unable to load settings.'
   } finally {
@@ -74,7 +74,7 @@ async function saveSettings(): Promise<void> {
     if (portraitFile.value) fd.append('portrait', portraitFile.value)
 
     const updated = await adminApi.updateSettings(fd)
-    portraitUrl.value = updated.portrait_url
+    portraitUrl.value = updated.portrait_url ? buildApiUrl(updated.portrait_url) : null
     portraitFile.value = null
     removePortrait.value = false
     if (portraitInputRef.value) portraitInputRef.value.value = ''

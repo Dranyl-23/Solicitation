@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\DonationStatus;
 use App\Models\Donation;
 use App\Models\SiteSetting;
-use Illuminate\Support\Facades\DB;
 
 class FundraisingProgressService
 {
