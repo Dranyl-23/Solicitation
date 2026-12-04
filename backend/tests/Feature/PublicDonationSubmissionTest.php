@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -221,5 +222,48 @@ class PublicDonationSubmissionTest extends TestCase
 
         $donation = Donation::query()->with('latestSubmission')->firstOrFail();
         $this->assertSame($validDate, $donation->latestSubmission?->transaction_date?->toDateString());
+    }
+
+    public function test_accepts_manila_today_transaction_date_between_0000_and_0759_pht_when_utc_is_previous_day(): void
+    {
+        Storage::fake('receipts');
+        Mail::fake();
+
+        config(['app.timezone' => 'UTC', 'app.display_timezone' => 'Asia/Manila']);
+
+        // 2026-12-04 18:30:00 UTC === 2026-12-05 02:30:00 Asia/Manila (PHT)
+        Carbon::setTestNow(Carbon::create(2026, 12, 4, 18, 30, 0, 'UTC'));
+
+        try {
+            $this->assertSame('2026-12-04', now('UTC')->toDateString());
+            $this->assertSame('2026-12-05', now('Asia/Manila')->toDateString());
+
+            $method = $this->createActiveGcashMethod();
+
+            // Pre-filled Manila date (2026-12-05) MUST be accepted even though UTC is still 2026-12-04
+            $this->post('/api/public/donations', [
+                'submitted_amount' => '500.00',
+                'payment_method_id' => $method->id,
+                'donor_reference_number' => 'PHT-EARLY-MORNING-01',
+                'transaction_date' => '2026-12-05',
+                'receipt' => UploadedFile::fake()->createWithContent('pht-ok.png', $this->validPngBytes().'pht-ok'),
+            ], ['Accept' => 'application/json'])
+                ->assertCreated()
+                ->assertJsonPath('data.transaction_date', '2026-12-05');
+
+            // One day ahead of Manila today (2026-12-06) MUST still be rejected as a future date
+            $this->post('/api/public/donations', [
+                'submitted_amount' => '500.00',
+                'payment_method_id' => $method->id,
+                'donor_reference_number' => 'PHT-TOMORROW-02',
+                'transaction_date' => '2026-12-06',
+                'receipt' => UploadedFile::fake()->createWithContent('pht-future.png', $this->validPngBytes().'pht-future'),
+            ], ['Accept' => 'application/json'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['transaction_date'])
+                ->assertJsonPath('errors.transaction_date.0', 'Transaction date cannot be in the future.');
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

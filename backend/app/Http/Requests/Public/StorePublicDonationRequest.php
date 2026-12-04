@@ -39,6 +39,9 @@ class StorePublicDonationRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        $displayTimezone = trim((string) config('app.display_timezone', 'Asia/Manila')) ?: 'Asia/Manila';
+        $todayInDisplayTimezone = now($displayTimezone)->toDateString();
+
         return [
             // Hidden anti-spam honeypot field — legitimate human forms leave this empty.
             'website' => ['nullable', 'string', 'max:0'],
@@ -79,7 +82,7 @@ class StorePublicDonationRequest extends FormRequest
                 'max:120',
                 'regex:/^(?=(?:.*[A-Za-z0-9]){3,})[A-Za-z0-9\s\-_.\/#]+$/',
             ],
-            'transaction_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'transaction_date' => ['nullable', 'date', 'before_or_equal:'.$todayInDisplayTimezone],
             'receipt' => [
                 'required',
                 'file',

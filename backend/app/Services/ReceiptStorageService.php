@@ -183,6 +183,26 @@ class ReceiptStorageService
         }
     }
 
+    public function hashStoredFile(string $disk, ?string $path): ?string
+    {
+        if ($path === null || $path === '') {
+            return null;
+        }
+
+        try {
+            $storage = Storage::disk($disk);
+            if (! $storage->exists($path)) {
+                return null;
+            }
+
+            $contents = $storage->get($path);
+
+            return is_string($contents) && $contents !== '' ? hash('sha256', $contents) : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     public function streamPrivateReceipt(
         string $disk,
         string $path,

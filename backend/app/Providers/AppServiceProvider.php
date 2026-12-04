@@ -25,11 +25,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public-donation-submit', function (Request $request): array {
             $ip = (string) $request->ip();
 
+            // Per-IP layered limits only — intentionally no shared global bucket so
+            // low-cost junk POSTs from a few attacker IPs cannot lock out real donors.
             return [
                 Limit::perMinute(3)->by('donation-min|'.$ip),
                 Limit::perHour(8)->by('donation-hour|'.$ip),
                 Limit::perDay(15)->by('donation-day|'.$ip),
-                Limit::perHour(30)->by('donation-global-burst'),
             ];
         });
 

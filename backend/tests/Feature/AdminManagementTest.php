@@ -3,12 +3,15 @@
 namespace Tests\Feature;
 
 use App\Enums\PaymentChannelType;
+use App\Mail\OwnerSecurityChangeAlertMail;
+use App\Models\AuditLog;
 use App\Models\Donation;
 use App\Models\PaymentSubmission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -157,5 +160,160 @@ class AdminManagementTest extends TestCase
         // 4. Audit logs are populated and paginated
         $logs = $this->getJson('/api/admin/audit-logs')->assertOk();
         $this->assertGreaterThanOrEqual(5, $logs->json('meta.total'));
+    }
+
+    public function test_audits_all_receiving_payment_account_fields_and_qr_hash_and_alerts_owner_on_changes(): void
+    {
+        Storage::fake('public');
+        Mail::fake();
+
+        $owner = $this->createOwner();
+        Sanctum::actingAs($owner);
+
+        $qrV1Bytes = $this->validPngBytes().'qr-v1';
+        $qrV2Bytes = $this->validPngBytes().'qr-v2';
+        $qrV1Hash = hash('sha256', $qrV1Bytes);
+        $qrV2Hash = hash('sha256', $qrV2Bytes);
+
+        // 1. Create payment method with QR image
+        $createRes = $this->post('/api/admin/payment-methods', [
+            'name' => 'LandBank Savings',
+            'channel_type' => PaymentChannelType::BankTransfer->value,
+            'account_name' => 'Alfie Lynard Polacas',
+            'account_number' => '0336518083',
+            'bank_name' => 'LandBank',
+            'instructions' => 'Send via InstaPay to LandBank.',
+            'qr_image' => UploadedFile::fake()->createWithContent('qr-v1.png', $qrV1Bytes),
+            'is_active' => true,
+            'sort_order' => 1,
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $methodId = $createRes->json('data.id');
+
+        $createdLog = AuditLog::query()
+            ->where('action', 'payment_method.created')
+            ->where('auditable_id', $methodId)
+            ->firstOrFail();
+
+        $this->assertSame('Alfie Lynard Polacas', $createdLog->new_values['account_name']);
+        $this->assertSame('0336518083', $createdLog->new_values['account_number']);
+        $this->assertSame('LandBank', $createdLog->new_values['bank_name']);
+        $this->assertSame('Send via InstaPay to LandBank.', $createdLog->new_values['instructions']);
+        $this->assertSame($qrV1Hash, $createdLog->new_values['qr_image_sha256']);
+
+        // 2. Update receiving account number, name, bank, instructions, and QR image
+        $this->post("/api/admin/payment-methods/{$methodId}", [
+            'name' => 'LandBank Savings',
+            'channel_type' => PaymentChannelType::BankTransfer->value,
+            'account_name' => 'Changed Recipient',
+            'account_number' => '9999888877',
+            'bank_name' => 'Other Bank',
+            'instructions' => 'Send to new account instead.',
+            'qr_image' => UploadedFile::fake()->createWithContent('qr-v2.png', $qrV2Bytes),
+            'is_active' => true,
+            'sort_order' => 1,
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $updatedLog = AuditLog::query()
+            ->where('action', 'payment_method.updated')
+            ->where('auditable_id', $methodId)
+            ->firstOrFail();
+
+        $this->assertSame('Alfie Lynard Polacas', $updatedLog->old_values['account_name']);
+        $this->assertSame('0336518083', $updatedLog->old_values['account_number']);
+        $this->assertSame('LandBank', $updatedLog->old_values['bank_name']);
+        $this->assertSame('Send via InstaPay to LandBank.', $updatedLog->old_values['instructions']);
+        $this->assertSame($qrV1Hash, $updatedLog->old_values['qr_image_sha256']);
+
+        $this->assertSame('Changed Recipient', $updatedLog->new_values['account_name']);
+        $this->assertSame('9999888877', $updatedLog->new_values['account_number']);
+        $this->assertSame('Other Bank', $updatedLog->new_values['bank_name']);
+        $this->assertSame('Send to new account instead.', $updatedLog->new_values['instructions']);
+        $this->assertSame($qrV2Hash, $updatedLog->new_values['qr_image_sha256']);
+
+        // 3. Delete payment method — full pre-deletion snapshot (including latest QR hash) recorded
+        $this->deleteJson("/api/admin/payment-methods/{$methodId}")->assertOk();
+
+        $deletedLog = AuditLog::query()
+            ->where('action', 'payment_method.deleted')
+            ->where('auditable_id', $methodId)
+            ->firstOrFail();
+
+        $this->assertSame('9999888877', $deletedLog->old_values['account_number']);
+        $this->assertSame($qrV2Hash, $deletedLog->old_values['qr_image_sha256']);
+
+        // Owner receives security alerts for create, update, and delete
+        Mail::assertSent(OwnerSecurityChangeAlertMail::class, 3);
+        Mail::assertSent(OwnerSecurityChangeAlertMail::class, function (OwnerSecurityChangeAlertMail $mail) use ($owner): bool {
+            return $mail->hasTo($owner->email)
+                && $mail->actionCode === 'payment_method.updated'
+                && collect($mail->changes)->contains(fn (array $c): bool => $c['field'] === 'Account Number' && $c['before'] === '0336518083' && $c['after'] === '9999888877');
+        });
+    }
+
+    public function test_audits_full_site_settings_snapshot_and_alerts_owner_only_on_goal_or_contact_email_change(): void
+    {
+        Storage::fake('public');
+        Mail::fake();
+
+        $owner = $this->createOwner();
+        Sanctum::actingAs($owner);
+
+        $portraitBytes = $this->validPngBytes().'portrait-1';
+        $portraitHash = hash('sha256', $portraitBytes);
+
+        // 1. Change goal_amount, contact_email, story, and portrait
+        $this->post('/api/admin/settings', [
+            'site_title' => 'My Graduation Journey',
+            'tagline' => 'First tagline',
+            'owner_display_name' => 'Alfie Lynard',
+            'story_title' => 'My Story',
+            'story_body' => 'Graduation story paragraph.',
+            'goal_amount' => '45000.00',
+            'contact_email' => 'hijacked@example.com',
+            'portrait' => UploadedFile::fake()->createWithContent('portrait.png', $portraitBytes),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $settingsLog = AuditLog::query()
+            ->where('action', 'settings.updated')
+            ->orderByDesc('id')
+            ->firstOrFail();
+
+        $this->assertSame('30000.00', $settingsLog->old_values['goal_amount']);
+        $this->assertSame('45000.00', $settingsLog->new_values['goal_amount']);
+        $this->assertSame('First tagline', $settingsLog->new_values['tagline']);
+        $this->assertSame(hash('sha256', 'Graduation story paragraph.'), $settingsLog->new_values['story_body_sha256']);
+        $this->assertSame($portraitHash, $settingsLog->new_values['portrait_sha256']);
+
+        // Security alert goes to owner account email ($owner->email), NEVER hijacked contact_email
+        Mail::assertSent(OwnerSecurityChangeAlertMail::class, 1);
+        Mail::assertSent(OwnerSecurityChangeAlertMail::class, function (OwnerSecurityChangeAlertMail $mail) use ($owner): bool {
+            return $mail->hasTo($owner->email)
+                && ! $mail->hasTo('hijacked@example.com')
+                && $mail->actionCode === 'settings.updated';
+        });
+
+        // 2. Non-sensitive copy edit (goal & contact_email unchanged) is audited without spamming alert mail
+        $this->putJson('/api/admin/settings', [
+            'site_title' => 'My Graduation Journey',
+            'tagline' => 'Updated friendly tagline',
+            'owner_display_name' => 'Alfie Lynard',
+            'story_title' => 'My Story',
+            'story_body' => 'Updated graduation story paragraph.',
+            'goal_amount' => '45000.00',
+            'contact_email' => 'hijacked@example.com',
+        ])->assertOk();
+
+        $copyLog = AuditLog::query()
+            ->where('action', 'settings.updated')
+            ->orderByDesc('id')
+            ->firstOrFail();
+
+        $this->assertSame('First tagline', $copyLog->old_values['tagline']);
+        $this->assertSame('Updated friendly tagline', $copyLog->new_values['tagline']);
+        $this->assertSame(hash('sha256', 'Graduation story paragraph.'), $copyLog->old_values['story_body_sha256']);
+        $this->assertSame(hash('sha256', 'Updated graduation story paragraph.'), $copyLog->new_values['story_body_sha256']);
+
+        Mail::assertSent(OwnerSecurityChangeAlertMail::class, 1);
     }
 }

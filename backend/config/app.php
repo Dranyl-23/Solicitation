@@ -71,6 +71,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Display / Local Business Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Database timestamps remain stored in UTC while date-only donor inputs
+    | (such as transaction_date) evaluate "today" against this timezone so
+    | submissions between 00:00 and 07:59 PHT are never rejected as future dates.
+    |
+    */
+
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Manila'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

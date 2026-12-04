@@ -6,6 +6,7 @@ use App\Enums\DonationStatus;
 use App\Mail\DonorStatusUpdatedMail;
 use App\Mail\DonorSubmissionReceivedMail;
 use App\Mail\OwnerNewDonationAlertMail;
+use App\Mail\OwnerSecurityChangeAlertMail;
 use App\Models\Donation;
 use App\Models\PaymentSubmission;
 use App\Models\SiteSetting;
@@ -75,5 +76,25 @@ class MailTemplateRenderingTest extends TestCase
         $verifiedHtml = $statusMail->render();
         $this->assertStringContainsString('your contribution is confirmed', $verifiedHtml);
         $this->assertStringContainsString('PHP 1,500.00', $verifiedHtml);
+
+        $securityMail = new OwnerSecurityChangeAlertMail(
+            eventTitle: 'Receiving payment method updated',
+            actionCode: 'payment_method.updated',
+            targetLabel: 'GCash <script>alert(1)</script>',
+            changes: [
+                ['field' => 'Account Number', 'before' => '09171234567', 'after' => '09990001111'],
+            ],
+            actorEmail: 'owner@lynard-dev.website',
+            ipAddress: '203.0.113.99',
+            adminPath: '/admin/payment-methods',
+        );
+        $securityHtml = $securityMail->render();
+        $this->assertStringContainsString('Receiving payment method updated', $securityHtml);
+        $this->assertStringContainsString('09171234567', $securityHtml);
+        $this->assertStringContainsString('09990001111', $securityHtml);
+        $this->assertStringContainsString('203.0.113.99', $securityHtml);
+        $this->assertStringContainsString('/admin/payment-methods', $securityHtml);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $securityHtml);
+        $this->assertStringNotContainsString('<img', $securityHtml);
     }
 }

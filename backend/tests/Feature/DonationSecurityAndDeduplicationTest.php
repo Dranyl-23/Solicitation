@@ -392,4 +392,37 @@ class DonationSecurityAndDeduplicationTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['proof']);
     }
+
+    public function test_junk_posts_from_multiple_attacker_ips_do_not_lock_out_legitimate_donors(): void
+    {
+        Storage::fake('receipts');
+        Mail::fake();
+
+        $gcash = $this->createMethod('GCash', PaymentChannelType::Gcash);
+
+        // Simulate 11 distinct attacker IPs firing 3 empty POSTs each (33 total > former 30/hr global bucket)
+        for ($ipIdx = 1; $ipIdx <= 11; $ipIdx++) {
+            $attackerIp = "198.51.100.{$ipIdx}";
+            for ($attempt = 1; $attempt <= 3; $attempt++) {
+                $this->withServerVariables(['REMOTE_ADDR' => $attackerIp])
+                    ->post('/api/public/donations', [], ['Accept' => 'application/json'])
+                    ->assertUnprocessable();
+            }
+        }
+
+        // Per-IP limit MUST still block a 4th request from an abusive IP
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.1'])
+            ->post('/api/public/donations', [], ['Accept' => 'application/json'])
+            ->assertStatus(429);
+
+        // A genuine donor from a separate IP MUST NOT be locked out with 429
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.55'])
+            ->post('/api/public/donations', [
+                'submitted_amount' => '750.00',
+                'payment_method_id' => $gcash->id,
+                'donor_reference_number' => 'REAL-DONOR-AFTER-JUNK-01',
+                'receipt' => UploadedFile::fake()->createWithContent('real.png', $this->uniqueValidPng('real-donor')),
+            ], ['Accept' => 'application/json'])
+            ->assertCreated();
+    }
 }
