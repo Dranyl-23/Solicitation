@@ -7,14 +7,13 @@ import {
   DocumentTextIcon,
   CloudArrowUpIcon,
   EyeIcon,
-  XMarkIcon,
-  ArrowDownTrayIcon,
   ShieldCheckIcon,
 } from '@heroicons/vue/24/outline'
 import { adminApi } from '@/api/adminApi'
 import { ApiError, type FieldErrors } from '@/api/http'
 import BaseDatePicker from '@/components/BaseDatePicker.vue'
 import BaseSelect, { type SelectOption } from '@/components/BaseSelect.vue'
+import DocumentPreviewModal, { type DocumentMetaBadge } from '@/components/DocumentPreviewModal.vue'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -57,6 +56,21 @@ const proofInputRef = ref<HTMLInputElement | null>(null)
 
 // Admin Proof Preview Modal
 const previewExpense = ref<AdminExpense | null>(null)
+
+const previewExpenseMetaBadges = computed<DocumentMetaBadge[]>(() => {
+  const exp = previewExpense.value
+  if (!exp) return []
+  const badges: DocumentMetaBadge[] = [
+    { label: 'Planned', value: formatPhp(exp.planned_amount) },
+  ]
+  if (exp.actual_amount !== null) {
+    badges.push({ label: 'Paid', value: formatPhp(exp.actual_amount), tone: 'verified' })
+  }
+  if (exp.incurred_at) {
+    badges.push({ value: formatManilaDate(exp.incurred_at) })
+  }
+  return badges
+})
 
 // Delete Confirmations
 const deleteTarget = ref<{ type: 'category' | 'expense'; id: number; label: string } | null>(null)
@@ -140,12 +154,6 @@ function formatFileSize(bytes: number | null | undefined): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-}
-
-function handleModalKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape' && previewExpense.value) {
-    previewExpense.value = null
-  }
 }
 
 async function loadAll(): Promise<void> {
@@ -324,12 +332,10 @@ async function confirmDelete(): Promise<void> {
 }
 
 onMounted(() => {
-  window.addEventListener('keydown', handleModalKeydown)
   void loadAll()
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', handleModalKeydown)
   clearProofPreview()
 })
 </script>
@@ -800,65 +806,20 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Admin Expense Proof Preview Modal -->
-    <Teleport to="body">
-      <div
-        v-if="previewExpense && previewExpense.proof_stream_url"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="`Supporting proof for ${previewExpense.title}`"
-      >
-        <div
-          class="glass-scrim fixed inset-0"
-          aria-hidden="true"
-          @click="previewExpense = null"
-        />
-        <div class="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[26px] border border-border bg-card shadow-2xl">
-          <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
-            <div class="min-w-0">
-              <p class="text-[11px] font-bold tracking-wider text-accent uppercase">
-                {{ previewExpense.category_name }} &middot; {{ previewExpense.is_public && previewExpense.proof_is_public ? 'Visible Publicly' : 'Private to Owner' }}
-              </p>
-              <h3 class="mt-0.5 truncate text-lg font-semibold text-foreground">
-                {{ previewExpense.title }}
-              </h3>
-            </div>
-            <div class="flex shrink-0 items-center gap-2">
-              <a
-                :href="`${previewExpense.proof_stream_url}?download=1`"
-                class="btn-overtake-dark inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
-              >
-                <ArrowDownTrayIcon class="h-4 w-4 text-overtake-lime" aria-hidden="true" />
-                <span>Download</span>
-              </a>
-              <button
-                type="button"
-                aria-label="Close proof preview"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                @click="previewExpense = null"
-              >
-                <XMarkIcon class="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div class="flex-1 overflow-auto bg-surface-subtle p-4 sm:p-6">
-            <iframe
-              v-if="previewExpense.proof_mime_type === 'application/pdf'"
-              :src="previewExpense.proof_stream_url"
-              :title="`Supporting PDF for ${previewExpense.title}`"
-              class="h-[68vh] w-full rounded-2xl border border-border bg-card"
-            />
-            <img
-              v-else
-              :src="previewExpense.proof_stream_url"
-              :alt="`Supporting proof for ${previewExpense.title}`"
-              class="mx-auto max-h-[68vh] w-auto rounded-2xl border border-border bg-card object-contain"
-            />
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <DocumentPreviewModal
+      :open="Boolean(previewExpense && previewExpense.proof_stream_url)"
+      :src="previewExpense?.proof_stream_url ?? ''"
+      :mime-type="previewExpense?.proof_mime_type"
+      :eyebrow="`${previewExpense?.category_name ?? ''} · ${previewExpense?.is_public && previewExpense?.proof_is_public ? 'Visible Publicly' : 'Private to Owner'}`"
+      :title="previewExpense?.title ?? ''"
+      :dialog-label="`Supporting proof for ${previewExpense?.title ?? ''}`"
+      close-label="Close proof preview"
+      :meta-badges="previewExpenseMetaBadges"
+      action-mode="download"
+      :action-url="previewExpense?.proof_stream_url ? `${previewExpense.proof_stream_url}?download=1` : ''"
+      action-label="Download"
+      @close="previewExpense = null"
+    />
 
     <ConfirmDialog
       :open="deleteTarget !== null"

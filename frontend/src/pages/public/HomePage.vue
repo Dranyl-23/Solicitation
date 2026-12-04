@@ -15,6 +15,7 @@ import {
   ShieldCheckIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
+import DocumentPreviewModal, { type DocumentMetaBadge } from '@/components/DocumentPreviewModal.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import {
   animateHeroEntrance,
@@ -33,11 +34,20 @@ const capIllustrationUrl = '/email/hero-graduation-cap.jpg'
 const isPortraitPhoto = ref(false)
 const activeProofExpense = ref<PublicExpenseItem | null>(null)
 
-function handleProofModalKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape' && activeProofExpense.value) {
-    activeProofExpense.value = null
+const activeProofMetaBadges = computed<DocumentMetaBadge[]>(() => {
+  const exp = activeProofExpense.value
+  if (!exp) return []
+  const badges: DocumentMetaBadge[] = [
+    { label: 'Planned', value: formatPhp(exp.planned_amount) },
+  ]
+  if (exp.actual_amount !== null) {
+    badges.push({ label: 'Paid', value: formatPhp(exp.actual_amount), tone: 'verified' })
   }
-}
+  if (exp.incurred_at) {
+    badges.push({ value: formatManilaDate(exp.incurred_at) })
+  }
+  return badges
+})
 
 function handlePortraitLoad(event: Event): void {
   const img = event.target as HTMLImageElement | null
@@ -258,12 +268,10 @@ useGsapScope(pageRef, ({ root, reducedMotion }) => {
 })
 
 onMounted(() => {
-  window.addEventListener('keydown', handleProofModalKeydown)
   void siteStore.loadPublicOverview()
 })
 
 onUnmounted(() => {
-  window.removeEventListener('keydown', handleProofModalKeydown)
   percentTween?.kill()
 })
 </script>
@@ -1353,77 +1361,19 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- Public Expense Supporting Proof / Receipt Preview Modal (Bottom sheet on phones) -->
-    <Teleport to="body">
-      <div
-        v-if="activeProofExpense && activeProofExpense.proof_url"
-        class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="`Supporting document for ${activeProofExpense.title}`"
-      >
-        <div
-          class="glass-scrim fixed inset-0"
-          aria-hidden="true"
-          @click="activeProofExpense = null"
-        />
-        <div class="relative z-10 flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden overscroll-contain rounded-t-[26px] border border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-[26px] sm:pb-0">
-          <div class="mx-auto mt-3 h-1.5 w-11 rounded-full bg-border sm:hidden" aria-hidden="true" />
-          <div class="flex items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4">
-            <div class="min-w-0">
-              <p class="text-[11px] font-bold tracking-wider text-accent uppercase">
-                {{ activeProofExpense.category_name }} &middot; {{ activeProofExpense.status === 'paid' ? 'Official Receipt' : 'Price Proof' }}
-              </p>
-              <h3 class="mt-0.5 truncate text-base font-semibold text-foreground sm:text-lg">
-                {{ activeProofExpense.title }}
-              </h3>
-              <p class="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
-                Planned: {{ formatPhp(activeProofExpense.planned_amount) }}
-                <template v-if="activeProofExpense.actual_amount !== null">
-                  &middot; Paid: {{ formatPhp(activeProofExpense.actual_amount) }}
-                </template>
-                <template v-if="activeProofExpense.incurred_at">
-                  &middot; {{ formatManilaDate(activeProofExpense.incurred_at) }}
-                </template>
-              </p>
-            </div>
-            <div class="flex shrink-0 items-center gap-2">
-              <a
-                :href="activeProofExpense.proof_url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-overtake-outline inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-foreground"
-              >
-                <span>Open Full</span>
-                <ArrowUpRightIcon class="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                aria-label="Close supporting proof preview"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-subtle text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                @click="activeProofExpense = null"
-              >
-                <XMarkIcon class="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div class="flex-1 overflow-auto overscroll-contain bg-surface-subtle p-4 sm:p-6">
-            <iframe
-              v-if="activeProofExpense.proof_mime_type === 'application/pdf'"
-              :src="activeProofExpense.proof_url"
-              :title="`Supporting PDF for ${activeProofExpense.title}`"
-              class="h-[65dvh] w-full rounded-2xl border border-border bg-card"
-            />
-            <img
-              v-else
-              :src="activeProofExpense.proof_url"
-              :alt="`Supporting document for ${activeProofExpense.title}`"
-              class="mx-auto max-h-[65dvh] w-auto rounded-2xl border border-border bg-card object-contain"
-            />
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <!-- Public Expense Supporting Proof / Receipt Preview Modal -->
+    <DocumentPreviewModal
+      :open="Boolean(activeProofExpense && activeProofExpense.proof_url)"
+      :src="activeProofExpense?.proof_url ?? ''"
+      :mime-type="activeProofExpense?.proof_mime_type"
+      :eyebrow="`${activeProofExpense?.category_name ?? ''} · ${activeProofExpense?.status === 'paid' ? 'Official Receipt' : 'Price Proof'}`"
+      :title="activeProofExpense?.title ?? ''"
+      :dialog-label="`Supporting document for ${activeProofExpense?.title ?? ''}`"
+      close-label="Close supporting proof preview"
+      :meta-badges="activeProofMetaBadges"
+      action-mode="open"
+      action-label="Open Full"
+      @close="activeProofExpense = null"
+    />
   </div>
 </template>
