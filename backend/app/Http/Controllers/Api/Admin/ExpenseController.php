@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ExpenseController extends Controller
 {
@@ -201,7 +201,7 @@ class ExpenseController extends Controller
         Request $request,
         FundraisingExpense $expense,
         ReceiptStorageService $receiptStorage,
-    ): StreamedResponse {
+    ): Response {
         if (! $expense->hasProof() || $expense->proof_disk === null || $expense->proof_path === null || $expense->proof_mime_type === null) {
             abort(404, 'No supporting proof file attached to this expense.');
         }

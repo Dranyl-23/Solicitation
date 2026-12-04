@@ -126,7 +126,7 @@ class PaymentMethodController extends Controller
         ])->save();
 
         if ($oldQrToDelete !== null) {
-            $storageService->deleteQuietly('public', $oldQrToDelete);
+            $storageService->deleteQuietly($storageService->publicMediaDisk(), $oldQrToDelete);
         }
 
         $newValues = $this->auditSnapshot($paymentMethod, $storageService);
@@ -176,7 +176,7 @@ class PaymentMethodController extends Controller
 
         // PaymentSubmission retains immutable method snapshots & nullable FK.
         $paymentMethod->delete();
-        $storageService->deleteQuietly('public', $qrToDelete);
+        $storageService->deleteQuietly($storageService->publicMediaDisk(), $qrToDelete);
 
         AuditLog::record(
             action: 'payment_method.deleted',
@@ -211,7 +211,7 @@ class PaymentMethodController extends Controller
             'bank_name' => $method->bank_name,
             'instructions' => $method->instructions,
             'qr_image_path' => $method->qr_image_path,
-            'qr_image_sha256' => $storageService->hashStoredFile('public', $method->qr_image_path),
+            'qr_image_sha256' => $storageService->hashStoredFile($storageService->publicMediaDisk(), $method->qr_image_path),
             'is_active' => $method->is_active,
             'sort_order' => $method->sort_order,
         ];

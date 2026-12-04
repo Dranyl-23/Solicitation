@@ -15,6 +15,14 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'receipts_disk' => env('RECEIPTS_DISK', 'receipts'),
+
+    'public_media_disk' => env('PUBLIC_MEDIA_DISK', 'public'),
+
+    'receipts_use_signed_urls' => (bool) env('RECEIPTS_USE_SIGNED_URLS', true),
+
+    'receipts_signed_url_ttl' => (int) env('RECEIPTS_SIGNED_URL_TTL', 300),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -67,6 +75,43 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
             'report' => false,
+        ],
+
+        // Cloudflare R2 private bucket (ALL public access disabled) for donor receipts & expense proofs.
+        'r2_private' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_PRIVATE_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('R2_USE_PATH_STYLE_ENDPOINT', true),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => true,
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+        ],
+
+        // Cloudflare R2 public bucket (served via custom CDN domain or r2.dev) for portraits & QR codes.
+        'r2_public' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_PUBLIC_BUCKET'),
+            'url' => env('R2_PUBLIC_URL') ? rtrim((string) env('R2_PUBLIC_URL'), '/') : null,
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('R2_USE_PATH_STYLE_ENDPOINT', true),
+            // Omit S3 ACL headers — Cloudflare R2 controls public exposure at the bucket/custom-domain level.
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => true,
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'options' => [
+                'CacheControl' => 'public, max-age=31536000, immutable',
+            ],
         ],
 
     ],

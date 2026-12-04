@@ -7,7 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ReceiptStorageService
 {
@@ -106,16 +106,16 @@ class ReceiptStorageService
         $sha256 = hash('sha256', $contents);
 
         $canonicalExt = self::ALLOWED_RECEIPT_MIMES[$detectedMime];
-        $disk = (string) config('filesystems.receipts_disk', env('RECEIPTS_DISK', 'receipts'));
-        if (! array_key_exists($disk, (array) config('filesystems.disks', []))) {
-            $disk = 'receipts';
-        }
+        $disk = $this->receiptsDisk();
 
         $dateDir = now('UTC')->format('Y/m');
         $cleanPrefix = trim($prefix, '/');
         $directory = $cleanPrefix !== '' ? "{$cleanPrefix}/{$dateDir}" : $dateDir;
         $filename = Str::uuid()->toString().'.'.$canonicalExt;
-        $storedPath = Storage::disk($disk)->putFileAs($directory, $file, $filename);
+        $storedPath = Storage::disk($disk)->putFileAs($directory, $file, $filename, [
+            'ContentType' => $detectedMime,
+            'CacheControl' => 'private, no-store, max-age=0',
+        ]);
 
         if ($storedPath === false) {
             throw new \RuntimeException('Failed to store payment receipt on private disk.');
@@ -132,7 +132,7 @@ class ReceiptStorageService
     }
 
     /**
-     * Validate and store an owner-uploaded public image (QR code or portrait) on the public disk.
+     * Validate and store an owner-uploaded public image (QR code or portrait) on the configured public media disk.
      */
     public function storePublicImage(UploadedFile $file, string $subdirectory, string $field = 'image'): string
     {
@@ -161,13 +161,47 @@ class ReceiptStorageService
 
         $canonicalExt = self::ALLOWED_PUBLIC_IMAGE_MIMES[$detectedMime];
         $filename = Str::uuid()->toString().'.'.$canonicalExt;
-        $storedPath = Storage::disk('public')->putFileAs(trim($subdirectory, '/'), $file, $filename);
+        $disk = $this->publicMediaDisk();
+        $storedPath = Storage::disk($disk)->putFileAs(trim($subdirectory, '/'), $file, $filename, [
+            'ContentType' => $detectedMime,
+            'CacheControl' => 'public, max-age=31536000, immutable',
+        ]);
 
         if ($storedPath === false) {
             throw new \RuntimeException('Failed to store public image.');
         }
 
         return $storedPath;
+    }
+
+    public function receiptsDisk(): string
+    {
+        $disk = (string) config('filesystems.receipts_disk', 'receipts');
+
+        return array_key_exists($disk, (array) config('filesystems.disks', []))
+            ? $disk
+            : 'receipts';
+    }
+
+    public function publicMediaDisk(): string
+    {
+        $disk = (string) config('filesystems.public_media_disk', 'public');
+
+        return array_key_exists($disk, (array) config('filesystems.disks', []))
+            ? $disk
+            : 'public';
+    }
+
+    public function publicMediaUrl(?string $path): ?string
+    {
+        if ($path === null || trim($path) === '') {
+            return null;
+        }
+
+        /** @var FilesystemAdapter $storage */
+        $storage = Storage::disk($this->publicMediaDisk());
+
+        return $storage->url($path);
     }
 
     public function deleteQuietly(string $disk, ?string $path): void
@@ -210,7 +244,7 @@ class ReceiptStorageService
         string $downloadFilename,
         bool $forceDownload = false,
         bool $isPublic = false,
-    ): StreamedResponse {
+    ): Response {
         /** @var FilesystemAdapter $storage */
         $storage = Storage::disk($disk);
 
@@ -233,6 +267,30 @@ class ReceiptStorageService
             $frameAncestors[] = $frontendOrigin;
         }
 
+        // Scalable cloud path (Cloudflare R2 / S3): redirect to a short-lived signed URL so
+        // file bytes stream directly from object storage edge instead of holding PHP-FPM workers.
+        if ($this->shouldUseSignedUrl($disk, $storage)) {
+            $ttlSeconds = max(30, min(900, (int) config('filesystems.receipts_signed_url_ttl', 300)));
+            $signedUrl = $storage->temporaryUrl($path, now()->addSeconds($ttlSeconds), [
+                'ResponseContentType' => $mimeType,
+                'ResponseContentDisposition' => "{$disposition}; filename=\"{$safeName}\"",
+                'ResponseCacheControl' => $cacheControl,
+            ]);
+
+            $redirectHeaders = [
+                'Cache-Control' => 'private, no-store, max-age=0',
+                'X-Content-Type-Options' => 'nosniff',
+                'Referrer-Policy' => 'no-referrer',
+                'Content-Security-Policy' => "default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors ".implode(' ', $frameAncestors),
+            ];
+
+            if (! $hasCrossOriginFrontend) {
+                $redirectHeaders['X-Frame-Options'] = 'SAMEORIGIN';
+            }
+
+            return redirect()->away($signedUrl, 302, $redirectHeaders);
+        }
+
         $headers = [
             'Content-Type' => $mimeType,
             'Content-Disposition' => "{$disposition}; filename=\"{$safeName}\"",
@@ -248,6 +306,20 @@ class ReceiptStorageService
         }
 
         return $storage->response($path, $safeName, $headers);
+    }
+
+    private function shouldUseSignedUrl(string $disk, FilesystemAdapter $storage): bool
+    {
+        if (! (bool) config('filesystems.receipts_use_signed_urls', true)) {
+            return false;
+        }
+
+        if (in_array($disk, ['local', 'public', 'receipts'], true)) {
+            return false;
+        }
+
+        return config("filesystems.disks.{$disk}.driver") === 's3'
+            || $storage->providesTemporaryUrls();
     }
 
     private function extractOrigin(string $url): ?string

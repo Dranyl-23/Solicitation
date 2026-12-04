@@ -69,7 +69,7 @@ class SiteSettingsController extends Controller
         ])->save();
 
         if ($oldPortraitToDelete !== null) {
-            $storageService->deleteQuietly('public', $oldPortraitToDelete);
+            $storageService->deleteQuietly($storageService->publicMediaDisk(), $oldPortraitToDelete);
         }
 
         $newSnapshot = $this->auditSnapshot($settings, $storageService);
@@ -114,7 +114,7 @@ class SiteSettingsController extends Controller
             'privacy_policy_sha256' => $this->hashText($settings->privacy_policy),
             'donation_policy_sha256' => $this->hashText($settings->donation_policy),
             'portrait_path' => $settings->portrait_path,
-            'portrait_sha256' => $storageService->hashStoredFile('public', $settings->portrait_path),
+            'portrait_sha256' => $storageService->hashStoredFile($storageService->publicMediaDisk(), $settings->portrait_path),
         ];
     }
 

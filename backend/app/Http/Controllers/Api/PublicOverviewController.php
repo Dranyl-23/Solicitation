@@ -18,7 +18,7 @@ use App\Services\FundraisingProgressService;
 use App\Services\ReceiptStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class PublicOverviewController extends Controller
 {
@@ -95,7 +95,7 @@ class PublicOverviewController extends Controller
         Request $request,
         FundraisingExpense $expense,
         ReceiptStorageService $receiptStorage,
-    ): StreamedResponse {
+    ): Response {
         if (
             ! $expense->hasPublicProof()
             || $expense->proof_disk === null

@@ -84,7 +84,49 @@ npm run build
 ```
 Deploy `frontend/dist/` to your static web root with SPA history fallback (`try_files $uri $uri/ /index.html;`).
 
-## 4. Server Hardening & Backup / Restore
+## 4. Scalable Object Storage (Cloudflare R2 + Signed URLs + CDN)
+
+For production scalability, store uploaded media in **two isolated Cloudflare R2 buckets** instead of relying on VPS local disk:
+
+1. **Create two R2 buckets in the Cloudflare Dashboard:**
+   - **Private bucket** (e.g., `mgj-private-receipts`): keep **Public Access OFF** (zero public URLs). Stores donor payment receipts and private/public expense proofs. Served via short-lived S3/R2 pre-signed URLs (`302` redirect from Laravel after auth/visibility checks, zero PHP-FPM byte streaming).
+   - **Public bucket** (e.g., `mgj-public-media`): attach a **Custom Domain** (recommended, e.g. `https://media.lynard-dev.website`) or enable the `r2.dev` public URL. Stores owner portrait photos and payment QR codes with immutable edge caching (`Cache-Control: public, max-age=31536000, immutable`).
+2. **Create a scoped R2 API Token:**
+   - Permission: **Object Read & Write** scoped strictly to those two buckets (`mgj-private-receipts` and `mgj-public-media`).
+   - Copy the **Access Key ID**, **Secret Access Key**, and **S3 API Endpoint** (`https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
+3. **Add R2 credentials to `backend/.env`** (keep `RECEIPTS_DISK=receipts` and `PUBLIC_MEDIA_DISK=public` until Step 4 completes):
+   ```dotenv
+   R2_ACCESS_KEY_ID=your-r2-access-key-id
+   R2_SECRET_ACCESS_KEY=your-r2-secret-access-key
+   R2_REGION=auto
+   R2_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com
+   R2_PRIVATE_BUCKET=mgj-private-receipts
+   R2_PUBLIC_BUCKET=mgj-public-media
+   R2_PUBLIC_URL=https://media.lynard-dev.website
+   R2_USE_PATH_STYLE_ENDPOINT=true
+   RECEIPTS_USE_SIGNED_URLS=true
+   RECEIPTS_SIGNED_URL_TTL=300
+   ```
+4. **Migrate existing local VPS media safely (zero downtime):**
+   ```bash
+   cd /var/www/solicitation.lynard-dev.website/backend
+   php artisan config:cache
+   # Preview what will be uploaded (no changes made)
+   php artisan app:migrate-media-to-cloud
+   # Upload files, verify byte-for-byte SHA-256 parity, and update DB disk pointers
+   php artisan app:migrate-media-to-cloud --execute
+   ```
+5. **Switch active disks to Cloudflare R2 in `backend/.env` and rebuild config cache:**
+   ```dotenv
+   RECEIPTS_DISK=r2_private
+   PUBLIC_MEDIA_DISK=r2_public
+   ```
+   ```bash
+   php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+   *(After verifying portraits, QR codes, receipts, and expense proofs load cleanly on the live site, you may optionally delete the duplicated local copies with `php artisan app:migrate-media-to-cloud --execute --delete-local`.)*
+
+## 5. Server Hardening & Backup / Restore
 
 - **Web Root Isolation:** Point the PHP/web server document root strictly to `backend/public/`. Never expose `backend/.env`, `backend/storage/`, `backend/vendor/`, or `storage/app/private/receipts/`.
 - **Security Headers (Nginx / Apache / Reverse Proxy):** Serve `Strict-Transport-Security`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: strict-origin-when-cross-origin`.
@@ -94,7 +136,7 @@ Deploy `frontend/dist/` to your static web root with SPA history fallback (`try_
   - **Never run `migrate:fresh`, `migrate:reset`, or `TRUNCATE` on production.**
   - Periodically test restoring both the SQL dump and private receipts onto a disposable staging instance.
 
-## 5. Pre-Launch Handover Checklist
+## 6. Pre-Launch Handover Checklist
 
 - [ ] Production HTTPS URLs and DNS verified (`APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`).
 - [ ] Sole owner provisioned privately via `php artisan app:provision-owner` with a unique `>= 12`-char passphrase.

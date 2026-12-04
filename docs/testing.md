@@ -32,7 +32,8 @@ npm run build
 
 ## 2. Automated Test Coverage Summary
 
-### Backend (`backend/tests/` — 45 Tests, 486 Assertions)
+### Backend (`backend/tests/` — 49 Tests, 538 Assertions)
+- `Feature/CloudStorageIntegrationTest.php`: Verifies Cloudflare R2 private signed-URL `302` redirects (with auth + `nosniff` + `no-referrer` + `frame-ancestors`), public CDN URL generation on `r2_public`, and `app:migrate-media-to-cloud` dry-run, `--execute` SHA-256 verification, soft-deleted expense proof migration, and `--delete-local`.
 - `Unit/DonationStatusTest.php`: Verifies only `verified` counts toward totals and enforces valid state transitions (blocks double verification and terminal-state resurrection).
 - `Feature/OwnerProvisioningTest.php`: Verifies `app:provision-owner` creates the sole owner, audits creation, blocks a second user, supports `--reset`, rejects weak passwords, and confirms `/register`, `/api/register`, and `/api/auth/register` return `404`.
 - `Feature/FundraisingProgressTest.php`: Verifies `pending`, `processing`, `rejected`, and `refunded` never count toward public progress; validates exact decimal math (`1000.55 + 250.45 = 1251.00`), zero-goal safety, over-goal cap (`100%` / `0.00` remaining), and side-effect-free `200 OK` on `/api/public/settings`.

@@ -16,7 +16,7 @@ use App\Services\DonationVerificationService;
 use App\Services\ReceiptStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class DonationController extends Controller
 {
@@ -137,7 +137,7 @@ class DonationController extends Controller
         Request $request,
         Donation $donation,
         ReceiptStorageService $receiptStorage,
-    ): StreamedResponse {
+    ): Response {
         $submission = $donation->latestSubmission()->first();
         if ($submission === null) {
             abort(404, 'No payment submission found for this donation.');
