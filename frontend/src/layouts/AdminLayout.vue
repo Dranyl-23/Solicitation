@@ -55,15 +55,15 @@ async function confirmSignOut(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-background text-foreground">
-    <!-- Desktop Overtake Rounded Dark Teal Sidebar -->
-    <aside class="hidden w-72 shrink-0 p-3 pr-0 lg:flex">
-      <div class="overtake-shell-teal sticky top-3 flex h-[calc(100vh-1.5rem)] w-full flex-col rounded-[26px]">
+  <div class="min-h-screen bg-background text-foreground">
+    <!-- Desktop Fixed Overtake Rounded Dark Teal Sidebar -->
+    <aside class="hidden p-3 pr-0 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-72">
+      <div class="overtake-shell-teal flex h-full w-full flex-col rounded-[26px]">
         <div class="overtake-hairlines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        <div class="relative z-10 flex h-full flex-col">
+        <div class="relative z-10 flex h-full min-h-0 flex-col">
           <!-- Brand Header -->
-          <div class="flex items-center gap-3 border-b border-on-primary/10 px-5 py-5">
+          <div class="flex shrink-0 items-center gap-3 border-b border-on-primary/10 px-5 py-5">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-overtake-lime text-ink-dark">
               <AcademicCapIcon class="h-5 w-5" aria-hidden="true" />
             </span>
@@ -77,8 +77,8 @@ async function confirmSignOut(): Promise<void> {
             </div>
           </div>
 
-          <!-- Grouped Navigation -->
-          <nav class="flex-1 space-y-6 overflow-y-auto px-3.5 py-5" aria-label="Owner administration">
+          <!-- Grouped Navigation (scrolls independently on short viewports) -->
+          <nav class="flex-1 space-y-6 overflow-y-auto overscroll-contain px-3.5 py-5" aria-label="Owner administration">
             <div>
               <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-dark-subtle uppercase">
                 Operations
@@ -117,7 +117,7 @@ async function confirmSignOut(): Promise<void> {
           </nav>
 
           <!-- Owner Session Footer -->
-          <div class="space-y-2.5 border-t border-on-primary/10 p-3.5">
+          <div class="shrink-0 space-y-2.5 border-t border-on-primary/10 p-3.5">
             <div v-if="authStore.user" class="rounded-2xl border border-on-primary/10 bg-overtake-teal-soft px-3.5 py-2.5">
               <p class="truncate text-xs font-bold text-on-primary">{{ authStore.user.name }}</p>
               <p class="truncate text-[11px] text-dark-subtle">{{ authStore.user.email }}</p>
@@ -168,7 +168,7 @@ async function confirmSignOut(): Promise<void> {
           </button>
         </div>
 
-        <nav class="flex-1 space-y-1 overflow-y-auto px-3.5 py-4">
+        <nav class="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3.5 py-4">
           <RouterLink
             v-for="item in [...operationsNav, ...configNav]"
             :key="item.to"
@@ -182,7 +182,7 @@ async function confirmSignOut(): Promise<void> {
           </RouterLink>
         </nav>
 
-        <div class="border-t border-on-primary/10 p-3.5">
+        <div class="shrink-0 border-t border-on-primary/10 p-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             class="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-on-primary/14 bg-overtake-teal-soft px-4 text-xs font-semibold text-on-primary"
@@ -195,8 +195,8 @@ async function confirmSignOut(): Promise<void> {
       </aside>
     </div>
 
-    <!-- Main Operational Workspace -->
-    <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Main Operational Workspace (offset by fixed w-72 desktop sidebar) -->
+    <div class="flex min-h-screen min-w-0 flex-col lg:pl-72">
       <header class="overtake-nav sticky top-0 z-20">
         <div class="mx-auto flex h-16 w-full max-w-[1680px] items-center justify-between gap-3 px-4 sm:h-18 sm:px-6 lg:px-8">
           <div class="flex items-center gap-2.5">
