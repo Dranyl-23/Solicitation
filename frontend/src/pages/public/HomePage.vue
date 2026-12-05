@@ -12,8 +12,6 @@ import {
   DocumentTextIcon,
   EyeSlashIcon,
   LockClosedIcon,
-  PauseIcon,
-  PlayIcon,
   ShieldCheckIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
@@ -158,7 +156,6 @@ const currentDiscipline = computed(
 const activeWheelIndex = ref(0)
 const wheelCycleTick = ref(0)
 const wheelContainerRef = ref<HTMLElement | null>(null)
-const wheelUserPaused = ref(false)
 const wheelHovered = ref(false)
 const wheelFocused = ref(false)
 const wheelInView = ref(true)
@@ -168,7 +165,6 @@ const wheelReducedMotion = ref(prefersReducedMotion())
 const isWheelPaused = computed(
   () =>
     wheelReducedMotion.value ||
-    wheelUserPaused.value ||
     wheelHovered.value ||
     wheelFocused.value ||
     !wheelInView.value ||
@@ -209,10 +205,6 @@ function handleWheelProgressEnd(index: number): void {
   }
   activeWheelIndex.value = (activeWheelIndex.value + 1) % simpleSteps.length
   wheelCycleTick.value += 1
-}
-
-function toggleWheelPlayback(): void {
-  wheelUserPaused.value = !wheelUserPaused.value
 }
 
 function handleWheelFocusOut(event: FocusEvent): void {
@@ -1018,54 +1010,38 @@ onUnmounted(() => {
               </Transition>
             </div>
 
-            <!-- Interactive 3-Segment Sequential Progress Bar + Pause/Play Control -->
-            <div class="flex w-full max-w-64 items-center gap-2">
-              <div
-                class="flex flex-1 items-center gap-2"
-                role="tablist"
-                aria-label="Three simple donation steps"
-              >
-                <button
-                  v-for="(step, idx) in simpleSteps"
-                  :key="step.number"
-                  type="button"
-                  role="tab"
-                  :aria-selected="activeWheelIndex === idx"
-                  :aria-label="`Step ${step.number}: ${step.title}`"
-                  class="group flex min-h-11 flex-1 items-center rounded-full focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
-                  @click="selectWheelStep(idx)"
-                >
-                  <span class="relative block h-1.5 w-full overflow-hidden rounded-full bg-on-primary/20 transition-colors group-hover:bg-on-primary/35">
-                    <span
-                      v-if="idx < activeWheelIndex"
-                      class="absolute inset-0 rounded-full bg-overtake-lime"
-                    />
-                    <span
-                      v-else-if="idx === activeWheelIndex"
-                      :key="`wheel-progress-${idx}-${wheelCycleTick}`"
-                      class="absolute inset-0 rounded-full bg-overtake-lime"
-                      :class="
-                        wheelReducedMotion
-                          ? 'scale-x-100'
-                          : ['wheel-segment-fill', isWheelPaused ? 'wheel-segment-fill-paused' : '']
-                      "
-                      @animationend="handleWheelProgressEnd(idx)"
-                    />
-                  </span>
-                </button>
-              </div>
-
+            <!-- Interactive 3-Segment Sequential Progress Bar -->
+            <div
+              class="flex w-full max-w-57.5 items-center gap-2.5"
+              role="tablist"
+              aria-label="Three simple donation steps"
+            >
               <button
-                v-if="!wheelReducedMotion"
+                v-for="(step, idx) in simpleSteps"
+                :key="step.number"
                 type="button"
-                :aria-label="wheelUserPaused ? 'Play step progress' : 'Pause step progress'"
-                :aria-pressed="wheelUserPaused"
-                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dark-muted transition-colors hover:text-overtake-lime focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
-                @click="toggleWheelPlayback"
+                role="tab"
+                :aria-selected="activeWheelIndex === idx"
+                :aria-label="`Step ${step.number}: ${step.title}`"
+                class="group flex min-h-11 flex-1 items-center rounded-full focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
+                @click="selectWheelStep(idx)"
               >
-                <span class="flex h-7 w-7 items-center justify-center rounded-full border border-on-primary/15 bg-on-primary/8">
-                  <PlayIcon v-if="wheelUserPaused" class="h-3.5 w-3.5 translate-x-px" aria-hidden="true" />
-                  <PauseIcon v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                <span class="relative block h-1.5 w-full overflow-hidden rounded-full bg-on-primary/20 transition-colors group-hover:bg-on-primary/35">
+                  <span
+                    v-if="idx < activeWheelIndex"
+                    class="absolute inset-0 rounded-full bg-overtake-lime"
+                  />
+                  <span
+                    v-else-if="idx === activeWheelIndex"
+                    :key="`wheel-progress-${idx}-${wheelCycleTick}`"
+                    class="absolute inset-0 rounded-full bg-overtake-lime"
+                    :class="
+                      wheelReducedMotion
+                        ? 'scale-x-100'
+                        : ['wheel-segment-fill', isWheelPaused ? 'wheel-segment-fill-paused' : '']
+                    "
+                    @animationend="handleWheelProgressEnd(idx)"
+                  />
                 </span>
               </button>
             </div>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Component } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import {
   Bars3Icon,
+  ChevronDownIcon,
   XMarkIcon,
   AcademicCapIcon,
   ArrowUpRightIcon,
@@ -10,13 +11,23 @@ import {
   ShieldCheckIcon,
   EnvelopeIcon,
 } from '@heroicons/vue/24/outline'
+import {
+  BanknotesIcon,
+  ChatBubbleLeftEllipsisIcon,
+  DocumentCheckIcon,
+  HeartIcon,
+  ShieldCheckIcon as ShieldCheckSolidIcon,
+} from '@heroicons/vue/24/solid'
 import { useSiteStore } from '@/stores/site'
 
 const route = useRoute()
 const siteStore = useSiteStore()
 const mobileMenuOpen = ref(false)
+const pagesMenuOpen = ref(false)
 const headerHidden = ref(false)
 const headerFocused = ref(false)
+const pagesDropdownRef = ref<HTMLElement | null>(null)
+const pagesTriggerRef = ref<HTMLButtonElement | null>(null)
 let lastScrollY = 0
 
 const navLinks = [
@@ -24,7 +35,46 @@ const navLinks = [
   { label: 'Story', to: '/#story', matchPath: null },
   { label: 'Progress', to: '/#progress', matchPath: null },
   { label: 'Expenses', to: '/#expenses', matchPath: null },
-  { label: 'FAQ', to: '/#faq', matchPath: null },
+]
+
+interface PagesMenuItem {
+  label: string
+  description: string
+  to: string
+  icon: Component
+}
+
+const pagesMenuLinks: PagesMenuItem[] = [
+  {
+    label: 'FAQs',
+    description: 'Answers to common questions',
+    to: '/#faq',
+    icon: ChatBubbleLeftEllipsisIcon,
+  },
+  {
+    label: 'Supporters',
+    description: 'Verified supporters & messages',
+    to: '/#supporters',
+    icon: HeartIcon,
+  },
+  {
+    label: 'How to Donate',
+    description: 'GCash, Maya & bank guide',
+    to: '/donate#how-to-donate',
+    icon: BanknotesIcon,
+  },
+  {
+    label: 'Privacy Policy',
+    description: 'Your data protected',
+    to: '/privacy-policy',
+    icon: ShieldCheckSolidIcon,
+  },
+  {
+    label: 'Donation Policy',
+    description: 'Verification, receipts & refunds',
+    to: '/donation-policy',
+    icon: DocumentCheckIcon,
+  },
 ]
 
 function isActiveNav(link: { to: string; matchPath: string | null }): boolean {
@@ -34,13 +84,76 @@ function isActiveNav(link: { to: string; matchPath: string | null }): boolean {
   return route.fullPath === link.to
 }
 
+function isActivePageLink(to: string): boolean {
+  if (to.includes('#')) {
+    return route.fullPath === to
+  }
+  return route.path === to
+}
+
+const isPagesGroupActive = computed(() =>
+  pagesMenuLinks.some((item) => isActivePageLink(item.to)),
+)
+
 function closeMenu(): void {
   mobileMenuOpen.value = false
+  pagesMenuOpen.value = false
+}
+
+function closePagesMenu(returnFocus = false): void {
+  pagesMenuOpen.value = false
+  if (returnFocus) {
+    pagesTriggerRef.value?.focus()
+  }
+}
+
+function togglePagesMenu(): void {
+  pagesMenuOpen.value = !pagesMenuOpen.value
+}
+
+async function handlePagesTriggerKeydown(event: KeyboardEvent): Promise<void> {
+  if (event.key === 'Escape' && pagesMenuOpen.value) {
+    event.preventDefault()
+    closePagesMenu(true)
+    return
+  }
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    if (!pagesMenuOpen.value) {
+      pagesMenuOpen.value = true
+      await nextTick()
+    }
+    const firstLink = pagesDropdownRef.value?.querySelector<HTMLAnchorElement>('#pages-nav-menu a')
+    firstLink?.focus()
+  }
+}
+
+function handlePagesMenuKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    closePagesMenu(true)
+  }
+}
+
+function handlePagesFocusOut(event: FocusEvent): void {
+  const container = pagesDropdownRef.value
+  const nextFocused = event.relatedTarget as Node | null
+  if (!container || !nextFocused || !container.contains(nextFocused)) {
+    pagesMenuOpen.value = false
+  }
+}
+
+function handleOutsidePointerDown(event: PointerEvent): void {
+  if (!pagesMenuOpen.value) return
+  const target = event.target as Node | null
+  if (pagesDropdownRef.value && target && !pagesDropdownRef.value.contains(target)) {
+    pagesMenuOpen.value = false
+  }
 }
 
 function handleScroll(): void {
   const current = window.scrollY || 0
-  if (mobileMenuOpen.value || headerFocused.value || current < 140) {
+  if (mobileMenuOpen.value || pagesMenuOpen.value || headerFocused.value || current < 140) {
     headerHidden.value = false
   } else if (current > lastScrollY + 12) {
     headerHidden.value = true
@@ -58,6 +171,7 @@ watch(
   () => route.fullPath,
   () => {
     mobileMenuOpen.value = false
+    pagesMenuOpen.value = false
     headerHidden.value = false
   },
 )
@@ -65,11 +179,13 @@ watch(
 onMounted(() => {
   lastScrollY = window.scrollY || 0
   window.addEventListener('scroll', handleScroll, { passive: true })
+  document.addEventListener('pointerdown', handleOutsidePointerDown)
   void siteStore.ensureSettingsLoaded()
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  document.removeEventListener('pointerdown', handleOutsidePointerDown)
 })
 </script>
 
@@ -120,17 +236,82 @@ onUnmounted(() => {
           >
             {{ link.label }}
           </RouterLink>
-          <RouterLink
-            to="/privacy-policy"
-            class="inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            :class="
-              route.path === '/privacy-policy' || route.path === '/donation-policy'
-                ? 'bg-surface-subtle font-semibold text-foreground'
-                : 'text-muted-foreground hover:bg-surface-subtle/80 hover:text-foreground'
-            "
+
+          <!-- Combined Pages Dropdown Menu -->
+          <div
+            ref="pagesDropdownRef"
+            class="relative"
+            @focusout="handlePagesFocusOut"
           >
-            Policies
-          </RouterLink>
+            <button
+              ref="pagesTriggerRef"
+              type="button"
+              :aria-expanded="pagesMenuOpen"
+              aria-controls="pages-nav-menu"
+              aria-haspopup="true"
+              class="inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              :class="
+                pagesMenuOpen || isPagesGroupActive
+                  ? 'bg-surface-subtle font-semibold text-foreground'
+                  : 'text-muted-foreground hover:bg-surface-subtle/80 hover:text-foreground'
+              "
+              @click="togglePagesMenu"
+              @keydown="handlePagesTriggerKeydown"
+            >
+              <span>Pages</span>
+              <ChevronDownIcon
+                class="h-4 w-4 transition-transform duration-200"
+                :class="pagesMenuOpen ? 'rotate-180' : ''"
+                aria-hidden="true"
+              />
+            </button>
+
+            <Transition
+              enter-active-class="transition duration-150 ease-out"
+              enter-from-class="opacity-0 -translate-y-1.5 scale-98"
+              enter-to-class="opacity-100 translate-y-0 scale-100"
+              leave-active-class="transition duration-120 ease-in"
+              leave-from-class="opacity-100 translate-y-0 scale-100"
+              leave-to-class="opacity-0 -translate-y-1 scale-98"
+            >
+              <div
+                v-if="pagesMenuOpen"
+                id="pages-nav-menu"
+                class="absolute top-full right-0 z-30 mt-2.5 w-76 origin-top-right rounded-2xl border border-on-primary/10 bg-overtake-teal p-2.5 text-on-primary shadow-xl"
+                @keydown="handlePagesMenuKeydown"
+              >
+                <ul class="space-y-1">
+                  <li v-for="item in pagesMenuLinks" :key="item.to">
+                    <RouterLink
+                      :to="item.to"
+                      class="group flex items-center gap-3.5 rounded-sm px-2.5 py-2.5 transition-colors focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
+                      :class="
+                        isActivePageLink(item.to)
+                          ? 'bg-on-primary/12'
+                          : 'hover:bg-on-primary/8'
+                      "
+                      @click="closePagesMenu(false)"
+                    >
+                      <span
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-surface-subtle text-ink-dark transition-colors group-hover:bg-overtake-lime"
+                        aria-hidden="true"
+                      >
+                        <component :is="item.icon" class="h-5 w-5" />
+                      </span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-sm leading-tight font-semibold text-on-primary">
+                          {{ item.label }}
+                        </span>
+                        <span class="mt-0.5 block truncate text-xs leading-snug text-dark-muted">
+                          {{ item.description }}
+                        </span>
+                      </span>
+                    </RouterLink>
+                  </li>
+                </ul>
+              </div>
+            </Transition>
+          </div>
         </nav>
 
         <!-- Right Arrow-Circle Pill CTA + Mobile Trigger -->
@@ -179,27 +360,36 @@ onUnmounted(() => {
           >
             {{ link.label }}
           </RouterLink>
-          <RouterLink
-            to="/#supporters"
-            class="flex min-h-11 items-center rounded-2xl px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle"
-            @click="closeMenu"
-          >
-            Supporters
-          </RouterLink>
-          <RouterLink
-            to="/privacy-policy"
-            class="flex min-h-11 items-center rounded-2xl px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle"
-            @click="closeMenu"
-          >
-            Privacy Policy
-          </RouterLink>
-          <RouterLink
-            to="/donation-policy"
-            class="flex min-h-11 items-center rounded-2xl px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle"
-            @click="closeMenu"
-          >
-            Donation &amp; Refund Policy
-          </RouterLink>
+
+          <div class="mt-2 border-t border-border/70 pt-3">
+            <p class="px-4 font-mono text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              Pages
+            </p>
+            <div class="mt-2 space-y-1">
+              <RouterLink
+                v-for="item in pagesMenuLinks"
+                :key="item.to"
+                :to="item.to"
+                class="flex min-h-12 items-center gap-3 rounded-2xl px-3 py-2 text-foreground transition-colors hover:bg-surface-subtle"
+                @click="closeMenu"
+              >
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-surface-subtle text-ink-dark"
+                  aria-hidden="true"
+                >
+                  <component :is="item.icon" class="h-4.5 w-4.5" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm leading-tight font-semibold text-foreground">
+                    {{ item.label }}
+                  </span>
+                  <span class="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {{ item.description }}
+                  </span>
+                </span>
+              </RouterLink>
+            </div>
+          </div>
         </div>
       </nav>
     </header>

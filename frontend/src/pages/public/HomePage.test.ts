@@ -284,7 +284,7 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
-  it('animates the 3 simple steps progress bars sequentially and supports pause/play control', async () => {
+  it('animates the 3 simple steps progress bars sequentially and pauses on hover', async () => {
     const originalMatchMedia = window.matchMedia
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -327,19 +327,18 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
       await flushPromises()
       expect(getTabs()[2].attributes('aria-selected')).toBe('true')
 
-      // Pause button freezes the active bar and stops auto-advance
-      const pauseBtn = wrapper.find('button[aria-label="Pause step progress"]')
-      expect(pauseBtn.exists()).toBe(true)
-      await pauseBtn.trigger('click')
+      // Hovering pauses the active bar and prevents auto-advance until mouse leaves
+      const wheelCard = wrapper.find('#expenses .bg-overtake-teal')
+      expect(wheelCard.exists()).toBe(true)
+      await wheelCard.trigger('mouseenter')
       await flushPromises()
       expect(getTabs()[2].find('.wheel-segment-fill-paused').exists()).toBe(true)
       await getTabs()[2].find('.wheel-segment-fill').trigger('animationend')
       await flushPromises()
       expect(getTabs()[2].attributes('aria-selected')).toBe('true')
 
-      // Resume playback and complete bar 3 -> wraps cleanly back to Step 01
-      const playBtn = wrapper.find('button[aria-label="Play step progress"]')
-      await playBtn.trigger('click')
+      // Leaving hover resumes playback; completing bar 3 loops cleanly back to Step 01
+      await wheelCard.trigger('mouseleave')
       await flushPromises()
       await getTabs()[2].find('.wheel-segment-fill').trigger('animationend')
       await flushPromises()
