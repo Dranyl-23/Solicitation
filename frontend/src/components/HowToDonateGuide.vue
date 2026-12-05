@@ -159,12 +159,12 @@ onBeforeUnmount(() => {
   <section
     id="how-to-donate"
     aria-labelledby="how-to-donate-heading"
-    class="scroll-mt-24 rounded-3xl border border-border bg-card p-4 sm:rounded-[28px] sm:p-8"
+    class="scroll-mt-24 rounded-3xl border border-border bg-card p-3.5 sm:p-7"
   >
     <!-- Section Header -->
-    <div class="flex flex-col gap-3 border-b border-border/80 pb-5 sm:pb-6 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex flex-col gap-3 border-b border-border/80 pb-4 sm:pb-6 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-2xl space-y-2">
-        <span class="inline-flex items-center gap-2 rounded-full bg-surface-subtle px-3.5 py-1 text-xs font-semibold text-foreground">
+        <span class="inline-flex items-center gap-2 rounded-full bg-surface-subtle px-3 py-1 text-xs font-semibold text-foreground">
           <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
           <span>Easy Step-by-Step Guide</span>
         </span>
@@ -179,28 +179,29 @@ onBeforeUnmount(() => {
         </p>
       </div>
 
-      <!-- Active Route Pill Indicator -->
-      <div class="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-overtake-teal px-3.5 py-2 text-xs font-bold text-on-primary sm:px-4 lg:self-auto">
+      <!-- Understated Active Route Indicator -->
+      <div class="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs font-semibold text-foreground lg:self-auto">
         <span>{{ activeGuide.sourceLabel }}</span>
-        <ArrowRightIcon class="h-3.5 w-3.5 text-overtake-lime" aria-hidden="true" />
+        <ArrowRightIcon class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
         <span>{{ activeDestinationDisplay }}</span>
-        <span class="ml-1 rounded-full bg-overtake-lime px-2 py-0.5 font-mono text-[10px] font-bold text-ink-dark">
-          {{ activeGuide.steps.length }} Steps
+        <span class="h-3.5 w-px bg-border" aria-hidden="true" />
+        <span class="font-mono text-[11px] font-semibold text-accent">
+          {{ activeGuide.steps.length }} steps
         </span>
       </div>
     </div>
 
     <!-- 2-Step Interactive Transfer Route Selector -->
-    <div class="mt-5 grid grid-cols-1 gap-4 rounded-md bg-surface-subtle p-3.5 sm:mt-6 sm:rounded-[22px] sm:p-5 lg:grid-cols-12">
+    <div class="mt-4 grid grid-cols-1 gap-4 rounded-2xl border border-border/70 bg-surface-subtle p-3 sm:mt-6 sm:p-5 lg:grid-cols-12">
       <!-- Selector 1: Sending From -->
       <div class="lg:col-span-5">
-        <p class="font-mono text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+        <p class="font-mono text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
           1. Your App (Sending From)
         </p>
         <div
           role="radiogroup"
           aria-label="Select your sending payment app"
-          class="mt-2.5 grid grid-cols-2 gap-2"
+          class="mt-2 grid grid-cols-2 gap-2"
         >
           <button
             v-for="opt in sourceOptions"
@@ -208,11 +209,11 @@ onBeforeUnmount(() => {
             type="button"
             role="radio"
             :aria-checked="sourceApp === opt.id"
-            class="flex min-h-13 items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="flex min-h-14 items-center justify-between gap-2 rounded-sm border px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:min-h-19"
             :class="
               sourceApp === opt.id
                 ? 'border-ink-dark bg-ink-dark text-on-primary shadow-xs'
-                : 'border-border bg-card text-foreground hover:border-ink-dark/40'
+                : 'border-border bg-card text-foreground hover:border-foreground/35'
             "
             @click="sourceApp = opt.id"
           >
@@ -221,34 +222,41 @@ onBeforeUnmount(() => {
                 :brand="opt.id"
                 size="md"
                 :surface="sourceApp === opt.id ? 'dark' : 'light'"
+                uniform
               />
               <span class="sr-only">{{ opt.label }}</span>
             </div>
-            <CheckIcon
-              v-if="sourceApp === opt.id"
-              class="h-4 w-4 shrink-0 text-overtake-lime"
+            <span
+              class="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full transition-colors"
+              :class="
+                sourceApp === opt.id
+                  ? 'bg-overtake-lime text-ink-dark'
+                  : 'border border-border-strong/60 bg-transparent'
+              "
               aria-hidden="true"
-            />
+            >
+              <CheckIcon v-if="sourceApp === opt.id" class="h-3 w-3 stroke-[2.75]" />
+            </span>
           </button>
         </div>
       </div>
 
       <!-- Visual Flow Connector (Desktop) -->
-      <div class="hidden items-center justify-center pt-5 lg:col-span-1 lg:flex" aria-hidden="true">
-        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow-2xs">
-          <ArrowRightIcon class="h-4 w-4" />
+      <div class="hidden items-center justify-center pt-7 lg:col-span-1 lg:flex" aria-hidden="true">
+        <span class="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-2xs">
+          <ArrowRightIcon class="h-3.5 w-3.5" />
         </span>
       </div>
 
       <!-- Selector 2: Sending To -->
       <div class="lg:col-span-6">
-        <p class="font-mono text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+        <p class="font-mono text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
           2. Send To (My Account)
         </p>
         <div
           role="radiogroup"
           aria-label="Select receiving destination account"
-          class="mt-2.5 grid grid-cols-3 gap-2"
+          class="mt-2 grid grid-cols-3 gap-2"
         >
           <button
             v-for="dest in destinationOptions"
@@ -256,85 +264,89 @@ onBeforeUnmount(() => {
             type="button"
             role="radio"
             :aria-checked="selectedDestination === dest.id"
-            class="flex min-h-13 flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-2 text-center transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-row sm:justify-between sm:gap-2 sm:px-3 sm:text-left"
+            class="flex min-h-19 flex-col items-center justify-center gap-1.5 rounded-sm border px-2 py-2.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             :class="
               selectedDestination === dest.id
-                ? 'border-overtake-teal bg-overtake-teal text-on-primary shadow-xs'
-                : 'border-border bg-card text-foreground hover:border-ink-dark/40'
+                ? 'border-ink-dark bg-ink-dark text-on-primary shadow-xs'
+                : dest.active || paymentMethods.length === 0
+                  ? 'border-border bg-card text-foreground hover:border-foreground/35'
+                  : 'border-border/75 bg-card/75 text-muted-foreground hover:border-border-strong/70'
             "
             @click="emit('update:destination', dest.id)"
           >
-            <div class="flex min-w-0 max-w-full flex-col items-center gap-1 sm:flex-row sm:gap-2">
-              <PaymentBrandBadge
-                :brand="dest.brand"
-                size="md"
-                :surface="selectedDestination === dest.id ? 'dark' : 'light'"
-              />
-              <div class="min-w-0">
-                <p
-                  v-if="dest.brand === 'bank'"
-                  class="truncate text-xs font-bold sm:text-sm"
-                >
-                  {{ dest.label }}
-                </p>
-                <span v-else class="sr-only">{{ dest.label }}</span>
-                <p
-                  v-if="!dest.active && paymentMethods.length > 0"
-                  class="truncate text-[10px]"
-                  :class="selectedDestination === dest.id ? 'text-dark-muted' : 'text-muted-foreground'"
-                >
-                  Not active
-                </p>
-              </div>
-            </div>
-            <CheckIcon
-              v-if="selectedDestination === dest.id"
-              class="hidden h-4 w-4 shrink-0 text-overtake-lime sm:block"
-              aria-hidden="true"
+            <PaymentBrandBadge
+              :brand="dest.brand"
+              size="md"
+              :surface="selectedDestination === dest.id ? 'dark' : 'light'"
+              uniform
+              :class="!dest.active && paymentMethods.length > 0 && selectedDestination !== dest.id ? 'opacity-65' : ''"
             />
+            <div class="flex min-w-0 max-w-full flex-col items-center gap-0.5">
+              <p
+                v-if="dest.brand === 'bank'"
+                class="max-w-full truncate text-[11px] leading-tight font-semibold"
+              >
+                {{ dest.label }}
+              </p>
+              <span v-else class="sr-only">{{ dest.label }}</span>
+              <p
+                v-if="paymentMethods.length > 0"
+                class="inline-flex items-center justify-center gap-1 text-[10px] leading-none font-medium whitespace-nowrap"
+                :class="
+                  selectedDestination === dest.id
+                    ? dest.active
+                      ? 'text-overtake-lime'
+                      : 'text-dark-muted'
+                    : dest.active
+                      ? 'text-accent'
+                      : 'text-muted-foreground'
+                "
+              >
+                <CheckIcon
+                  v-if="selectedDestination === dest.id"
+                  class="h-3 w-3 shrink-0 stroke-[2.75]"
+                  aria-hidden="true"
+                />
+                <span
+                  v-else-if="dest.active"
+                  class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                  aria-hidden="true"
+                />
+                <span>{{ dest.active ? 'Active' : 'Not active' }}</span>
+              </p>
+            </div>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Active Route Visual Schematic + Menu Trail -->
-    <div class="mt-4 overflow-hidden rounded-[22px] bg-overtake-teal p-4 text-on-primary sm:mt-5 sm:rounded-3xl sm:p-6">
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-overtake-lime px-3 py-0.5 font-mono text-[11px] font-bold text-ink-dark">
-              {{ activeGuide.railBadge }}
-            </span>
-            <span
-              v-if="mayaDestinationBadge"
-              class="rounded-full border border-on-primary/20 bg-overtake-teal-soft px-3 py-0.5 text-[11px] font-semibold text-on-primary"
-            >
-              {{ mayaDestinationBadge }}
-            </span>
-          </div>
-          <h3 class="text-xl font-semibold tracking-[-0.02em] text-on-primary sm:text-2xl">
-            {{ activeGuide.sourceLabel }} to {{ activeDestinationDisplay }}
-          </h3>
-          <p class="max-w-[65ch] text-sm leading-relaxed text-dark-muted">
-            {{ activeGuide.summary }}
-          </p>
+    <!-- Active Route Summary & Clean Tap Order Trail -->
+    <div class="mt-4 overflow-hidden rounded-2xl bg-overtake-teal p-4.5 text-on-primary sm:mt-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center rounded-full bg-overtake-lime/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-overtake-lime ring-1 ring-inset ring-overtake-lime/25">
+            {{ activeGuide.railBadge }}
+          </span>
+          <span
+            v-if="mayaDestinationBadge"
+            class="inline-flex items-center rounded-full bg-on-primary/10 px-2.5 py-1 text-[11px] font-medium text-on-primary ring-1 ring-inset ring-on-primary/15"
+          >
+            {{ mayaDestinationBadge }}
+          </span>
         </div>
 
-        <!-- Visual 3-Node Transfer Route Illustration -->
+        <!-- Clean Direct Brand Pair (no nested box-inside-card clutter) -->
         <div
-          class="flex shrink-0 items-center gap-2.5 self-start rounded-2xl border border-on-primary/14 bg-overtake-teal-soft px-3.5 py-2.5 text-xs font-bold lg:self-auto"
+          class="inline-flex shrink-0 items-center gap-2"
           aria-hidden="true"
         >
-          <PaymentBrandBadge :brand="sourceApp" size="md" surface="dark" />
-          <span class="flex items-center gap-1 text-overtake-lime">
-            <span class="h-px w-4 bg-overtake-lime/60" />
-            <ArrowRightIcon class="h-4 w-4" />
-          </span>
-          <span class="inline-flex items-center gap-2">
-            <PaymentBrandBadge :brand="activeDestinationBrand" size="md" surface="dark" />
+          <PaymentBrandBadge :brand="sourceApp" size="sm" surface="dark" uniform />
+          <ArrowRightIcon class="h-3.5 w-3.5 text-overtake-lime" />
+          <span class="inline-flex items-center gap-1.5">
+            <PaymentBrandBadge :brand="activeDestinationBrand" size="sm" surface="dark" uniform />
             <span
               v-if="activeDestinationBrand === 'bank'"
-              class="rounded-lg bg-overtake-lime px-2.5 py-1 text-ink-dark"
+              class="rounded-[6px] bg-overtake-lime/15 px-2 py-0.5 text-[11px] font-semibold text-overtake-lime ring-1 ring-inset ring-overtake-lime/25"
             >
               {{ activeDestinationDisplay }}
             </span>
@@ -342,21 +354,38 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- Visual In-App Screen Navigation Path -->
-      <div class="mt-4 flex flex-wrap items-center gap-1.5 border-t border-on-primary/12 pt-3.5 text-xs">
-        <span class="mr-1 font-mono text-[11px] font-semibold tracking-wider text-dark-subtle uppercase">
-          Tap Order:
-        </span>
-        <template v-for="(crumb, idx) in activeGuide.menuPath" :key="`${idx}-${crumb}`">
-          <span class="rounded-full bg-on-primary/10 px-2.5 py-0.5 font-semibold text-on-primary">
-            {{ crumb }}
+      <div class="mt-3 space-y-1">
+        <h3 class="text-xl font-semibold tracking-tight text-on-primary sm:text-2xl">
+          {{ activeGuide.sourceLabel }} to {{ activeDestinationDisplay }}
+        </h3>
+        <p class="max-w-[65ch] text-sm leading-relaxed text-dark-muted">
+          {{ activeGuide.summary }}
+        </p>
+      </div>
+
+      <!-- Clean Breadcrumb Tap Order (arrow bound to next step so it never dangles at line end) -->
+      <div class="mt-4 border-t border-on-primary/12 pt-3.5">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5">
+          <span class="shrink-0 font-mono text-[10px] font-semibold tracking-widest text-dark-subtle uppercase">
+            Tap Order
           </span>
-          <ArrowRightIcon
-            v-if="idx < activeGuide.menuPath.length - 1"
-            class="h-3 w-3 text-overtake-lime"
-            aria-hidden="true"
-          />
-        </template>
+          <ol class="flex flex-wrap items-center gap-y-1.5 text-xs">
+            <li
+              v-for="(crumb, idx) in activeGuide.menuPath"
+              :key="`${idx}-${crumb}`"
+              class="inline-flex items-center whitespace-nowrap"
+            >
+              <ArrowRightIcon
+                v-if="idx > 0"
+                class="mx-1.5 h-3 w-3 shrink-0 text-overtake-lime/80"
+                aria-hidden="true"
+              />
+              <span class="rounded-[6px] bg-on-primary/10 px-2 py-0.5 font-medium text-on-primary ring-1 ring-inset ring-on-primary/10">
+                {{ crumb }}
+              </span>
+            </li>
+          </ol>
+        </div>
       </div>
     </div>
 
@@ -402,10 +431,10 @@ onBeforeUnmount(() => {
     <!-- Dedicated Maya Wallet vs. Maya Savings / Bank Distinction Callout -->
     <div
       v-if="activeGuide.showMayaDistinction"
-      class="mt-4 rounded-md border border-border bg-surface-subtle p-4 sm:mt-5 sm:rounded-[22px] sm:p-5"
+      class="mt-4 rounded-2xl border border-border bg-surface-subtle p-4 sm:mt-5 sm:p-5"
     >
       <div class="flex items-start gap-3">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-overtake-teal text-overtake-lime">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-overtake-teal text-overtake-lime">
           <InformationCircleIcon class="h-5 w-5" aria-hidden="true" />
         </span>
         <div class="min-w-0 flex-1 space-y-3">
@@ -419,7 +448,7 @@ onBeforeUnmount(() => {
           </div>
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div
-              class="rounded-xl border p-3.5 text-xs sm:text-sm"
+              class="rounded-sm border p-3.5 text-xs sm:text-sm"
               :class="
                 selectedDestination === 'maya' && detectedMayaKind === 'maya_wallet'
                   ? 'border-accent bg-card shadow-2xs'
@@ -440,7 +469,7 @@ onBeforeUnmount(() => {
               </p>
             </div>
             <div
-              class="rounded-xl border p-3.5 text-xs sm:text-sm"
+              class="rounded-sm border p-3.5 text-xs sm:text-sm"
               :class="
                 selectedDestination === 'maya' && detectedMayaKind === 'maya_savings'
                   ? 'border-accent bg-card shadow-2xs'
@@ -493,7 +522,7 @@ onBeforeUnmount(() => {
                   <p class="text-sm font-bold text-foreground sm:text-base">{{ step.title }}</p>
                   <span
                     v-if="step.menuTag"
-                    class="rounded-full bg-card px-2.5 py-0.5 font-mono text-[11px] font-semibold text-accent"
+                    class="rounded-[6px] border border-border/80 bg-card px-2 py-0.5 font-mono text-[11px] font-medium text-accent"
                   >
                     {{ step.menuTag }}
                   </span>
@@ -501,61 +530,80 @@ onBeforeUnmount(() => {
                 <p class="max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
                   {{ step.detail }}
                 </p>
-
-                <!-- Dynamic Live Recipient Details Snapshot (Never Hardcoded) -->
-                <div
-                  v-if="step.showRecipientSnapshot"
-                  class="mt-3 rounded-xl border border-border bg-card p-3.5"
-                >
-                  <template v-if="activeMethod">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-2">
-                      <span class="font-mono text-[11px] font-bold tracking-wider text-accent uppercase">
-                        Account Details to Copy
-                      </span>
-                      <span v-if="activeMethod.bank_name" class="text-xs font-semibold text-foreground">
-                        {{ activeMethod.bank_name }}
-                      </span>
-                    </div>
-                    <dl class="mt-2.5 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
-                      <div>
-                        <dt class="text-muted-foreground">Account Name</dt>
-                        <dd class="mt-1 flex items-center justify-between gap-2 text-sm font-semibold text-foreground">
-                          <span class="truncate">{{ activeMethod.account_name }}</span>
-                          <button
-                            type="button"
-                            class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface-subtle px-3 text-xs font-bold text-foreground hover:bg-overtake-butter focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                            @click="copyText(activeMethod.account_name, 'name')"
-                          >
-                            <ClipboardDocumentCheckIcon v-if="copiedField === 'name'" class="h-4 w-4 text-accent" aria-hidden="true" />
-                            <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
-                            <span>{{ copiedField === 'name' ? 'Copied' : 'Copy' }}</span>
-                          </button>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="text-muted-foreground">
-                          {{ selectedDestination === 'bank_transfer' ? 'Account Number' : 'Mobile / Account Number' }}
-                        </dt>
-                        <dd class="mt-1 flex items-center justify-between gap-2 font-mono text-sm font-bold text-foreground tabular-nums">
-                          <span class="truncate">{{ activeMethod.account_number }}</span>
-                          <button
-                            type="button"
-                            class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-ink-dark px-3 font-sans text-xs font-bold text-overtake-lime hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                            @click="copyText(activeMethod.account_number, 'number')"
-                          >
-                            <ClipboardDocumentCheckIcon v-if="copiedField === 'number'" class="h-4 w-4" aria-hidden="true" />
-                            <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
-                            <span>{{ copiedField === 'number' ? 'Copied' : 'Copy' }}</span>
-                          </button>
-                        </dd>
-                      </div>
-                    </dl>
-                  </template>
-                  <p v-else class="text-sm text-muted-foreground">
-                    This account ({{ activeDestinationDisplay }}) is not active right now. Pick another option above or see available accounts in Step 1 below.
-                  </p>
-                </div>
               </div>
+            </div>
+
+            <!-- Dynamic Live Recipient Details Snapshot (Full-width, evenly aligned copy cards) -->
+            <div
+              v-if="step.showRecipientSnapshot"
+              class="mt-3.5 rounded-sm border border-border bg-card p-3.5 sm:p-4"
+            >
+              <template v-if="activeMethod">
+                <div class="flex items-center justify-between gap-2 border-b border-border/70 pb-2.5">
+                  <span class="font-mono text-[11px] font-bold tracking-wider text-accent uppercase">
+                    Account Details to Copy
+                  </span>
+                  <span
+                    v-if="activeMethod.bank_name"
+                    class="rounded-full bg-surface-subtle px-2.5 py-0.5 text-[11px] font-semibold text-foreground"
+                  >
+                    {{ activeMethod.bank_name }}
+                  </span>
+                </div>
+                <dl class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div class="flex h-full items-center justify-between gap-3 rounded-[10px] border border-border/75 bg-surface-subtle/60 px-3.5 py-3 sm:flex-col sm:items-stretch sm:justify-between">
+                    <div class="min-w-0 flex-1">
+                      <dt class="text-[11px] leading-none font-medium text-muted-foreground">
+                        Account Name
+                      </dt>
+                      <dd class="mt-1.5 text-sm leading-snug font-semibold text-foreground wrap-break-word">
+                        {{ activeMethod.account_name }}
+                      </dd>
+                    </div>
+                    <button
+                      type="button"
+                      class="inline-flex min-h-10 min-w-22 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:w-full"
+                      :class="
+                        copiedField === 'name'
+                          ? 'border-status-verified-fg/30 bg-status-verified-bg text-status-verified-fg'
+                          : 'border-border bg-card text-foreground hover:border-ink-dark/35 hover:bg-overtake-butter'
+                      "
+                      @click="copyText(activeMethod.account_name, 'name')"
+                    >
+                      <ClipboardDocumentCheckIcon v-if="copiedField === 'name'" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <ClipboardDocumentIcon v-else class="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{{ copiedField === 'name' ? 'Copied' : 'Copy' }}</span>
+                    </button>
+                  </div>
+                  <div class="flex h-full items-center justify-between gap-3 rounded-[10px] border border-border/75 bg-surface-subtle/60 px-3.5 py-3 sm:flex-col sm:items-stretch sm:justify-between">
+                    <div class="min-w-0 flex-1">
+                      <dt class="text-[11px] leading-none font-medium text-muted-foreground">
+                        {{ selectedDestination === 'bank_transfer' ? 'Account Number' : 'Mobile / Account Number' }}
+                      </dt>
+                      <dd class="mt-1.5 font-mono text-sm leading-snug font-bold text-foreground tabular-nums break-all">
+                        {{ activeMethod.account_number }}
+                      </dd>
+                    </div>
+                    <button
+                      type="button"
+                      class="inline-flex min-h-10 min-w-22 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 font-sans text-xs font-semibold transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:w-full"
+                      :class="
+                        copiedField === 'number'
+                          ? 'bg-accent text-on-accent'
+                          : 'bg-ink-dark text-overtake-lime hover:opacity-90'
+                      "
+                      @click="copyText(activeMethod.account_number, 'number')"
+                    >
+                      <ClipboardDocumentCheckIcon v-if="copiedField === 'number'" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <ClipboardDocumentIcon v-else class="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{{ copiedField === 'number' ? 'Copied' : 'Copy' }}</span>
+                    </button>
+                  </div>
+                </dl>
+              </template>
+              <p v-else class="text-sm text-muted-foreground">
+                This account ({{ activeDestinationDisplay }}) is not active right now. Pick another option above or see available accounts in Step 1 below.
+              </p>
             </div>
           </li>
         </ol>
@@ -566,7 +614,7 @@ onBeforeUnmount(() => {
         <!-- Mandatory Recipient Double-Check Warning -->
         <div
           role="note"
-          class="rounded-[22px] border border-status-processing-fg/25 bg-status-processing-bg/75 p-4.5 text-status-processing-fg"
+          class="rounded-2xl border border-status-processing-fg/25 bg-status-processing-bg/75 p-4.5 text-status-processing-fg"
         >
           <div class="flex items-start gap-2.5">
             <ExclamationTriangleIcon class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
@@ -582,9 +630,9 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- How to Save & Retrieve Your Receipt -->
-        <div class="rounded-[22px] border border-border bg-surface-subtle p-4.5">
+        <div class="rounded-2xl border border-border bg-surface-subtle p-4.5">
           <div class="flex items-start gap-2.5">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-overtake-teal text-overtake-lime">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-overtake-teal text-overtake-lime">
               <DocumentCheckIcon class="h-4.5 w-4.5" aria-hidden="true" />
             </span>
             <div class="space-y-2">
@@ -600,7 +648,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Ready to Submit Verification Card -->
-        <div class="rounded-[22px] bg-ink-dark p-5 text-on-primary">
+        <div class="rounded-2xl bg-ink-dark p-5 text-on-primary">
           <p class="flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-overtake-lime uppercase">
             <ShieldCheckIcon class="h-4 w-4" aria-hidden="true" />
             <span>After You Send</span>

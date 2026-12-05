@@ -283,4 +283,74 @@ describe('HomePage Overtake layout and interactive verification sections', () =>
     await flushPromises()
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
+
+  it('animates the 3 simple steps progress bars sequentially and supports pause/play control', async () => {
+    const originalMatchMedia = window.matchMedia
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    })
+
+    try {
+      const router = makeRouter()
+      await router.push('/')
+      await router.isReady()
+
+      const wrapper = mount(HomePage, {
+        global: {
+          plugins: [router],
+          stubs: { Transition: false },
+        },
+      })
+      await flushPromises()
+
+      const getTabs = () => wrapper.findAll('[aria-label="Three simple donation steps"] [role="tab"]')
+
+      // Starts on Step 01 with active progress fill
+      expect(getTabs()[0].attributes('aria-selected')).toBe('true')
+      expect(getTabs()[0].find('.wheel-segment-fill').exists()).toBe(true)
+
+      // Completing bar 1 advances sequentially to Step 02
+      await getTabs()[0].find('.wheel-segment-fill').trigger('animationend')
+      await flushPromises()
+      expect(getTabs()[1].attributes('aria-selected')).toBe('true')
+      expect(getTabs()[1].find('.wheel-segment-fill').exists()).toBe(true)
+
+      // Completing bar 2 advances to Step 03
+      await getTabs()[1].find('.wheel-segment-fill').trigger('animationend')
+      await flushPromises()
+      expect(getTabs()[2].attributes('aria-selected')).toBe('true')
+
+      // Pause button freezes the active bar and stops auto-advance
+      const pauseBtn = wrapper.find('button[aria-label="Pause step progress"]')
+      expect(pauseBtn.exists()).toBe(true)
+      await pauseBtn.trigger('click')
+      await flushPromises()
+      expect(getTabs()[2].find('.wheel-segment-fill-paused').exists()).toBe(true)
+      await getTabs()[2].find('.wheel-segment-fill').trigger('animationend')
+      await flushPromises()
+      expect(getTabs()[2].attributes('aria-selected')).toBe('true')
+
+      // Resume playback and complete bar 3 -> wraps cleanly back to Step 01
+      const playBtn = wrapper.find('button[aria-label="Play step progress"]')
+      await playBtn.trigger('click')
+      await flushPromises()
+      await getTabs()[2].find('.wheel-segment-fill').trigger('animationend')
+      await flushPromises()
+      expect(getTabs()[0].attributes('aria-selected')).toBe('true')
+      wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: originalMatchMedia,
+      })
+    }
+  })
 })

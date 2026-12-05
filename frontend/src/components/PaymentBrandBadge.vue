@@ -9,53 +9,59 @@ const props = withDefaults(
     size?: 'sm' | 'md' | 'lg'
     surface?: 'light' | 'dark'
     decorative?: boolean
+    uniform?: boolean
   }>(),
   {
     size: 'md',
     surface: 'light',
     decorative: true,
+    uniform: false,
   },
 )
 
 const asset = computed(() => (props.brand === 'bank' ? null : PAYMENT_BRAND_ASSETS[props.brand]))
 
 const containerSizeClass = computed(() => {
-  if (props.size === 'sm') return 'h-6 rounded-md px-2'
-  if (props.size === 'lg') return 'h-11 rounded-xl px-3.5'
-  return 'h-8 rounded-lg px-2.5'
+  if (props.size === 'sm') {
+    return props.uniform ? 'h-6 w-16 max-w-full rounded-[6px] px-1.5' : 'h-6 rounded-[6px] px-2'
+  }
+  if (props.size === 'lg') {
+    return props.uniform ? 'h-9 w-24 max-w-full rounded-[9px] px-2.5' : 'h-9 rounded-[9px] px-3'
+  }
+  return props.uniform ? 'h-8 w-20 max-w-full rounded-[8px] px-2' : 'h-8 rounded-[8px] px-2.5'
 })
 
 const containerToneClass = computed(() => {
   if (props.brand === 'maya') {
     return props.surface === 'dark'
-      ? 'border border-on-primary/18 bg-ink-dark'
-      : 'border border-ink-dark bg-ink-dark shadow-2xs'
+      ? 'bg-ink-dark ring-1 ring-inset ring-on-primary/18'
+      : 'bg-ink-dark ring-1 ring-inset ring-ink-dark/10'
   }
   if (props.brand === 'gcash' || props.brand === 'landbank') {
     return props.surface === 'dark'
-      ? 'border border-card bg-card shadow-2xs'
-      : 'border border-border/80 bg-card'
+      ? 'bg-card ring-1 ring-inset ring-on-primary/10 shadow-2xs'
+      : 'bg-card ring-1 ring-inset ring-border/75'
   }
   return props.surface === 'dark'
-    ? 'border border-on-primary/20 bg-on-primary/14 text-overtake-lime'
-    : 'border border-border/80 bg-surface-subtle text-foreground'
+    ? 'bg-on-primary/12 text-overtake-lime ring-1 ring-inset ring-on-primary/18'
+    : 'bg-surface-subtle text-foreground ring-1 ring-inset ring-border/80'
 })
 
 const imageSizeClass = computed(() => {
   if (props.brand === 'landbank') {
     if (props.size === 'sm') return 'h-4.5'
-    if (props.size === 'lg') return 'h-8'
+    if (props.size === 'lg') return 'h-7'
     return 'h-6'
   }
   if (props.brand === 'maya') {
-    if (props.size === 'sm') return 'h-3.5'
-    if (props.size === 'lg') return 'h-5.5'
-    return 'h-4.25'
+    if (props.size === 'sm') return 'h-3'
+    if (props.size === 'lg') return 'h-4'
+    return 'h-3.5'
   }
   // gcash
   if (props.size === 'sm') return 'h-3.5'
-  if (props.size === 'lg') return 'h-6'
-  return 'h-4.5'
+  if (props.size === 'lg') return 'h-4.5'
+  return 'h-4'
 })
 
 const bankIconClass = computed(() => {

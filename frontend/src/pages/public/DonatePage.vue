@@ -102,6 +102,42 @@ const receiptAttachedCheckRef = ref<SVGPathElement | null>(null)
 
 const quickAmounts = ['100', '250', '500', '1000', '2000']
 
+const sampleAmountOptions: SelectOption[] = [
+  {
+    value: 'custom',
+    label: 'Custom amount',
+    description: 'Type the exact amount from your receipt below',
+  },
+  ...quickAmounts.map((preset) => ({
+    value: preset,
+    label: `₱${Number(preset).toLocaleString('en-PH')}`,
+    description: 'Sample amount — editable below',
+  })),
+]
+
+const selectedAmountPreset = computed<string | null>(() => {
+  const trimmed = submittedAmount.value.trim()
+  if (trimmed === '') return null
+  const matched = quickAmounts.find((preset) => {
+    const parsed = Number(trimmed)
+    return Number.isFinite(parsed) && parsed === Number(preset)
+  })
+  return matched ?? 'custom'
+})
+
+function handleSampleAmountChange(value: string | number): void {
+  const next = String(value)
+  if (next === 'custom') {
+    if (quickAmounts.includes(submittedAmount.value.trim())) {
+      submittedAmount.value = ''
+    }
+    const amountEl = document.getElementById('donate-amount') as HTMLInputElement | null
+    amountEl?.focus()
+    return
+  }
+  submittedAmount.value = next
+}
+
 const fieldIdMap: Record<string, string> = {
   submitted_amount: 'donate-amount',
   payment_method_id: 'payment-channel-group',
@@ -842,20 +878,22 @@ onBeforeUnmount(() => {
 
                 <!-- Card Center Well: Embossed Monospace Account / Mobile Number + One-Tap Copy -->
                 <div class="fintech-num-well rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5">
-                  <p
-                    class="text-[10px] font-bold tracking-[0.16em] uppercase"
-                    :class="channelMutedTextClass[selectedMethod.channel_type]"
-                  >
-                    {{ channelNumberLabels[selectedMethod.channel_type] }}
-                  </p>
-                  <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-                    <span class="font-mono text-base font-medium tracking-widest text-on-primary tabular-nums select-all break-all sm:text-xl sm:tracking-[0.12em]">
-                      {{ selectedMethod.account_number }}
-                    </span>
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                      <p
+                        class="text-[10px] font-bold tracking-[0.16em] uppercase"
+                        :class="channelMutedTextClass[selectedMethod.channel_type]"
+                      >
+                        {{ channelNumberLabels[selectedMethod.channel_type] }}
+                      </p>
+                      <span class="mt-1 block font-mono text-base font-medium tracking-widest text-on-primary tabular-nums select-all break-all sm:text-xl sm:tracking-[0.12em]">
+                        {{ selectedMethod.account_number }}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       aria-label="Copy account number"
-                      class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-luminous-gold focus-visible:outline-none"
+                      class="inline-flex min-h-10 min-w-26 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-luminous-gold focus-visible:outline-none"
                       :class="
                         copiedAccount
                           ? 'border border-status-verified-fg/30 bg-status-verified-bg text-status-verified-fg shadow-xs'
@@ -863,8 +901,8 @@ onBeforeUnmount(() => {
                       "
                       @click="copyAccountNumber"
                     >
-                      <ClipboardDocumentCheckIcon v-if="copiedAccount" class="h-4 w-4" aria-hidden="true" />
-                      <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
+                      <ClipboardDocumentCheckIcon v-if="copiedAccount" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <ClipboardDocumentIcon v-else class="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{{ copiedAccount ? 'Copied' : 'Copy' }}</span>
                     </button>
                   </div>
@@ -873,23 +911,23 @@ onBeforeUnmount(() => {
                   </span>
                 </div>
 
-                <!-- Card Footer: Account Holder + One-Tap Copy Name -->
-                <div class="flex flex-wrap items-end justify-between gap-3 pt-0.5">
-                  <div class="min-w-0">
+                <!-- Card Footer: Account Holder + One-Tap Copy Name (aligned with Number Well) -->
+                <div class="flex items-center justify-between gap-3 px-3.5 sm:px-4">
+                  <div class="min-w-0 flex-1">
                     <p
                       class="text-[10px] font-bold tracking-[0.16em] uppercase"
                       :class="channelMutedTextClass[selectedMethod.channel_type]"
                     >
                       Account Holder
                     </p>
-                    <p class="mt-1 text-sm font-bold tracking-[0.04em] text-on-primary uppercase sm:text-[15px]">
+                    <p class="mt-1 text-sm font-bold tracking-[0.04em] text-on-primary uppercase wrap-break-word sm:text-[15px]">
                       {{ selectedMethod.account_name }}
                     </p>
                   </div>
                   <button
                     type="button"
                     aria-label="Copy account holder name"
-                    class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-luminous-gold focus-visible:outline-none"
+                    class="inline-flex min-h-10 min-w-26 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-luminous-gold focus-visible:outline-none"
                     :class="
                       copiedName
                         ? 'border border-status-verified-fg/30 bg-status-verified-bg text-status-verified-fg shadow-xs'
@@ -897,8 +935,8 @@ onBeforeUnmount(() => {
                     "
                     @click="copyAccountName"
                   >
-                    <ClipboardDocumentCheckIcon v-if="copiedName" class="h-4 w-4" aria-hidden="true" />
-                    <ClipboardDocumentIcon v-else class="h-4 w-4" aria-hidden="true" />
+                    <ClipboardDocumentCheckIcon v-if="copiedName" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <ClipboardDocumentIcon v-else class="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{{ copiedName ? 'Copied' : 'Copy Name' }}</span>
                   </button>
                   <span class="sr-only" aria-live="polite">
@@ -983,7 +1021,7 @@ onBeforeUnmount(() => {
           <p class="font-mono text-xs font-medium text-accent uppercase">Step 2 &middot; Send Your Receipt</p>
           <span
             v-if="selectedMethod"
-            class="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-2.5 py-1 text-xs font-bold text-foreground shadow-2xs"
+            class="inline-flex items-center gap-2 text-xs font-semibold text-foreground"
           >
             <PaymentBrandBadge
               :brand="methodBrand(selectedMethod)"
@@ -1056,45 +1094,44 @@ onBeforeUnmount(() => {
             <label for="donate-amount" class="block text-sm font-bold text-foreground">
               Amount Sent (PHP) <span class="text-destructive" aria-hidden="true">*</span>
             </label>
-            <div class="mt-2.5 flex flex-wrap gap-2">
-              <button
-                v-for="preset in quickAmounts"
-                :key="preset"
-                type="button"
-                class="inline-flex min-h-11 flex-1 basis-[calc(33.333%-0.5rem)] items-center justify-center rounded-full px-3 font-mono text-sm font-medium tabular-nums transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-none sm:basis-auto sm:px-4"
-                :class="
-                  submittedAmount === preset
-                    ? 'border border-ink-dark bg-ink-dark text-overtake-lime shadow-xs'
-                    : 'glass-pill text-foreground'
-                "
-                @click="submittedAmount = preset"
-              >
-                ₱{{ Number(preset).toLocaleString('en-PH') }}
-              </button>
-            </div>
-            <div class="relative mt-3 flex items-center">
-              <span
-                class="pointer-events-none absolute left-3 inline-flex items-center gap-1 rounded-xl bg-surface-subtle px-2.5 py-1 font-mono text-xs font-bold text-foreground"
-                aria-hidden="true"
-              >
-                <span>PHP</span>
-                <span class="text-accent">₱</span>
-              </span>
-              <input
-                id="donate-amount"
-                v-model.trim="submittedAmount"
-                type="text"
-                inputmode="decimal"
-                enterkeyhint="next"
-                required
-                placeholder="500.00"
-                :aria-invalid="Boolean(fieldErrors.submitted_amount)"
-                aria-describedby="donate-amount-help donate-amount-error"
-                class="glass-input block min-h-14 w-full rounded-2xl pr-4 pl-22 font-mono text-xl font-medium tracking-tight text-foreground tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              />
+            <div class="mt-2.5 space-y-2.5">
+              <div>
+                <label for="donate-amount-preset" class="sr-only">
+                  Sample donation amount
+                </label>
+                <BaseSelect
+                  id="donate-amount-preset"
+                  :model-value="selectedAmountPreset"
+                  :options="sampleAmountOptions"
+                  placeholder="Choose a sample amount (optional)"
+                  aria-label="Choose a sample amount (optional)"
+                  @update:model-value="handleSampleAmountChange"
+                />
+              </div>
+              <div class="relative flex items-center">
+                <span
+                  class="pointer-events-none absolute left-3 inline-flex items-center gap-1 rounded-[8px] bg-surface-subtle px-2.5 py-1 font-mono text-xs font-bold text-foreground"
+                  aria-hidden="true"
+                >
+                  <span>PHP</span>
+                  <span class="text-accent">₱</span>
+                </span>
+                <input
+                  id="donate-amount"
+                  v-model.trim="submittedAmount"
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="next"
+                  required
+                  placeholder="500.00"
+                  :aria-invalid="Boolean(fieldErrors.submitted_amount)"
+                  aria-describedby="donate-amount-help donate-amount-error"
+                  class="glass-input block min-h-13 w-full rounded-2xl pr-4 pl-22 font-mono text-lg font-medium tracking-tight text-foreground tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-xl"
+                />
+              </div>
             </div>
             <p id="donate-amount-help" class="mt-1.5 text-xs text-muted-foreground">
-              Enter the exact amount shown on your receipt.
+              Pick a sample amount above or enter the exact amount shown on your receipt.
             </p>
             <p
               v-if="fieldErrors.submitted_amount"

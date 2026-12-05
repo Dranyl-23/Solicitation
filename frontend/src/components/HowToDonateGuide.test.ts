@@ -122,4 +122,35 @@ describe('HowToDonateGuide interactive 6-route payment instructions', () => {
     await proceedBtn!.trigger('click')
     expect(wrapper.emitted('proceed-to-form')).toHaveLength(1)
   })
+
+  it('shows aligned Active/Not active destination badges and structured Tap Order breadcrumb list', () => {
+    const bankOnlyMethods: PublicPaymentMethod[] = [sampleMethods[2]]
+
+    const wrapper = mount(HowToDonateGuide, {
+      props: {
+        paymentMethods: bankOnlyMethods,
+        selectedDestination: 'bank_transfer' as PaymentChannelType,
+      },
+    })
+
+    const destinationRadios = wrapper.findAll(
+      '[aria-label="Select receiving destination account"] [role="radio"]',
+    )
+    expect(destinationRadios).toHaveLength(3)
+    expect(destinationRadios[0].attributes('aria-checked')).toBe('true')
+    expect(destinationRadios[0].text()).toContain('Active')
+    expect(destinationRadios[1].text()).toContain('Not active')
+    expect(destinationRadios[2].text()).toContain('Not active')
+
+    const tapOrderItems = wrapper.findAll('ol li')
+    expect(tapOrderItems.length).toBeGreaterThanOrEqual(5)
+    expect(tapOrderItems[0].text()).toContain('Home')
+
+    // Account Details to Copy renders both Account Name and Account Number with aligned Copy buttons
+    expect(wrapper.text()).toContain('Account Details to Copy')
+    expect(wrapper.text()).toContain('ALFIE LYNARD S POLACAS')
+    expect(wrapper.text()).toContain('0336518083')
+    const copyButtons = wrapper.findAll('button').filter((b) => b.text().trim() === 'Copy')
+    expect(copyButtons).toHaveLength(2)
+  })
 })

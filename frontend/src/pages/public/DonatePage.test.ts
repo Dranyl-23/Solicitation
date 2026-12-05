@@ -293,4 +293,40 @@ describe('DonatePage privacy defaults and error resilience', () => {
     expect(confirmation.value?.referenceCode).toBe('MGJ-CAT-7777')
     expect(confirmation.value?.categoryName).toBe('Educational Tour')
   })
+
+  it('populates the amount field from the sample amount dropdown and switches to Custom amount on custom input', async () => {
+    const router = makeRouter()
+    await router.push('/donate')
+    await router.isReady()
+
+    const wrapper = mount(DonatePage, {
+      global: {
+        plugins: [router],
+        stubs: { Teleport: true },
+      },
+    })
+    await flushPromises()
+
+    const presetTrigger = wrapper.find('#donate-amount-preset')
+    expect(presetTrigger.exists()).toBe(true)
+    expect(presetTrigger.text()).toContain('Choose a sample amount (optional)')
+
+    // Open dropdown and select ₱500
+    await presetTrigger.trigger('click')
+    await flushPromises()
+    const option500 = wrapper
+      .findAll('#donate-amount-preset-listbox [role="option"]')
+      .find((opt) => opt.text().includes('₱500'))
+    expect(option500).toBeDefined()
+    await option500!.trigger('click')
+    await flushPromises()
+
+    expect((wrapper.find('#donate-amount').element as HTMLInputElement).value).toBe('500')
+    expect(presetTrigger.text()).toContain('₱500')
+
+    // Entering a custom amount automatically switches the dropdown state to Custom amount
+    await wrapper.find('#donate-amount').setValue('350.50')
+    await flushPromises()
+    expect(presetTrigger.text()).toContain('Custom amount')
+  })
 })

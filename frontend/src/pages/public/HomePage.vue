@@ -12,6 +12,8 @@ import {
   DocumentTextIcon,
   EyeSlashIcon,
   LockClosedIcon,
+  PauseIcon,
+  PlayIcon,
   ShieldCheckIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
@@ -23,6 +25,7 @@ import {
   animateNumericValue,
   animateScrollReveals,
   animateStaggerGroups,
+  prefersReducedMotion,
   useGsapScope,
 } from '@/composables/useGsapMotion'
 import { useSiteStore } from '@/stores/site'
@@ -153,6 +156,25 @@ const currentDiscipline = computed(
 
 // Interactive 3-Step Circular Process Wheel (Overtake "3 Simple steps")
 const activeWheelIndex = ref(0)
+const wheelCycleTick = ref(0)
+const wheelContainerRef = ref<HTMLElement | null>(null)
+const wheelUserPaused = ref(false)
+const wheelHovered = ref(false)
+const wheelFocused = ref(false)
+const wheelInView = ref(true)
+const wheelTabHidden = ref(false)
+const wheelReducedMotion = ref(prefersReducedMotion())
+
+const isWheelPaused = computed(
+  () =>
+    wheelReducedMotion.value ||
+    wheelUserPaused.value ||
+    wheelHovered.value ||
+    wheelFocused.value ||
+    !wheelInView.value ||
+    wheelTabHidden.value,
+)
+
 const simpleSteps = [
   {
     number: '01',
@@ -175,6 +197,42 @@ const simpleSteps = [
 ]
 
 const currentWheelStep = computed(() => simpleSteps[activeWheelIndex.value] ?? simpleSteps[0])
+
+function selectWheelStep(index: number): void {
+  activeWheelIndex.value = index
+  wheelCycleTick.value += 1
+}
+
+function handleWheelProgressEnd(index: number): void {
+  if (index !== activeWheelIndex.value || wheelReducedMotion.value || isWheelPaused.value) {
+    return
+  }
+  activeWheelIndex.value = (activeWheelIndex.value + 1) % simpleSteps.length
+  wheelCycleTick.value += 1
+}
+
+function toggleWheelPlayback(): void {
+  wheelUserPaused.value = !wheelUserPaused.value
+}
+
+function handleWheelFocusOut(event: FocusEvent): void {
+  const container = wheelContainerRef.value
+  const nextFocused = event.relatedTarget as Node | null
+  if (!container || !nextFocused || !container.contains(nextFocused)) {
+    wheelFocused.value = false
+  }
+}
+
+let wheelObserver: IntersectionObserver | null = null
+let motionMediaQuery: MediaQueryList | null = null
+
+function handleDocumentVisibilityChange(): void {
+  wheelTabHidden.value = document.hidden
+}
+
+function handleReducedMotionChange(event: MediaQueryListEvent): void {
+  wheelReducedMotion.value = event.matches
+}
 
 // Lavender marquee items (tucked beneath dark editorial block)
 const marqueeTags = [
@@ -270,10 +328,41 @@ useGsapScope(pageRef, ({ root, reducedMotion }) => {
 
 onMounted(() => {
   void siteStore.loadPublicOverview()
+
+  if (typeof document !== 'undefined') {
+    wheelTabHidden.value = document.hidden
+    document.addEventListener('visibilitychange', handleDocumentVisibilityChange)
+  }
+
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    motionMediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    wheelReducedMotion.value = motionMediaQuery.matches
+    motionMediaQuery.addEventListener?.('change', handleReducedMotionChange)
+  }
+
+  if (typeof IntersectionObserver !== 'undefined' && wheelContainerRef.value) {
+    wheelObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (entry) {
+          wheelInView.value = entry.isIntersecting
+        }
+      },
+      { threshold: 0.35 },
+    )
+    wheelObserver.observe(wheelContainerRef.value)
+  }
 })
 
 onUnmounted(() => {
   percentTween?.kill()
+  wheelObserver?.disconnect()
+  wheelObserver = null
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('visibilitychange', handleDocumentVisibilityChange)
+  }
+  motionMediaQuery?.removeEventListener?.('change', handleReducedMotionChange)
+  motionMediaQuery = null
 })
 </script>
 
@@ -901,43 +990,83 @@ onUnmounted(() => {
 
         <!-- Overtake 3-Step Dark Container (Clean squircle card on phones, full circular wheel on sm+) -->
         <div class="flex justify-center lg:col-span-6">
-          <div class="flex w-full flex-col items-center justify-between gap-5 rounded-[28px] bg-overtake-teal p-6 text-center text-on-primary sm:aspect-square sm:max-w-110 sm:gap-4 sm:rounded-full sm:p-11 lg:max-w-117.5 lg:p-12">
+          <div
+            ref="wheelContainerRef"
+            class="flex w-full flex-col items-center justify-between gap-5 rounded-[28px] bg-overtake-teal p-6 text-center text-on-primary sm:aspect-square sm:max-w-110 sm:gap-4 sm:rounded-full sm:p-11 lg:max-w-117.5 lg:p-12"
+            @mouseenter="wheelHovered = true"
+            @mouseleave="wheelHovered = false"
+            @focusin="wheelFocused = true"
+            @focusout="handleWheelFocusOut"
+          >
             <p class="text-xs font-semibold tracking-wider text-dark-muted uppercase">
               3 Simple Steps
             </p>
 
-            <div class="w-full rounded-[22px] bg-overtake-lime px-5 py-5 text-ink-dark shadow-md sm:max-w-72.5 sm:rounded-3xl sm:px-6 sm:py-6 lg:max-w-77.5">
-              <span class="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-card font-mono text-xs font-bold text-ink-dark sm:h-10 sm:w-10">
-                {{ currentWheelStep.number }}
-              </span>
-              <h3 class="mt-2.5 text-xl font-semibold tracking-tight text-ink-dark sm:mt-3 sm:text-2xl">
-                {{ currentWheelStep.title }}
-              </h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-ink-dark/85 sm:mt-2">
-                {{ currentWheelStep.detail }}
-              </p>
+            <div class="flex min-h-46 w-full flex-col justify-center rounded-[22px] bg-overtake-lime px-5 py-5 text-ink-dark shadow-md sm:min-h-52 sm:max-w-72.5 sm:rounded-3xl sm:px-6 sm:py-6 lg:max-w-77.5">
+              <Transition name="wheel-step" mode="out-in">
+                <div :key="currentWheelStep.number">
+                  <span class="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-card font-mono text-xs font-bold text-ink-dark sm:h-10 sm:w-10">
+                    {{ currentWheelStep.number }}
+                  </span>
+                  <h3 class="mt-2.5 text-xl font-semibold tracking-tight text-ink-dark sm:mt-3 sm:text-2xl">
+                    {{ currentWheelStep.title }}
+                  </h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-ink-dark/85 sm:mt-2">
+                    {{ currentWheelStep.detail }}
+                  </p>
+                </div>
+              </Transition>
             </div>
 
-            <!-- Interactive 3-Segment Step Controls -->
-            <div
-              class="flex w-full max-w-57.5 items-center gap-2.5"
-              role="tablist"
-              aria-label="Three simple donation steps"
-            >
-              <button
-                v-for="(step, idx) in simpleSteps"
-                :key="step.number"
-                type="button"
-                role="tab"
-                :aria-selected="activeWheelIndex === idx"
-                :aria-label="`Step ${step.number}: ${step.title}`"
-                class="flex min-h-11 flex-1 items-center focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
-                @click="activeWheelIndex = idx"
+            <!-- Interactive 3-Segment Sequential Progress Bar + Pause/Play Control -->
+            <div class="flex w-full max-w-64 items-center gap-2">
+              <div
+                class="flex flex-1 items-center gap-2"
+                role="tablist"
+                aria-label="Three simple donation steps"
               >
-                <span
-                  class="block h-1.5 w-full rounded-full transition-colors"
-                  :class="activeWheelIndex === idx ? 'bg-overtake-lime' : 'bg-on-primary/25 hover:bg-on-primary/45'"
-                />
+                <button
+                  v-for="(step, idx) in simpleSteps"
+                  :key="step.number"
+                  type="button"
+                  role="tab"
+                  :aria-selected="activeWheelIndex === idx"
+                  :aria-label="`Step ${step.number}: ${step.title}`"
+                  class="group flex min-h-11 flex-1 items-center rounded-full focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
+                  @click="selectWheelStep(idx)"
+                >
+                  <span class="relative block h-1.5 w-full overflow-hidden rounded-full bg-on-primary/20 transition-colors group-hover:bg-on-primary/35">
+                    <span
+                      v-if="idx < activeWheelIndex"
+                      class="absolute inset-0 rounded-full bg-overtake-lime"
+                    />
+                    <span
+                      v-else-if="idx === activeWheelIndex"
+                      :key="`wheel-progress-${idx}-${wheelCycleTick}`"
+                      class="absolute inset-0 rounded-full bg-overtake-lime"
+                      :class="
+                        wheelReducedMotion
+                          ? 'scale-x-100'
+                          : ['wheel-segment-fill', isWheelPaused ? 'wheel-segment-fill-paused' : '']
+                      "
+                      @animationend="handleWheelProgressEnd(idx)"
+                    />
+                  </span>
+                </button>
+              </div>
+
+              <button
+                v-if="!wheelReducedMotion"
+                type="button"
+                :aria-label="wheelUserPaused ? 'Play step progress' : 'Pause step progress'"
+                :aria-pressed="wheelUserPaused"
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dark-muted transition-colors hover:text-overtake-lime focus-visible:ring-2 focus-visible:ring-overtake-lime focus-visible:outline-none"
+                @click="toggleWheelPlayback"
+              >
+                <span class="flex h-7 w-7 items-center justify-center rounded-full border border-on-primary/15 bg-on-primary/8">
+                  <PlayIcon v-if="wheelUserPaused" class="h-3.5 w-3.5 translate-x-px" aria-hidden="true" />
+                  <PauseIcon v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
               </button>
             </div>
           </div>

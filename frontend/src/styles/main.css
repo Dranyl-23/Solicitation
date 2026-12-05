@@ -212,6 +212,41 @@
   animation-play-state: paused;
 }
 
+/* Sequential 3-Step Story Progress Bar (GPU-composited scaleX, zero reflow) */
+@keyframes wheel-segment-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.wheel-segment-fill {
+  transform-origin: left center;
+  animation: wheel-segment-fill 4.5s linear forwards;
+  will-change: transform;
+}
+
+.wheel-segment-fill-paused {
+  animation-play-state: paused;
+}
+
+.wheel-step-enter-active,
+.wheel-step-leave-active {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.wheel-step-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.wheel-step-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
 /* ==========================================================================
  * Modern Fintech Channel Account Cards (GCash / Maya / Bank Metal Card)
  * WCAG 2.1 AA/AAA verified; manual transfer UI (no automated gateway claim).
@@ -485,6 +520,11 @@
 @media (prefers-reduced-motion: reduce) {
   .overtake-marquee-track {
     animation: none;
+  }
+
+  .wheel-segment-fill {
+    animation: none !important;
+    transform: scaleX(1);
   }
 
   *,
