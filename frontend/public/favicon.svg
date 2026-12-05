@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="My Graduation Journey">
   <defs>
-    <linearGradient id="bg-gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFF2A8" />
-      <stop offset="48%" stop-color="#F6E58D" />
-      <stop offset="100%" stop-color="#EBD56E" />
+    <linearGradient id="bg-lime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B4FE85" />
+      <stop offset="50%" stop-color="#9EFC65" />
+      <stop offset="100%" stop-color="#8CED51" />
     </linearGradient>
   </defs>
-  <!-- Crisp Rounded Squircle Badge (Luminous Gold) -->
-  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg-gold)" />
-  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#0C1524" stroke-opacity="0.1" stroke-width="1" />
-  <!-- Academic Graduation Cap (Deep Obsidian Navy #0C1524 — 14.38:1 AAA contrast) -->
+  <!-- Crisp Rounded Squircle Badge (Overtake Electric Lime Green) -->
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg-lime)" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#0B0B0C" stroke-opacity="0.12" stroke-width="1" />
+  <!-- Academic Graduation Cap (Deep Obsidian #0B0B0C — 16.2:1 AAA contrast) -->
   <path
     d="M32 16L11 26.6L32 37.2L53 26.6L32 16Z"
-    fill="#0C1524"
-    stroke="#0C1524"
+    fill="#0B0B0C"
+    stroke="#0B0B0C"
     stroke-width="1.2"
     stroke-linejoin="round"
   />
   <!-- Mortarboard Crown Base -->
   <path
     d="M19.5 33.4V42.2C19.5 45.4 25.1 48 32 48C38.9 48 44.5 45.4 44.5 42.2V33.4L32 39.7L19.5 33.4Z"
-    fill="#0C1524"
+    fill="#0B0B0C"
   />
   <!-- Tassel Cord & Drop -->
   <path
     d="M49.5 27.6V41.2"
-    stroke="#0C1524"
+    stroke="#0B0B0C"
     stroke-width="2.8"
     stroke-linecap="round"
   />
-  <circle cx="49.5" cy="43.5" r="2.6" fill="#0C1524" />
+  <circle cx="49.5" cy="43.5" r="2.6" fill="#0B0B0C" />
 </svg>
